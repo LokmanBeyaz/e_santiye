@@ -1,0 +1,27 @@
+{
+  "personnelPool": [
+    {"name": "Ahmet", "surname": "Yılmaz", "job": "İnşaat Mühendisi", "area": "Saha A"},
+    {"name": "Mehmet", "surname": "Öztürk", "job": "Ustabaşı", "area": "Saha B"},
+    {"name": "Ayşe", "surname": "Kaya", "job": "Mimar", "area": "Ofis"},
+    {"name": "Ali", "surname": "Demir", "job": "Tekniker", "area": "Depo"},
+    {"name": "Fatma", "surname": "Çelik", "job": "İSG Uzmanı", "area": "Genel"}
+  ],
+  "subcontractorPool": [
+    {"company": "Kaya İnşaat LTD.", "name": "Hüseyin Kaya", "role": "Kalıpçı Ustası"},
+    {"company": "Demir-Yol A.Ş.", "name": "Veli Demir", "role": "Kaynakçı"},
+    {"company": "Işık Elektrik", "name": "Mustafa Işık", "role": "Elektrikçi"},
+    {"company": "Su-Yapı Tesisat", "name": "Burak Su", "role": "Tesisatçı"}
+  ],
+  "equipmentPool": [
+    {"plate": "34 ABC 123", "type": "Eskavatör", "user": "Operatör Ahmet"},
+    {"plate": "06 DEF 456", "type": "Kule Vinç", "user": "Operatör Veli"},
+    {"plate": "35 GHI 789", "type": "Bekoloder", "user": "Operatör Ali"},
+    {"plate": "16 JKL 012", "type": "Kamyon", "user": "Şoför Mehmet"}
+  ],
+  "workPool": [
+    {"code": "HFR-001", "description": "Hafriyat ve temel kazısı işlemleri"},
+    {"code": "BTM-102", "description": "Beton dökümü ve kalıp hazırlığı"},
+    {"code": "ELK-203", "description": "Elektrik altyapı borulama çalışmaları"},
+    {"code": "DVAR-304", "description": "Tuğla duvar örme ve harç hazırlığı"}
+  ]
+}
