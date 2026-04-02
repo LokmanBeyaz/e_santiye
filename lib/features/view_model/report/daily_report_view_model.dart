@@ -71,17 +71,47 @@ class DailyReportViewModel extends ChangeNotifier {
     }
   }
 
-  /// Varsayılan hava durumu verisini ekler.
+  /// Farklı hava durumu senaryolarından birini rastgele ekler.
   void setWeather() {
     if (_report != null) {
+      final weatherScenarios = [
+        {
+          'temp': '24°C',
+          'condition': 'Güneşli',
+          'humidity': '42%',
+          'wind': '12 km/h',
+        },
+        {
+          'temp': '18°C',
+          'condition': 'Parçalı Bulutlu',
+          'humidity': '55%',
+          'wind': '18 km/h',
+        },
+        {
+          'temp': '12°C',
+          'condition': 'Yağmurlu',
+          'humidity': '85%',
+          'wind': '25 km/h',
+        },
+        {
+          'temp': '28°C',
+          'condition': 'Açık',
+          'humidity': '30%',
+          'wind': '8 km/h',
+        },
+      ];
+
+      final scenario =
+          weatherScenarios[DateTime.now().second % weatherScenarios.length];
+
       _report = DailyReportModel(
         weather: WeatherModel(
-          temp: '24°C',
-          condition: 'Güneşli',
-          humidity: '42%',
-          windSpeed: '12 km/h',
+          temp: scenario['temp']!,
+          condition: scenario['condition']!,
+          humidity: scenario['humidity']!,
+          windSpeed: scenario['wind']!,
           lastUpdate:
-              '${DateTime.now().hour}:${DateTime.now().minute} GÜNCELLEMESİ',
+              '${DateTime.now().hour.toString().padLeft(2, '0')}:${DateTime.now().minute.toString().padLeft(2, '0')} GÜNCELLEMESİ',
         ),
         personnel: _report!.personnel,
         subcontractors: _report!.subcontractors,

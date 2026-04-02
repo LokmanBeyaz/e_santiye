@@ -9,6 +9,7 @@ class DataSelectionBottomSheet<T> extends StatefulWidget {
   final List<Widget> Function(T item) rowChildrenBuilder;
   final bool Function(T item, String query) searchMatcher;
   final List<T>? initialSelectedItems;
+  final double width;
 
   const DataSelectionBottomSheet({
     super.key,
@@ -19,6 +20,7 @@ class DataSelectionBottomSheet<T> extends StatefulWidget {
     required this.rowChildrenBuilder,
     required this.searchMatcher,
     this.initialSelectedItems,
+    this.width = 700.0,
   });
 
   static Future<List<T>?> show<T>({
@@ -30,6 +32,7 @@ class DataSelectionBottomSheet<T> extends StatefulWidget {
     required List<Widget> Function(T item) rowChildrenBuilder,
     required bool Function(T item, String query) searchMatcher,
     List<T>? initialSelectedItems,
+    double width = 700.0,
   }) {
     return showModalBottomSheet<List<T>>(
       context: context,
@@ -44,6 +47,7 @@ class DataSelectionBottomSheet<T> extends StatefulWidget {
         rowChildrenBuilder: rowChildrenBuilder,
         searchMatcher: searchMatcher,
         initialSelectedItems: initialSelectedItems,
+        width: width,
       ),
     );
   }
@@ -182,9 +186,9 @@ class _DataSelectionBottomSheetState<T>
 
     return LayoutBuilder(
       builder: (context, constraints) {
-        final responsiveWidth = constraints.maxWidth > 600
+        final responsiveWidth = constraints.maxWidth > widget.width
             ? constraints.maxWidth
-            : 600.0;
+            : widget.width;
 
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
@@ -194,9 +198,12 @@ class _DataSelectionBottomSheetState<T>
             child: Column(
               children: [
                 const SizedBox(height: 16),
-                ReportTableHeader(
-                  labels: widget.headers,
-                  flexValues: widget.flexValues,
+                Padding(
+                  padding: const EdgeInsets.only(right: 4), // Scrollbar payı
+                  child: ReportTableHeader(
+                    labels: widget.headers,
+                    flexValues: widget.flexValues,
+                  ),
                 ),
                 const SizedBox(height: 8),
                 Expanded(
@@ -238,7 +245,7 @@ class _DataSelectionBottomSheetState<T>
                 activeColor: Theme.of(context).colorScheme.primary,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 24),
             ...widget.rowChildrenBuilder(item),
           ],
         ),

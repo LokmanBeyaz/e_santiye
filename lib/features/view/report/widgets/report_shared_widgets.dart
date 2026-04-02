@@ -6,11 +6,7 @@ class ReportTableHeader extends StatelessWidget {
   final List<String> labels;
   final List<int>? flexValues;
 
-  const ReportTableHeader({
-    super.key,
-    required this.labels,
-    this.flexValues,
-  });
+  const ReportTableHeader({super.key, required this.labels, this.flexValues});
 
   @override
   Widget build(BuildContext context) {
@@ -23,7 +19,10 @@ class ReportTableHeader extends StatelessWidget {
 
           Widget item;
           if (label == '') {
-            item = const SizedBox(width: 48); // Action column width
+            final isLast = i == labels.length - 1;
+            // Boş etiket (buton alanı) sonda değilse 32+4=36px yer kaplamalı
+            // Sondaysa sadece 32px kaplamalı (arkasında başka veri yok)
+            item = SizedBox(width: isLast ? 32.0 : 36.0);
           } else {
             final flex = (flexValues != null && i < flexValues!.length)
                 ? flexValues![i]
@@ -31,21 +30,25 @@ class ReportTableHeader extends StatelessWidget {
 
             item = Expanded(
               flex: flex,
-              child: Text(
-                label,
-                style: context.textTheme.labelSmall?.copyWith(
-                  color: context.colors.onSurface.withValues(alpha: 0.4),
-                  fontWeight: FontWeight.bold,
-                  fontSize: 10,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  label,
+                  style: context.textTheme.labelSmall?.copyWith(
+                    color: context.colors.onSurface.withValues(alpha: 0.4),
+                    fontWeight: FontWeight.bold,
+                    fontSize: 10,
+                  ),
                 ),
               ),
             );
           }
 
-          // Add a spacer after each item except the last one
+          final nextLabel = i + 1 < labels.length ? labels[i + 1] : null;
           return [
             item,
-            if (i < labels.length - 1) const SizedBox(width: 12),
+            if (i < labels.length - 1 && label != '')
+              SizedBox(width: nextLabel == '' ? 4.0 : 24.0),
           ];
         }).toList(),
       ),

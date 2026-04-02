@@ -150,38 +150,50 @@ class _ReportSectionCardState extends State<ReportSectionCard> {
       builder: (context, constraints) {
         return SizedBox(
           height: 300,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              if (widget.tableHeader != null) ...[
-                widget.tableHeader!,
-                const Divider(height: 1, thickness: 0.5),
-                const SizedBox(height: 4),
-              ],
-              Expanded(
-                child: Scrollbar(
-                  controller: _verticalController,
-                  thumbVisibility: true,
-                  thickness: 4,
-                  radius: const Radius.circular(AppConstants.borderRadiusSmall),
-                  child: SingleChildScrollView(
-                    controller: _verticalController,
-                    physics: const BouncingScrollPhysics(),
-                    child: SingleChildScrollView(
-                      scrollDirection: Axis.horizontal,
-                      physics: const BouncingScrollPhysics(),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minWidth:
-                              constraints.maxWidth - 32, // Padding düşüldü
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            physics: const BouncingScrollPhysics(),
+            child: IntrinsicWidth(
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minWidth: constraints.maxWidth - 32,
+                ),
+                child: ConstrainedBox(
+                  constraints: BoxConstraints(minWidth: widget.width),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      // Başlıklar: Yatay kaydırmaya dahil, dikey kaydırma dışında (Sticky)
+                      // Kaydırma çubuğu payı (4px) eklenerek veri satırlarıyla tam hizalama sağlandı
+                      if (widget.tableHeader != null) ...[
+                        Padding(
+                          padding: const EdgeInsets.only(right: 4),
+                          child: widget.tableHeader!,
                         ),
-                        child: widget.content,
+                        const Divider(height: 1, thickness: 0.5),
+                        const SizedBox(height: 4),
+                      ],
+                      // Veriler: Hem yatay hem dikey kaydırmaya dahil
+                      Expanded(
+                        child: Scrollbar(
+                          controller: _verticalController,
+                          thumbVisibility: true,
+                          thickness: 4,
+                          radius: const Radius.circular(
+                            AppConstants.borderRadiusSmall,
+                          ),
+                          child: SingleChildScrollView(
+                            controller: _verticalController,
+                            physics: const BouncingScrollPhysics(),
+                            child: widget.content,
+                          ),
+                        ),
                       ),
-                    ),
+                    ],
                   ),
                 ),
               ),
-            ],
+            ),
           ),
         );
       },

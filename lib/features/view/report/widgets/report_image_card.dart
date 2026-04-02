@@ -119,19 +119,25 @@ class _ImageGroupCardState extends State<ImageGroupCard> {
                   ),
                 ),
               Positioned(
-                top: 4,
-                right: 4,
+                top: 8,
+                right: 8,
                 child: PopupMenuButton<String>(
                   padding: EdgeInsets.zero,
-                  icon: Container(
-                    padding: const EdgeInsets.all(4),
+                  tooltip: 'İşlemler',
+                  offset: const Offset(0, 36),
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Container(
+                    width: 32, // Daire boyutu artırıldı
+                    height: 32,
                     decoration: BoxDecoration(
                       color: Colors.black.withValues(alpha: 0.4),
                       shape: BoxShape.circle,
                     ),
                     child: const Icon(
                       Icons.more_vert,
-                      size: 14,
+                      size: 18, // İkon boyutu artırıldı
                       color: Colors.white,
                     ),
                   ),

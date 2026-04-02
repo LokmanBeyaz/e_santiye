@@ -53,74 +53,98 @@ class _WorkRow extends StatelessWidget {
         children: [
           Expanded(
             flex: 3,
-            child: Text(
-              item.date ?? '',
-              style: const TextStyle(fontSize: 11),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                item.date ?? '',
+                style: const TextStyle(fontSize: 11),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 24),
           Expanded(
             flex: 3,
-            child: Text(
-              item.location ?? '',
-              style: const TextStyle(fontSize: 11),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                item.location ?? '',
+                style: const TextStyle(fontSize: 11),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 24),
           Expanded(
             flex: 3,
-            child: Text(
-              item.code ?? '',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                item.code ?? '',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 11,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 24),
           Expanded(
             flex: 5,
-            child: Text(
-              item.description ?? '',
-              style: const TextStyle(fontSize: 11),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                item.description ?? '',
+                style: const TextStyle(fontSize: 11),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 24),
           Expanded(
             flex: 2,
-            child: Text(
-              item.unit ?? '',
-              style: const TextStyle(fontSize: 11),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                item.unit ?? '',
+                style: const TextStyle(fontSize: 11),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 24),
           Expanded(
             flex: 2,
-            child: Text(
-              item.quantity ?? '',
-              style: const TextStyle(fontSize: 11),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                item.quantity ?? '',
+                style: const TextStyle(fontSize: 11),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 24),
           Expanded(
             flex: 3,
-            child: Text(
-              item.user ?? '',
-              style: const TextStyle(fontSize: 11),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                item.user ?? '',
+                style: const TextStyle(fontSize: 11),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 4.0),
           _buildDeleteButton(context),
         ],
       ),
@@ -129,14 +153,19 @@ class _WorkRow extends StatelessWidget {
 
   Widget _buildDeleteButton(BuildContext context) {
     return SizedBox(
-      width: 48,
-      child: IconButton(
-        icon: Icon(
-          Icons.delete_outline_rounded,
-          size: 18,
-          color: Theme.of(context).colorScheme.error.withOpacity(0.5),
+      width: 32,
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: IconButton(
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(),
+          icon: Icon(
+            Icons.delete_outline_rounded,
+            size: 18,
+            color: Theme.of(context).colorScheme.error.withOpacity(0.5),
+          ),
+          onPressed: onDelete,
         ),
-        onPressed: onDelete,
       ),
     );
   }

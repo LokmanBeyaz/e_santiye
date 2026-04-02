@@ -80,9 +80,7 @@ class _DailyReportViewState extends State<DailyReportView> {
                   ReportSectionCard(
                     title: 'Hava Durumu',
                     isScrollable: false,
-                    onAddPressed: report.weather != null
-                        ? null
-                        : _viewModel.setWeather,
+                    onAddPressed: _viewModel.setWeather,
                     content: WeatherSection(weather: report.weather),
                   ),
 
@@ -91,7 +89,7 @@ class _DailyReportViewState extends State<DailyReportView> {
                     onAddPressed: () => _showPersonnelSelection(context),
                     tableHeader: const ReportTableHeader(
                       labels: ['AD', 'SOYAD', 'MESLEK', 'GÖREV ALANI', ''],
-                      flexValues: [1, 1, 2, 2],
+                      flexValues: [1, 1, 2, 1],
                     ),
                     content: PersonnelTable(
                       items: report.personnel,
@@ -104,7 +102,7 @@ class _DailyReportViewState extends State<DailyReportView> {
                     onAddPressed: () => _showSubcontractorSelection(context),
                     tableHeader: const ReportTableHeader(
                       labels: ['TAŞERON ADI', 'AD SOYAD', 'GÖREV', ''],
-                      flexValues: [2, 2, 2],
+                      flexValues: [2, 2, 1],
                     ),
                     content: SubcontractorTable(
                       items: report.subcontractors,
@@ -150,6 +148,7 @@ class _DailyReportViewState extends State<DailyReportView> {
                   ReportSectionCard(
                     title: 'Görseller',
                     isScrollable: true, // Akıllı kaydırma artık aktif
+                    width: 0, // Görseller için 600px kısıtlamasını kaldır
                     onAddPressed: () => _showAddImageBottomSheet(context),
                     content: ReportImageTable(
                       items: report.images,
@@ -257,7 +256,7 @@ class _DailyReportViewState extends State<DailyReportView> {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 24),
             Expanded(
               flex: 1,
               child: Text(
@@ -266,7 +265,7 @@ class _DailyReportViewState extends State<DailyReportView> {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 24),
             Expanded(
               flex: 2,
               child: Text(
@@ -275,7 +274,7 @@ class _DailyReportViewState extends State<DailyReportView> {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 24),
             Expanded(
               flex: 2,
               child: Text(
@@ -314,7 +313,7 @@ class _DailyReportViewState extends State<DailyReportView> {
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 24),
             Expanded(
               flex: 2,
               child: Text(
@@ -323,7 +322,7 @@ class _DailyReportViewState extends State<DailyReportView> {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 24),
             Expanded(
               flex: 2,
               child: Text(
@@ -363,7 +362,7 @@ class _DailyReportViewState extends State<DailyReportView> {
                 style: const TextStyle(fontWeight: FontWeight.bold),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 24),
             Expanded(
               flex: 2,
               child: Text(
@@ -372,7 +371,7 @@ class _DailyReportViewState extends State<DailyReportView> {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 24),
             Expanded(
               flex: 1,
               child: Text(
@@ -381,7 +380,7 @@ class _DailyReportViewState extends State<DailyReportView> {
                 overflow: TextOverflow.ellipsis,
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 24),
             Expanded(
               flex: 1,
               child: Text(
@@ -399,6 +398,7 @@ class _DailyReportViewState extends State<DailyReportView> {
     final List<WorkModel>? selected =
         await DataSelectionBottomSheet.show<WorkModel>(
           context: context,
+          width: 1100, // İş tablosu çok sütunlu olduğu için genişletildi
           title: 'İş Seçimi',
           items: _viewModel.workPool,
           initialSelectedItems: _viewModel.report?.works,
@@ -430,7 +430,7 @@ class _DailyReportViewState extends State<DailyReportView> {
                 style: const TextStyle(fontSize: 11),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 24),
             Expanded(
               flex: 3,
               child: Text(
@@ -440,7 +440,7 @@ class _DailyReportViewState extends State<DailyReportView> {
                 style: const TextStyle(fontSize: 11),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 24),
             Expanded(
               flex: 3,
               child: Text(
@@ -453,7 +453,7 @@ class _DailyReportViewState extends State<DailyReportView> {
                 ),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 24),
             Expanded(
               flex: 5,
               child: Text(
@@ -463,7 +463,7 @@ class _DailyReportViewState extends State<DailyReportView> {
                 style: const TextStyle(fontSize: 11),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 24),
             Expanded(
               flex: 2,
               child: Text(
@@ -473,7 +473,7 @@ class _DailyReportViewState extends State<DailyReportView> {
                 style: const TextStyle(fontSize: 11),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 24),
             Expanded(
               flex: 2,
               child: Text(
@@ -483,7 +483,7 @@ class _DailyReportViewState extends State<DailyReportView> {
                 style: const TextStyle(fontSize: 11),
               ),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 24),
             Expanded(
               flex: 3,
               child: Text(

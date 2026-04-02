@@ -53,36 +53,44 @@ class _PersonnelRow extends StatelessWidget {
         children: [
           Expanded(
             flex: 1,
-            child: Text(
-              item.name ?? '',
-              style: const TextStyle(fontSize: 12),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                item.name ?? '',
+                style: const TextStyle(fontSize: 12),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 24),
           Expanded(
             flex: 1,
-            child: Text(
-              item.surname ?? '',
-              style: const TextStyle(fontSize: 12),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                item.surname ?? '',
+                style: const TextStyle(fontSize: 12),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 24),
           _buildJobBadge(context),
-          const SizedBox(width: 12),
+          const SizedBox(width: 24),
           Expanded(
-            flex: 2,
-            child: Text(
-              item.area ?? '',
-              style: const TextStyle(fontSize: 11),
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
+            flex: 1,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                item.area ?? '',
+                style: const TextStyle(fontSize: 11),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
-          const SizedBox(width: 12),
           _buildDeleteButton(context),
         ],
       ),
@@ -92,25 +100,33 @@ class _PersonnelRow extends StatelessWidget {
   Widget _buildJobBadge(BuildContext context) {
     return Expanded(
       flex: 2,
-      child: Text(
-        item.job ?? '',
-        maxLines: 1,
-        overflow: TextOverflow.ellipsis,
-        style: const TextStyle(fontSize: 12),
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: Text(
+          item.job ?? '',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: const TextStyle(fontSize: 12),
+        ),
       ),
     );
   }
 
   Widget _buildDeleteButton(BuildContext context) {
     return SizedBox(
-      width: 48,
-      child: IconButton(
-        icon: Icon(
-          Icons.delete_outline_rounded,
-          size: 18,
-          color: Theme.of(context).colorScheme.error.withOpacity(0.5),
+      width: 32,
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: IconButton(
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(),
+          icon: Icon(
+            Icons.delete_outline_rounded,
+            size: 18,
+            color: Theme.of(context).colorScheme.error.withOpacity(0.5),
+          ),
+          onPressed: onDelete,
         ),
-        onPressed: onDelete,
       ),
     );
   }

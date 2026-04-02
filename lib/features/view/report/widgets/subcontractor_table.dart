@@ -55,34 +55,46 @@ class _SubcontractorRow extends StatelessWidget {
         children: [
           Expanded(
             flex: 2,
-            child: Text(
-              item.company ?? '',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                item.company ?? '',
+                style: const TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: 12,
+                ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 24),
           Expanded(
             flex: 2,
-            child: Text(
-              item.name ?? '',
-              style: const TextStyle(fontSize: 12),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                item.name ?? '',
+                style: const TextStyle(fontSize: 12),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 24),
           Expanded(
-            flex: 2,
-            child: Text(
-              item.role ?? '',
-              style: const TextStyle(fontSize: 12),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            flex: 1,
+            child: Align(
+              alignment: Alignment.centerLeft,
+              child: Text(
+                item.role ?? '',
+                style: const TextStyle(fontSize: 12),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 4.0),
           _buildDeleteButton(context),
         ],
       ),
@@ -91,14 +103,19 @@ class _SubcontractorRow extends StatelessWidget {
 
   Widget _buildDeleteButton(BuildContext context) {
     return SizedBox(
-      width: 48,
-      child: IconButton(
-        icon: Icon(
-          Icons.delete_outline_rounded,
-          size: 18,
-          color: Theme.of(context).colorScheme.error.withOpacity(0.5),
+      width: 32,
+      child: Align(
+        alignment: Alignment.centerLeft,
+        child: IconButton(
+          padding: EdgeInsets.zero,
+          constraints: const BoxConstraints(),
+          icon: Icon(
+            Icons.delete_outline_rounded,
+            size: 18,
+            color: Theme.of(context).colorScheme.error.withOpacity(0.5),
+          ),
+          onPressed: onDelete,
         ),
-        onPressed: onDelete,
       ),
     );
   }
