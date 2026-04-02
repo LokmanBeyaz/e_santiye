@@ -32,7 +32,7 @@ class _LoginViewState extends State<LoginView> {
       resizeToAvoidBottomInset: false,
       body: Stack(
         children: [
-          // 1. Arka Plan Resmi
+          // 1. Arka Plan Resmi (Sabit kalır)
           Positioned.fill(
             child: Image.asset(
               AssetsConstants.backgroundImage,
@@ -51,17 +51,22 @@ class _LoginViewState extends State<LoginView> {
             ),
           ),
 
-          // 3. Login İçeriği (Organism: LoginCard)
-          Center(
-            child: SingleChildScrollView(
-              padding: EdgeInsets.all(
-                context.lowValue * 2,
-              ), // Responsive padding
-              child: LoginCard(
-                viewModel: _viewModel,
-                usernameController: _usernameController,
-                passwordController: _passwordController,
-                onLoginPressed: () => _handleLogin(context),
+          // 3. Login İçeriği (Klavye geldiğinde içeriği iter ama arkadaki resmi bozmaz)
+          Positioned.fill(
+            child: Padding(
+              padding: EdgeInsets.only(
+                bottom: MediaQuery.of(context).viewInsets.bottom,
+              ),
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: EdgeInsets.all(context.lowValue * 2),
+                  child: LoginCard(
+                    viewModel: _viewModel,
+                    usernameController: _usernameController,
+                    passwordController: _passwordController,
+                    onLoginPressed: () => _handleLogin(context),
+                  ),
+                ),
               ),
             ),
           ),
@@ -81,16 +86,14 @@ class _LoginViewState extends State<LoginView> {
     if (success && mounted) {
       _usernameController.clear();
       _passwordController.clear();
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(
-          content: Text('Giriş Başarılı!'),
-          backgroundColor: Colors.green,
-        ),
-      );
+
       Navigator.push(
         context,
         MaterialPageRoute(
-          builder: (context) => ProjectSelectionView(user: _viewModel.user!),
+          builder: (context) => ProjectSelectionView(
+            user: _viewModel.user!,
+            showSuccessToast: true,
+          ),
         ),
       );
     } else if (mounted) {

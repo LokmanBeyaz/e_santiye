@@ -6,10 +6,16 @@ import 'package:e_santiye/features/view/report/daily_report_view.dart';
 import 'package:e_santiye/features/view_model/project_selection/project_selection_view_model.dart';
 import 'package:e_santiye/features/widget/project_selection/project_selection_widgets.dart';
 import 'package:e_santiye/features/widget/common/confirm_dialog.dart';
+import 'package:e_santiye/features/widget/common/success_dialog.dart';
 
 class ProjectSelectionView extends StatefulWidget {
   final UserModel user;
-  const ProjectSelectionView({super.key, required this.user});
+  final bool showSuccessToast;
+  const ProjectSelectionView({
+    super.key,
+    required this.user,
+    this.showSuccessToast = false,
+  });
 
   @override
   State<ProjectSelectionView> createState() => _ProjectSelectionViewState();
@@ -24,6 +30,12 @@ class _ProjectSelectionViewState extends State<ProjectSelectionView> {
     _viewModel = ProjectSelectionViewModel(
       username: widget.user.username ?? '',
     );
+
+    if (widget.showSuccessToast) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        SuccessDialog.show(context, 'Giriş Başarılı!');
+      });
+    }
   }
 
   @override
@@ -126,8 +138,7 @@ class _ProjectSelectionViewState extends State<ProjectSelectionView> {
     ConfirmDialog.show(
       context,
       title: 'Oturumu Kapat',
-      message:
-          'Giriş ekranına dönmek istediğinize emin misiniz? Yazdığınız tüm (mock) filtreler sıfırlanacaktır.',
+      message: 'Giriş ekranına dönmek istediğinize emin misiniz? ',
       onConfirm: () {
         Navigator.pop(context);
       },

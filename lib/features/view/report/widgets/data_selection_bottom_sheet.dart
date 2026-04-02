@@ -1,12 +1,12 @@
 import 'package:flutter/material.dart';
-import 'package:e_santiye/core/constants/app_constants.dart';
 import 'package:e_santiye/features/view/report/widgets/report_shared_widgets.dart';
 
 class DataSelectionBottomSheet<T> extends StatefulWidget {
   final String title;
   final List<T> items;
   final List<String> headers;
-  final Widget Function(T item) rowBuilder;
+  final List<int>? flexValues;
+  final List<Widget> Function(T item) rowChildrenBuilder;
   final bool Function(T item, String query) searchMatcher;
   final List<T>? initialSelectedItems;
 
@@ -15,7 +15,8 @@ class DataSelectionBottomSheet<T> extends StatefulWidget {
     required this.title,
     required this.items,
     required this.headers,
-    required this.rowBuilder,
+    this.flexValues,
+    required this.rowChildrenBuilder,
     required this.searchMatcher,
     this.initialSelectedItems,
   });
@@ -25,7 +26,8 @@ class DataSelectionBottomSheet<T> extends StatefulWidget {
     required String title,
     required List<T> items,
     required List<String> headers,
-    required Widget Function(T item) rowBuilder,
+    List<int>? flexValues,
+    required List<Widget> Function(T item) rowChildrenBuilder,
     required bool Function(T item, String query) searchMatcher,
     List<T>? initialSelectedItems,
   }) {
@@ -38,7 +40,8 @@ class DataSelectionBottomSheet<T> extends StatefulWidget {
         title: title,
         items: items,
         headers: headers,
-        rowBuilder: rowBuilder,
+        flexValues: flexValues,
+        rowChildrenBuilder: rowChildrenBuilder,
         searchMatcher: searchMatcher,
         initialSelectedItems: initialSelectedItems,
       ),
@@ -69,16 +72,11 @@ class _DataSelectionBottomSheetState<T>
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.of(context).size;
-    final isMobile = size.width < 600;
-
     return Container(
       margin: EdgeInsets.only(top: MediaQuery.of(context).padding.top + 20),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
-        borderRadius: const BorderRadius.vertical(
-          top: Radius.circular(20),
-        ),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(20)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -116,7 +114,10 @@ class _DataSelectionBottomSheetState<T>
             borderRadius: BorderRadius.circular(12),
             borderSide: BorderSide.none,
           ),
-          contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 12,
+          ),
         ),
       ),
     );
@@ -145,15 +146,15 @@ class _DataSelectionBottomSheetState<T>
             children: [
               Text(
                 widget.title,
-                style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                  fontWeight: FontWeight.bold,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.titleLarge?.copyWith(fontWeight: FontWeight.bold),
               ),
               Text(
                 '${widget.items.length} Öğe Listeleniyor',
-                style: Theme.of(context).textTheme.labelSmall?.copyWith(
-                  color: Colors.grey,
-                ),
+                style: Theme.of(
+                  context,
+                ).textTheme.labelSmall?.copyWith(color: Colors.grey),
               ),
             ],
           ),
@@ -181,15 +182,22 @@ class _DataSelectionBottomSheetState<T>
 
     return LayoutBuilder(
       builder: (context, constraints) {
+        final responsiveWidth = constraints.maxWidth > 600
+            ? constraints.maxWidth
+            : 600.0;
+
         return SingleChildScrollView(
           scrollDirection: Axis.horizontal,
           physics: const BouncingScrollPhysics(),
           child: SizedBox(
-            width: 800,
+            width: responsiveWidth,
             child: Column(
               children: [
                 const SizedBox(height: 16),
-                ReportTableHeader(labels: widget.headers),
+                ReportTableHeader(
+                  labels: widget.headers,
+                  flexValues: widget.flexValues,
+                ),
                 const SizedBox(height: 8),
                 Expanded(
                   child: ListView.builder(
@@ -230,7 +238,8 @@ class _DataSelectionBottomSheetState<T>
                 activeColor: Theme.of(context).colorScheme.primary,
               ),
             ),
-            Expanded(child: widget.rowBuilder(item)),
+            const SizedBox(width: 12),
+            ...widget.rowChildrenBuilder(item),
           ],
         ),
       ),
@@ -249,7 +258,12 @@ class _DataSelectionBottomSheetState<T>
 
   Widget _buildBottomActions(BuildContext context) {
     return Container(
-      padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.of(context).padding.bottom + 16),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        16,
+        16,
+        MediaQuery.of(context).padding.bottom + 16,
+      ),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.surface,
         boxShadow: [

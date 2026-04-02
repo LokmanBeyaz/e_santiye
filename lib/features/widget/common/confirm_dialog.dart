@@ -82,6 +82,16 @@ class ConfirmDialog extends StatelessWidget {
                 Expanded(
                   child: OutlinedButton(
                     onPressed: () => Navigator.pop(context),
+                    style: OutlinedButton.styleFrom(
+                      minimumSize: const Size(double.infinity, 50),
+                      side: BorderSide(color: context.colors.primary),
+                      foregroundColor: context.colors.primary,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          AppConstants.borderRadiusPill,
+                        ),
+                      ),
+                    ),
                     child: Text(cancelText),
                   ),
                 ),
@@ -95,6 +105,8 @@ class ConfirmDialog extends StatelessWidget {
                     style: ElevatedButton.styleFrom(
                       backgroundColor: context.colors.primary,
                       foregroundColor: Colors.white,
+                      minimumSize: const Size(double.infinity, 50),
+                      elevation: 0,
                     ),
                     child: Text(confirmText),
                   ),

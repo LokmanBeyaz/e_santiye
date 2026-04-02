@@ -1,10 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// [ResponsiveHelper] - BuildContext üzerinden ekran boyutlarına ve temaya erişimi kolaylaştıran yardımcı uzantı.
-/// 
-/// Neden? 
-/// `MediaQuery.of(context).size.width` gibi uzun yazımlardan kurtulmak ve
-/// her sayfada tutarlı responsive değerler (ekran yüzdeleri vb.) kullanmak için.
 extension ResponsiveHelper on BuildContext {
   // Ekran Boyutları
   double get width => MediaQuery.of(this).size.width;

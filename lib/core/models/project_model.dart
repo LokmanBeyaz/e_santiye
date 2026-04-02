@@ -1,12 +1,11 @@
 import 'package:e_santiye/core/models/report/daily_report_model.dart';
 
-/// [ProjectModel] - Sistemdeki şantiye projelerini temsil eder.
 class ProjectModel {
   final String id;
   final String name;
   final String index; // Görseldeki "01", "02" gibi sıralama numarası
   final String startDate; // Yeni: Başlangıç Tarihi
-  final String endDate;   // Yeni: Bitiş Tarihi
+  final String endDate; // Yeni: Bitiş Tarihi
   final DailyReportModel? dailyReport; // Yeni: Günlük rapor detayı
 
   ProjectModel({

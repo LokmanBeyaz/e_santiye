@@ -1,5 +1,5 @@
+import 'package:e_santiye/core/models/report/work_model.dart';
 import 'package:flutter/material.dart';
-import 'package:e_santiye/core/models/report/daily_report_model.dart';
 import 'report_shared_widgets.dart';
 
 class WorksTable extends StatelessWidget {
@@ -10,31 +10,24 @@ class WorksTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (items == null || items!.isEmpty) {
+      return const ReportEmptyState(message: 'Henüz yapılan iş eklenmedi.');
+    }
+
     return Column(
-      children: [
-        const ReportTableHeader(
-          labels: ['KOD', 'AÇIKLAMA', ''],
-        ),
-        const Divider(height: 1, thickness: 0.5),
-        if (items != null && items!.isNotEmpty)
-          Column(
-            children: items!
-                .asMap()
-                .entries
-                .map(
-                  (entry) => _WorkRow(
-                    item: entry.value,
-                    onDelete: () => ReportDeleteDialog.show(
-                      context,
-                      () => onDelete?.call(entry.key),
-                    ),
-                  ),
-                )
-                .toList(),
+      children: items!
+          .asMap()
+          .entries
+          .map(
+            (entry) => _WorkRow(
+              item: entry.value,
+              onDelete: () => ReportDeleteDialog.show(
+                context,
+                () => onDelete?.call(entry.key),
+              ),
+            ),
           )
-        else
-          const ReportEmptyState(message: 'Henüz yapılan iş eklenmedi.'),
-      ],
+          .toList(),
     );
   }
 }
@@ -48,7 +41,7 @@ class _WorkRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
@@ -59,23 +52,75 @@ class _WorkRow extends StatelessWidget {
       child: Row(
         children: [
           Expanded(
-            flex: 2,
+            flex: 3,
             child: Text(
-              item.code ?? '',
-              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+              item.date ?? '',
+              style: const TextStyle(fontSize: 11),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 3,
+            child: Text(
+              item.location ?? '',
+              style: const TextStyle(fontSize: 11),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 3,
+            child: Text(
+              item.code ?? '',
+              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 11),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 12),
           Expanded(
             flex: 5,
             child: Text(
               item.description ?? '',
-              style: const TextStyle(fontSize: 12),
+              style: const TextStyle(fontSize: 11),
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 2,
+            child: Text(
+              item.unit ?? '',
+              style: const TextStyle(fontSize: 11),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 2,
+            child: Text(
+              item.quantity ?? '',
+              style: const TextStyle(fontSize: 11),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 3,
+            child: Text(
+              item.user ?? '',
+              style: const TextStyle(fontSize: 11),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+          const SizedBox(width: 12),
           _buildDeleteButton(context),
         ],
       ),
@@ -83,13 +128,16 @@ class _WorkRow extends StatelessWidget {
   }
 
   Widget _buildDeleteButton(BuildContext context) {
-    return IconButton(
-      icon: Icon(
-        Icons.delete_outline_rounded,
-        size: 18,
-        color: Theme.of(context).colorScheme.error.withOpacity(0.5),
+    return SizedBox(
+      width: 48,
+      child: IconButton(
+        icon: Icon(
+          Icons.delete_outline_rounded,
+          size: 18,
+          color: Theme.of(context).colorScheme.error.withOpacity(0.5),
+        ),
+        onPressed: onDelete,
       ),
-      onPressed: onDelete,
     );
   }
 }

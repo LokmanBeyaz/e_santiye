@@ -1,10 +1,5 @@
 import 'package:flutter/material.dart';
 
-/// [AppConstants] - Uygulama genelinde kullanılan tasarım sabitleri.
-/// 
-/// Neden? 
-/// "Hard-coded" değerleri (16, 24, 0.1 vb.) tek merkezde toplayarak 
-/// tasarımda tutarlılık sağlamak için.
 class AppConstants {
   const AppConstants._();
 
@@ -12,8 +7,8 @@ class AppConstants {
   static const double borderRadiusL = 28.0;
   static const double borderRadiusM = 20.0;
   static const double borderRadiusS = 16.0;
-  static const double borderRadiusPill = 100.0; 
-  
+  static const double borderRadiusPill = 100.0;
+
   static const double borderRadiusSmall = 12.0;
   static const double borderRadiusMedium = 16.0;
   static const double borderRadiusLarge = 24.0;

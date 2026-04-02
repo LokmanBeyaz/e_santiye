@@ -19,17 +19,42 @@ class SectionHeader extends StatelessWidget {
 }
 
 /// Tablo Görünümlü Kart Yapısı
-class ReportSectionCard extends StatelessWidget {
+class ReportSectionCard extends StatefulWidget {
   final String title;
   final Widget content;
+  final Widget? tableHeader;
   final VoidCallback? onAddPressed;
+  final bool isScrollable;
+  final double width;
 
   const ReportSectionCard({
     super.key,
     required this.title,
     required this.content,
+    this.tableHeader,
     this.onAddPressed,
+    this.isScrollable = true,
+    this.width = 600.0,
   });
+
+  @override
+  State<ReportSectionCard> createState() => _ReportSectionCardState();
+}
+
+class _ReportSectionCardState extends State<ReportSectionCard> {
+  late final ScrollController _verticalController;
+
+  @override
+  void initState() {
+    super.initState();
+    _verticalController = ScrollController();
+  }
+
+  @override
+  void dispose() {
+    _verticalController.dispose();
+    super.dispose();
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -68,8 +93,8 @@ class ReportSectionCard extends StatelessWidget {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Expanded(child: SectionHeader(title: title)),
-        if (onAddPressed != null) ...[
+        Expanded(child: SectionHeader(title: widget.title)),
+        if (widget.onAddPressed != null) ...[
           const SizedBox(width: 8),
           _buildAddButton(context),
         ],
@@ -81,7 +106,7 @@ class ReportSectionCard extends StatelessWidget {
     return Material(
       color: Colors.transparent,
       child: InkWell(
-        onTap: onAddPressed,
+        onTap: widget.onAddPressed,
         borderRadius: BorderRadius.circular(8),
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
@@ -117,13 +142,49 @@ class ReportSectionCard extends StatelessWidget {
   }
 
   Widget _buildScrollableContent(BuildContext context) {
-    return SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      physics: const BouncingScrollPhysics(),
-      child: SizedBox(
-        width: 800, // Sabit genişlik ile layout loop (donma) engellendi.
-        child: content,
-      ),
+    if (!widget.isScrollable) {
+      return widget.content;
+    }
+
+    return LayoutBuilder(
+      builder: (context, constraints) {
+        return SizedBox(
+          height: 300,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              if (widget.tableHeader != null) ...[
+                widget.tableHeader!,
+                const Divider(height: 1, thickness: 0.5),
+                const SizedBox(height: 4),
+              ],
+              Expanded(
+                child: Scrollbar(
+                  controller: _verticalController,
+                  thumbVisibility: true,
+                  thickness: 4,
+                  radius: const Radius.circular(AppConstants.borderRadiusSmall),
+                  child: SingleChildScrollView(
+                    controller: _verticalController,
+                    physics: const BouncingScrollPhysics(),
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      physics: const BouncingScrollPhysics(),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(
+                          minWidth:
+                              constraints.maxWidth - 32, // Padding düşüldü
+                        ),
+                        child: widget.content,
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
+          ),
+        );
+      },
     );
   }
 }

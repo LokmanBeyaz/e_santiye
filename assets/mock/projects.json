@@ -3,7 +3,6 @@
     "username": "admin",
     "password": "123",
     "name": "Ahmet Yılmaz",
-    "email": "admin@esantiye.com",
     "projects": [
       {
         "id": "1",
@@ -12,30 +11,11 @@
         "startDate": "12.10.2023",
         "endDate": "24.10.2025",
         "dailyReport": {
-          "weather": {
-            "temp": "24°C",
-            "condition": "Cloudy",
-            "humidity": "42%",
-            "windSpeed": "12 km/h",
-            "lastUpdate": "08:00 GÜNCELLEMESİ"
-          },
-          "personnel": [
-            {"id": "p1", "name": "Ahmet", "surname": "Yılmaz", "job": "Formen", "area": "Blok A-3"},
-            {"id": "p2", "name": "Mehmet", "surname": "Kaya", "job": "Operatör", "area": "Kazı Alanı"}
-          ],
-          "subcontractors": [
-            {"company": "Demir-Yol İnş.", "name": "Caner Öz", "role": "Kaynakçı"},
-            {"company": "Elektro-Line", "name": "Mert Ak", "role": "Teknisyen"}
-          ],
-          "equipment": [
-            {"plate": "34 ABC 123", "type": "Eskavatör", "user": "Ali Veli"},
-            {"plate": "06 XYZ 789", "type": "Kule Vinç", "user": "Hasan Doğan"}
-          ],
-          "works": [
-            {"code": "CONC-001", "description": "Temel Betonu Dökümü"},
-            {"code": "STEE-042", "description": "Donatı Montajı"},
-            {"code": "EXCA-012", "description": "Hafriyat Alımı"}
-          ]
+          "weather": {},
+          "personnel": [],
+          "subcontractors": [],
+          "equipment": [],
+          "works": []
         }
       },
       {
@@ -44,7 +24,13 @@
         "index": "02",
         "startDate": "01.01.2024",
         "endDate": "30.12.2026",
-        "dailyReport": null
+        "dailyReport": {
+          "weather": {},
+          "personnel": [],
+          "subcontractors": [],
+          "equipment": [],
+          "works": []
+        }
       },
       {
         "id": "3",
@@ -52,7 +38,13 @@
         "index": "03",
         "startDate": "15.03.2023",
         "endDate": "10.08.2024",
-        "dailyReport": null
+        "dailyReport": {
+          "weather": {},
+          "personnel": [],
+          "subcontractors": [],
+          "equipment": [],
+          "works": []
+        }
       }
     ]
   },
@@ -60,7 +52,6 @@
     "username": "mehmet",
     "password": "456",
     "name": "Mehmet Demir",
-    "email": "mehmet@esantiye.com",
     "projects": [
       {
         "id": "4",
@@ -69,13 +60,7 @@
         "startDate": "20.11.2023",
         "endDate": "15.05.2025",
         "dailyReport": {
-          "weather": {
-            "temp": "18°C",
-            "condition": "Rainy",
-            "humidity": "65%",
-            "windSpeed": "8 km/h",
-            "lastUpdate": "10:30 GÜNCELLEMESİ"
-          },
+          "weather": {},
           "personnel": [],
           "subcontractors": [],
           "equipment": [],
@@ -88,7 +73,13 @@
         "index": "05",
         "startDate": "05.02.2024",
         "endDate": "20.12.2025",
-        "dailyReport": null
+        "dailyReport": {
+          "weather": {},
+          "personnel": [],
+          "subcontractors": [],
+          "equipment": [],
+          "works": []
+        }
       }
     ]
   }

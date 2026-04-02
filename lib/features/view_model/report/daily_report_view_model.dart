@@ -1,3 +1,9 @@
+import 'package:e_santiye/core/models/report/equipment_model.dart';
+import 'package:e_santiye/core/models/report/personnel_model.dart';
+import 'package:e_santiye/core/models/report/subcontractor_model.dart';
+import 'package:e_santiye/core/models/report/work_model.dart';
+import 'package:e_santiye/core/models/report/weather_model.dart';
+import 'package:e_santiye/core/models/report/report_image_model.dart';
 import 'package:flutter/material.dart';
 import 'package:e_santiye/core/models/report/daily_report_model.dart';
 import 'package:e_santiye/core/services/project_service.dart';
@@ -42,14 +48,17 @@ class DailyReportViewModel extends ChangeNotifier {
 
       _projectName = project.name;
 
-      // JSON'da mevcut rapor varsa onu devral, yoksa yeni boş rapor oluştur.
-      _report = project.dailyReport ?? DailyReportModel(
-        weather: null,
-        personnel: [],
-        subcontractors: [],
-        equipment: [],
-        works: [],
-      );
+      // Önbellekte rapor varsa onu kullan, yoksa boş başlat.
+      _report =
+          project.dailyReport ??
+          DailyReportModel(
+            weather: null,
+            personnel: [],
+            subcontractors: [],
+            equipment: [],
+            works: [],
+            images: [],
+          );
 
       // 2. Veri Havuzlarını Yükle
       await _fetchPools();
@@ -62,6 +71,29 @@ class DailyReportViewModel extends ChangeNotifier {
     }
   }
 
+  /// Varsayılan hava durumu verisini ekler.
+  void setWeather() {
+    if (_report != null) {
+      _report = DailyReportModel(
+        weather: WeatherModel(
+          temp: '24°C',
+          condition: 'Güneşli',
+          humidity: '42%',
+          windSpeed: '12 km/h',
+          lastUpdate:
+              '${DateTime.now().hour}:${DateTime.now().minute} GÜNCELLEMESİ',
+        ),
+        personnel: _report!.personnel,
+        subcontractors: _report!.subcontractors,
+        equipment: _report!.equipment,
+        works: _report!.works,
+        images: _report!.images,
+      );
+      _saveToCache();
+      notifyListeners();
+    }
+  }
+
   Future<void> _fetchPools() async {
     try {
       final poolString = await rootBundle.loadString(
@@ -69,7 +101,9 @@ class DailyReportViewModel extends ChangeNotifier {
       );
       final poolData = json.decode(poolString);
 
-      personnelPool = (poolData['personnelPool'] as List).asMap().entries.map((entry) {
+      personnelPool = (poolData['personnelPool'] as List).asMap().entries.map((
+        entry,
+      ) {
         final i = entry.key;
         final e = entry.value;
         return PersonnelModel(
@@ -95,6 +129,10 @@ class DailyReportViewModel extends ChangeNotifier {
     }
   }
 
+  void _saveToCache() {
+    _projectService.updateProjectReport(username, projectId, _report);
+  }
+
   // Bulk Add Methods
   void addAllPersonnel(List<PersonnelModel> items) {
     if (_report != null) {
@@ -104,7 +142,9 @@ class DailyReportViewModel extends ChangeNotifier {
         subcontractors: _report!.subcontractors,
         equipment: _report!.equipment,
         works: _report!.works,
+        images: _report!.images,
       );
+      _saveToCache();
       notifyListeners();
     }
   }
@@ -117,7 +157,9 @@ class DailyReportViewModel extends ChangeNotifier {
         subcontractors: List.from(items),
         equipment: _report!.equipment,
         works: _report!.works,
+        images: _report!.images,
       );
+      _saveToCache();
       notifyListeners();
     }
   }
@@ -130,7 +172,9 @@ class DailyReportViewModel extends ChangeNotifier {
         subcontractors: _report!.subcontractors,
         equipment: List.from(items),
         works: _report!.works,
+        images: _report!.images,
       );
+      _saveToCache();
       notifyListeners();
     }
   }
@@ -143,7 +187,9 @@ class DailyReportViewModel extends ChangeNotifier {
         subcontractors: _report!.subcontractors,
         equipment: _report!.equipment,
         works: List.from(items),
+        images: _report!.images,
       );
+      _saveToCache();
       notifyListeners();
     }
   }
@@ -159,7 +205,9 @@ class DailyReportViewModel extends ChangeNotifier {
         subcontractors: _report!.subcontractors,
         equipment: _report!.equipment,
         works: _report!.works,
+        images: _report!.images,
       );
+      _saveToCache();
       notifyListeners();
     }
   }
@@ -174,7 +222,9 @@ class DailyReportViewModel extends ChangeNotifier {
         subcontractors: newList,
         equipment: _report!.equipment,
         works: _report!.works,
+        images: _report!.images,
       );
+      _saveToCache();
       notifyListeners();
     }
   }
@@ -189,7 +239,9 @@ class DailyReportViewModel extends ChangeNotifier {
         subcontractors: _report!.subcontractors,
         equipment: newList,
         works: _report!.works,
+        images: _report!.images,
       );
+      _saveToCache();
       notifyListeners();
     }
   }
@@ -204,7 +256,62 @@ class DailyReportViewModel extends ChangeNotifier {
         subcontractors: _report!.subcontractors,
         equipment: _report!.equipment,
         works: newList,
+        images: _report!.images,
       );
+      _saveToCache();
+      notifyListeners();
+    }
+  }
+
+  void addImage(ReportImageModel item) {
+    if (_report != null) {
+      final newList = List<ReportImageModel>.from(_report!.images ?? []);
+      newList.add(item);
+      _report = DailyReportModel(
+        weather: _report!.weather,
+        personnel: _report!.personnel,
+        subcontractors: _report!.subcontractors,
+        equipment: _report!.equipment,
+        works: _report!.works,
+        images: newList,
+      );
+      _saveToCache();
+      notifyListeners();
+    }
+  }
+
+  void removeImage(int index) {
+    if (_report?.images != null) {
+      final newList = List<ReportImageModel>.from(_report!.images!);
+      newList.removeAt(index);
+      _report = DailyReportModel(
+        weather: _report!.weather,
+        personnel: _report!.personnel,
+        subcontractors: _report!.subcontractors,
+        equipment: _report!.equipment,
+        works: _report!.works,
+        images: newList,
+      );
+      _saveToCache();
+      notifyListeners();
+    }
+  }
+
+  void updateImage(int index, ReportImageModel item) {
+    if (_report?.images != null &&
+        index >= 0 &&
+        index < _report!.images!.length) {
+      final newList = List<ReportImageModel>.from(_report!.images!);
+      newList[index] = item;
+      _report = DailyReportModel(
+        weather: _report!.weather,
+        personnel: _report!.personnel,
+        subcontractors: _report!.subcontractors,
+        equipment: _report!.equipment,
+        works: _report!.works,
+        images: newList,
+      );
+      _saveToCache();
       notifyListeners();
     }
   }

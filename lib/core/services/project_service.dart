@@ -1,13 +1,20 @@
 import 'dart:convert';
 import 'package:flutter/services.dart';
 import 'package:e_santiye/core/models/project_model.dart';
+import 'package:e_santiye/core/models/report/daily_report_model.dart';
 import 'package:e_santiye/core/models/user_model.dart';
 
 class ProjectService {
-  /// Assets içindeki ham listeyi çeker.
+  // Uygulama oturumu boyunca verileri korumak için statik önbellek
+  static List<dynamic>? _cachedUsers;
+
+  /// Assets içindeki ham listeyi çeker veya önbellekten döner.
   Future<List<dynamic>> _getRawData() async {
+    if (_cachedUsers != null) return _cachedUsers!;
+    
     final String response = await rootBundle.loadString('assets/mock/projects.json');
-    return await json.decode(response) as List<dynamic>;
+    _cachedUsers = await json.decode(response) as List<dynamic>;
+    return _cachedUsers!;
   }
 
   /// Aktif bir kullanıcının projelerini yükler.
@@ -26,6 +33,22 @@ class ProjectService {
       return [];
     } catch (e) {
       return [];
+    }
+  }
+
+  /// Projenin raporunu önbellekte günceller.
+  Future<void> updateProjectReport(String username, String projectId, DailyReportModel? report) async {
+    if (_cachedUsers == null) return;
+
+    final userIndex = _cachedUsers!.indexWhere((u) => u['username'] == username);
+    if (userIndex != -1) {
+      final projects = _cachedUsers![userIndex]['projects'] as List;
+      final projectIndex = projects.indexWhere((p) => p['id'] == projectId);
+      
+      if (projectIndex != -1) {
+        // Raporu JSON formatına çevirip önbelleğe yaz (basitlik için model üzerinden gitmiyoruz, direkt set ediyoruz)
+        _cachedUsers![userIndex]['projects'][projectIndex]['dailyReport'] = report?.toJson();
+      }
     }
   }
 

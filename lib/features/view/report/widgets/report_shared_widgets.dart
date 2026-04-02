@@ -4,28 +4,49 @@ import 'package:e_santiye/core/extensions/responsive_helper.dart';
 /// Tablo başlık bileşeni
 class ReportTableHeader extends StatelessWidget {
   final List<String> labels;
-  const ReportTableHeader({super.key, required this.labels});
+  final List<int>? flexValues;
+
+  const ReportTableHeader({
+    super.key,
+    required this.labels,
+    this.flexValues,
+  });
 
   @override
   Widget build(BuildContext context) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Row(
-        children: labels.map((e) {
-          if (e == '') return const SizedBox(width: 40);
-          return Expanded(
-            flex: (e == 'MESLEK' || e == 'GÖREV ALANI' || e == 'FİRMA ADI' || e == 'TANIM')
-                ? 2
-                : 1,
-            child: Text(
-              e,
-              style: context.textTheme.labelSmall?.copyWith(
-                color: context.colors.onSurface.withValues(alpha: 0.4),
-                fontWeight: FontWeight.bold,
-                fontSize: 10,
+        children: labels.asMap().entries.expand((entry) {
+          final i = entry.key;
+          final label = entry.value;
+
+          Widget item;
+          if (label == '') {
+            item = const SizedBox(width: 48); // Action column width
+          } else {
+            final flex = (flexValues != null && i < flexValues!.length)
+                ? flexValues![i]
+                : 1;
+
+            item = Expanded(
+              flex: flex,
+              child: Text(
+                label,
+                style: context.textTheme.labelSmall?.copyWith(
+                  color: context.colors.onSurface.withValues(alpha: 0.4),
+                  fontWeight: FontWeight.bold,
+                  fontSize: 10,
+                ),
               ),
-            ),
-          );
+            );
+          }
+
+          // Add a spacer after each item except the last one
+          return [
+            item,
+            if (i < labels.length - 1) const SizedBox(width: 12),
+          ];
         }).toList(),
       ),
     );

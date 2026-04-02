@@ -66,6 +66,12 @@
 			<string>UIInterfaceOrientationLandscapeLeft</string>
 			<string>UIInterfaceOrientationLandscapeRight</string>
 		</array>
+		<key>NSPhotoLibraryUsageDescription</key>
+		<string>Raporlara görsel eklemek için galerinize erişmemiz gerekiyor.</string>
+		<key>NSCameraUsageDescription</key>
+		<string>Rapor için anlık fotoğraf çekmek isterseniz kameranıza erişmemiz gerekiyor.</string>
+		<key>NSMicrophoneUsageDescription</key>
+		<string>Video kaydı yapmak isterseniz mikrofonunuza erişmemiz gerekiyor.</string>
 		<key>UIStatusBarHidden</key>
 		<false/>
 	</dict>

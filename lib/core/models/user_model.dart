@@ -9,10 +9,10 @@ class UserModel {
   final List<ProjectModel>? projects; // Yeni: Kullanıcıya atanmış projeler
 
   UserModel({
-    required this.id, 
-    this.username, 
-    this.name, 
-    this.email, 
+    required this.id,
+    this.username,
+    this.name,
+    this.email,
     this.token,
     this.projects,
   });
@@ -26,8 +26,8 @@ class UserModel {
       token: json['token'] as String?,
       projects: json['projects'] != null
           ? (json['projects'] as List<dynamic>)
-              .map((e) => ProjectModel.fromJson(e))
-              .toList()
+                .map((e) => ProjectModel.fromJson(e))
+                .toList()
           : null,
     );
   }

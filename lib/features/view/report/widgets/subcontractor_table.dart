@@ -1,5 +1,5 @@
+import 'package:e_santiye/core/models/report/subcontractor_model.dart';
 import 'package:flutter/material.dart';
-import 'package:e_santiye/core/models/report/daily_report_model.dart';
 import 'report_shared_widgets.dart';
 
 class SubcontractorTable extends StatelessWidget {
@@ -10,31 +10,26 @@ class SubcontractorTable extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (items == null || items!.isEmpty) {
+      return const ReportEmptyState(
+        message: 'Henüz taşeron personel eklenmedi.',
+      );
+    }
+
     return Column(
-      children: [
-        const ReportTableHeader(
-          labels: ['FİRMA', 'İSİM', 'GÖREV', ''],
-        ),
-        const Divider(height: 1, thickness: 0.5),
-        if (items != null && items!.isNotEmpty)
-          Column(
-            children: items!
-                .asMap()
-                .entries
-                .map(
-                  (entry) => _SubcontractorRow(
-                    item: entry.value,
-                    onDelete: () => ReportDeleteDialog.show(
-                      context,
-                      () => onDelete?.call(entry.key),
-                    ),
-                  ),
-                )
-                .toList(),
+      children: items!
+          .asMap()
+          .entries
+          .map(
+            (entry) => _SubcontractorRow(
+              item: entry.value,
+              onDelete: () => ReportDeleteDialog.show(
+                context,
+                () => onDelete?.call(entry.key),
+              ),
+            ),
           )
-        else
-          const ReportEmptyState(message: 'Henüz taşeron personel eklenmedi.'),
-      ],
+          .toList(),
     );
   }
 }
@@ -48,7 +43,7 @@ class _SubcontractorRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 16),
+      padding: const EdgeInsets.symmetric(vertical: 8),
       decoration: BoxDecoration(
         border: Border(
           bottom: BorderSide(
@@ -67,6 +62,7 @@ class _SubcontractorRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          const SizedBox(width: 12),
           Expanded(
             flex: 2,
             child: Text(
@@ -76,6 +72,7 @@ class _SubcontractorRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          const SizedBox(width: 12),
           Expanded(
             flex: 2,
             child: Text(
@@ -85,6 +82,7 @@ class _SubcontractorRow extends StatelessWidget {
               overflow: TextOverflow.ellipsis,
             ),
           ),
+          const SizedBox(width: 12),
           _buildDeleteButton(context),
         ],
       ),
@@ -92,13 +90,16 @@ class _SubcontractorRow extends StatelessWidget {
   }
 
   Widget _buildDeleteButton(BuildContext context) {
-    return IconButton(
-      icon: Icon(
-        Icons.delete_outline_rounded,
-        size: 18,
-        color: Theme.of(context).colorScheme.error.withOpacity(0.5),
+    return SizedBox(
+      width: 48,
+      child: IconButton(
+        icon: Icon(
+          Icons.delete_outline_rounded,
+          size: 18,
+          color: Theme.of(context).colorScheme.error.withOpacity(0.5),
+        ),
+        onPressed: onDelete,
       ),
-      onPressed: onDelete,
     );
   }
 }
