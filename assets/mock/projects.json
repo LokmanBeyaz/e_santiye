@@ -1,6 +1,7 @@
 [
   {
     "username": "admin",
+    "companyCode": "001",
     "password": "123",
     "name": "Ahmet Yılmaz",
     "projects": [
@@ -50,6 +51,7 @@
   },
   {
     "username": "mehmet",
+    "companyCode": "001",
     "password": "456",
     "name": "Mehmet Demir",
     "projects": [

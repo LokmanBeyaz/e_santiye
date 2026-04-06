@@ -11,15 +11,36 @@ class ProjectSelectionViewModel extends ChangeNotifier {
   List<ProjectModel> _projects = [];
   DateTime? _startDate;
   DateTime? _endDate;
+  ProjectModel? _selectedProject; // Seçili Proje
+  String? _projectErrorMessage; // Hata Mesajı
+  String? _startDateErrorMessage; // Başlangıç Hata Mesajı
+  String? _endDateErrorMessage; // Bitiş Hata Mesajı
 
   ProjectSelectionViewModel({required this.username}) {
-    // Varsayılan olarak son 1 ayı seçelim
-    _endDate = DateTime.now();
-    _startDate = DateTime.now().subtract(const Duration(days: 30));
+    fetchInitialProjects(); // Sayfa açılınca projeleri yükle
   }
 
   bool get isLoading => _isLoading;
   List<ProjectModel> get projects => _projects;
+  ProjectModel? get selectedProject => _selectedProject;
+  String? get projectErrorMessage => _projectErrorMessage;
+  String? get startDateErrorMessage => _startDateErrorMessage;
+  String? get endDateErrorMessage => _endDateErrorMessage;
+
+  void setSelectedProject(ProjectModel? project) {
+    _selectedProject = project;
+    _projectErrorMessage = null; // Seçim yapılınca hatayı temizle
+    notifyListeners();
+  }
+
+  // Tarihleri çektikten sonra sadece listeyi doldurmak için (Dropdown için)
+  Future<void> fetchInitialProjects() async {
+    _isLoading = true;
+    notifyListeners();
+    _projects = await _projectService.getProjectsByUsername(username);
+    _isLoading = false;
+    notifyListeners();
+  }
 
   String get startDateText {
     if (_startDate == null) return "Başlangıç Seçin";
@@ -42,6 +63,7 @@ class ProjectSelectionViewModel extends ChangeNotifier {
     );
     if (picked != null) {
       _startDate = picked;
+      _startDateErrorMessage = null; // Seçilince hatayı temizle
       notifyListeners();
     }
   }
@@ -57,6 +79,7 @@ class ProjectSelectionViewModel extends ChangeNotifier {
     );
     if (picked != null) {
       _endDate = picked;
+      _endDateErrorMessage = null; // Seçilince hatayı temizle
       notifyListeners();
     }
   }
@@ -104,5 +127,37 @@ class ProjectSelectionViewModel extends ChangeNotifier {
     } catch (e) {
       return DateTime.now();
     }
+  }
+
+  /// 'PROJEYE GİT' butonuna basılınca tüm validasyonları yapar.
+  bool validateAndGo() {
+    bool isValid = true;
+
+    // 1. Başlangıç Tarihi Kontrolü
+    if (_startDate == null) {
+      _startDateErrorMessage = "Lütfen başlangıç tarihi seçin";
+      isValid = false;
+    } else {
+      _startDateErrorMessage = null;
+    }
+
+    // 2. Bitiş Tarihi Kontrolü
+    if (_endDate == null) {
+      _endDateErrorMessage = "Lütfen bitiş tarihi seçin";
+      isValid = false;
+    } else {
+      _endDateErrorMessage = null;
+    }
+
+    // 3. Proje Seçimi Kontrolü
+    if (_selectedProject == null) {
+      _projectErrorMessage = "Lütfen bir proje seçiniz";
+      isValid = false;
+    } else {
+      _projectErrorMessage = null;
+    }
+
+    notifyListeners();
+    return isValid;
   }
 }

@@ -90,26 +90,14 @@ class _ProjectSelectionViewState extends State<ProjectSelectionView> {
                   _buildTitleSection(context),
 
                   // 3. Filtreleme Kartı
-                  ProjectFilterCard(viewModel: _viewModel),
-
-                  // 4. Proje Listesi
-                  if (_viewModel.isLoading)
-                    const Padding(
-                      padding: EdgeInsets.all(32),
-                      child: CircularProgressIndicator(),
-                    )
-                  else
-                    Column(
-                      children: _viewModel.projects.map((project) {
-                        return ProjectListItem(
-                          index: project.index,
-                          name: project.name,
-                          startDate: project.startDate,
-                          endDate: project.endDate,
-                          onTap: () => _navigateToDetail(context, project),
-                        );
-                      }).toList(),
-                    ),
+                  ProjectFilterCard(
+                    viewModel: _viewModel,
+                    onNavigate: () {
+                      if (_viewModel.selectedProject != null) {
+                        _navigateToDetail(context, _viewModel.selectedProject!);
+                      }
+                    },
+                  ),
 
                   SizedBox(height: context.normalValue),
                 ],

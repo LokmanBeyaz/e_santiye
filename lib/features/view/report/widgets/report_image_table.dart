@@ -94,20 +94,25 @@ class _CategorySection extends StatelessWidget {
           ),
         ),
 
-        // Görsel Listesi (Wrap - Alt alta dizilim)
-        Wrap(
-          spacing: 12, // Yatay boşluk
-          runSpacing: 16, // Dikey boşluk
-          children: entries
-              .map(
-                (entry) => ImageGroupCard(
-                  model: entry.value,
-                  index: entry.key,
-                  onDelete: onDelete,
-                  onEdit: onEdit,
-                ),
-              )
-              .toList(),
+        // Görsel Listesi (Yatay Kaydırmalı - Tek Satır)
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          physics: const BouncingScrollPhysics(),
+          child: Row(
+            children: entries
+                .map(
+                  (entry) => Padding(
+                    padding: const EdgeInsets.only(right: 12),
+                    child: ImageGroupCard(
+                      model: entry.value,
+                      index: entry.key,
+                      onDelete: onDelete,
+                      onEdit: onEdit,
+                    ),
+                  ),
+                )
+                .toList(),
+          ),
         ),
         const SizedBox(height: 8),
         Divider(

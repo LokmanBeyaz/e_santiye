@@ -10,12 +10,14 @@ class LoginCard extends StatelessWidget {
   const LoginCard({
     super.key,
     required this.viewModel,
+    required this.companyController,
     required this.usernameController,
     required this.passwordController,
     required this.onLoginPressed,
   });
 
   final LoginViewModel viewModel;
+  final TextEditingController companyController;
   final TextEditingController usernameController;
   final TextEditingController passwordController;
   final VoidCallback onLoginPressed;
@@ -36,6 +38,14 @@ class LoginCard extends StatelessWidget {
             children: [
               const LoginHeader(),
               SizedBox(height: context.mediumValue),
+              LoginTextField(
+                label: 'FİRMA KODU',
+                hint: 'Firma kodunu girin ',
+                icon: Icons.business_outlined,
+                controller: companyController,
+                textInputAction: TextInputAction.next,
+              ),
+              SizedBox(height: context.normalValue),
               LoginTextField(
                 label: 'KULLANICI ADI',
                 hint: 'Kullanıcı adınızı girin',

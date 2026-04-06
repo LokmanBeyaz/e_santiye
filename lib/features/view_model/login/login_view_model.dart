@@ -5,7 +5,7 @@ import 'package:e_santiye/core/services/project_service.dart';
 
 class LoginViewModel extends ChangeNotifier {
   final ProjectService _projectService = ProjectService();
-  
+
   // Durum değişkenleri (State Variables)
   bool _isLoading = false;
   String? _errorMessage;
@@ -34,14 +34,18 @@ class LoginViewModel extends ChangeNotifier {
 
     try {
       // JSON Verisinden Doğrulama Yap
-      final authenticatedUser = await _projectService.validateLogin(request.username, request.password);
+      final authenticatedUser = await _projectService.validateLogin(
+        request.companyCode,
+        request.username,
+        request.password,
+      );
 
       if (authenticatedUser != null) {
         _user = authenticatedUser;
         _setLoading(false);
         return true;
       } else {
-        _setErrorMessage('Hatalı kullanıcı adı veya şifre.');
+        _setErrorMessage('Firma kodu, kullanıcı adı veya şifre hatalı.');
         _setLoading(false);
         return false;
       }

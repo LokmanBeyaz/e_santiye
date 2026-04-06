@@ -147,8 +147,9 @@ class _DailyReportViewState extends State<DailyReportView> {
 
                   ReportSectionCard(
                     title: 'Görseller',
-                    isScrollable: true, // Akıllı kaydırma artık aktif
-                    width: 0, // Görseller için 600px kısıtlamasını kaldır
+                    isScrollable:
+                        true, // Sabit 300px yükseklik ve dikey scroll için aktif edildi
+                    width: 0, // Responsive yapı için kısıtlamayı kaldır
                     onAddPressed: () => _showAddImageBottomSheet(context),
                     content: ReportImageTable(
                       items: report.images,

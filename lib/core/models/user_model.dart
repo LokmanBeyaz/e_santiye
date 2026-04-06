@@ -3,6 +3,7 @@ import 'package:e_santiye/core/models/project_model.dart';
 class UserModel {
   final String id;
   final String? username;
+  final String? companyCode; // Yeni: Firma Kodu
   final String? name;
   final String? email;
   final String? token;
@@ -11,6 +12,7 @@ class UserModel {
   UserModel({
     required this.id,
     this.username,
+    this.companyCode,
     this.name,
     this.email,
     this.token,
@@ -21,6 +23,7 @@ class UserModel {
     return UserModel(
       id: json['username'] as String, // username'i id olarak kullandık
       username: json['username'] as String?,
+      companyCode: json['companyCode'] as String?,
       name: json['name'] as String?,
       email: json['email'] as String?,
       token: json['token'] as String?,
@@ -36,6 +39,7 @@ class UserModel {
     return {
       'id': id,
       'username': username,
+      'companyCode': companyCode,
       'name': name,
       'email': email,
       'token': token,

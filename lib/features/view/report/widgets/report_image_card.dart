@@ -84,9 +84,8 @@ class _ImageGroupCardState extends State<ImageGroupCard> {
                       },
                       child: PageView.builder(
                         controller: _pageController,
-                        physics: urls.length > 1
-                            ? const BouncingScrollPhysics()
-                            : const NeverScrollableScrollPhysics(),
+                        physics:
+                            const NeverScrollableScrollPhysics(), // Kart üstünde kaydırma kapatıldı
                         onPageChanged: (idx) {
                           setState(() => _currentPage = idx);
                         },
@@ -113,7 +112,7 @@ class _ImageGroupCardState extends State<ImageGroupCard> {
                       borderRadius: BorderRadius.circular(10),
                     ),
                     child: Text(
-                      '${_currentPage + 1}/${urls.length}',
+                      '${urls.length}',
                       style: const TextStyle(color: Colors.white, fontSize: 10),
                     ),
                   ),

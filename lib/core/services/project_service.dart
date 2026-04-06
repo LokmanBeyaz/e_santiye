@@ -11,8 +11,10 @@ class ProjectService {
   /// Assets içindeki ham listeyi çeker veya önbellekten döner.
   Future<List<dynamic>> _getRawData() async {
     if (_cachedUsers != null) return _cachedUsers!;
-    
-    final String response = await rootBundle.loadString('assets/mock/projects.json');
+
+    final String response = await rootBundle.loadString(
+      'assets/mock/projects.json',
+    );
     _cachedUsers = await json.decode(response) as List<dynamic>;
     return _cachedUsers!;
   }
@@ -37,28 +39,42 @@ class ProjectService {
   }
 
   /// Projenin raporunu önbellekte günceller.
-  Future<void> updateProjectReport(String username, String projectId, DailyReportModel? report) async {
+  Future<void> updateProjectReport(
+    String username,
+    String projectId,
+    DailyReportModel? report,
+  ) async {
     if (_cachedUsers == null) return;
 
-    final userIndex = _cachedUsers!.indexWhere((u) => u['username'] == username);
+    final userIndex = _cachedUsers!.indexWhere(
+      (u) => u['username'] == username,
+    );
     if (userIndex != -1) {
       final projects = _cachedUsers![userIndex]['projects'] as List;
       final projectIndex = projects.indexWhere((p) => p['id'] == projectId);
-      
+
       if (projectIndex != -1) {
         // Raporu JSON formatına çevirip önbelleğe yaz (basitlik için model üzerinden gitmiyoruz, direkt set ediyoruz)
-        _cachedUsers![userIndex]['projects'][projectIndex]['dailyReport'] = report?.toJson();
+        _cachedUsers![userIndex]['projects'][projectIndex]['dailyReport'] =
+            report?.toJson();
       }
     }
   }
 
-  /// Kullanıcı Doğrulaması (Projelerle birlikte döner)
-  Future<UserModel?> validateLogin(String username, String password) async {
+  /// Kullanıcı Doğrulaması (Firma Kodu, Kullanıcı Adı ve Şifre ile)
+  Future<UserModel?> validateLogin(
+    String companyCode,
+    String username,
+    String password,
+  ) async {
     try {
       final List<dynamic> users = await _getRawData();
-      
+
       final userMatch = users.firstWhere(
-        (u) => u['username'] == username && u['password'] == password,
+        (u) => 
+          u['companyCode']?.toString().toLowerCase() == companyCode.toLowerCase() && 
+          u['username']?.toString().toLowerCase() == username.toLowerCase() && 
+          u['password'] == password,
         orElse: () => null,
       );
 

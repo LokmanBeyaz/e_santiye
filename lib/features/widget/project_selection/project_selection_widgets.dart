@@ -2,13 +2,19 @@ import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:e_santiye/core/constants/app_constants.dart';
 import 'package:e_santiye/core/extensions/responsive_helper.dart';
+import 'package:e_santiye/core/models/project_model.dart';
 
 import 'package:e_santiye/features/view_model/project_selection/project_selection_view_model.dart';
 
 /// [ProjectFilterCard] - Tarih seçimi yapılan alan.
 class ProjectFilterCard extends StatelessWidget {
   final ProjectSelectionViewModel viewModel;
-  const ProjectFilterCard({super.key, required this.viewModel});
+  final VoidCallback onNavigate;
+  const ProjectFilterCard({
+    super.key,
+    required this.viewModel,
+    required this.onNavigate,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -42,8 +48,11 @@ class ProjectFilterCard extends StatelessWidget {
                   context,
                   viewModel.startDateText,
                   Icons.calendar_month_outlined,
+                  hasError: viewModel.startDateErrorMessage != null,
                 ),
               ),
+              if (viewModel.startDateErrorMessage != null)
+                _buildErrorText(context, viewModel.startDateErrorMessage!),
             ],
           ),
           SizedBox(height: context.lowValue),
@@ -59,8 +68,32 @@ class ProjectFilterCard extends StatelessWidget {
                   context,
                   viewModel.endDateText,
                   Icons.calendar_month_outlined,
+                  hasError: viewModel.endDateErrorMessage != null,
                 ),
               ),
+              if (viewModel.endDateErrorMessage != null)
+                _buildErrorText(context, viewModel.endDateErrorMessage!),
+            ],
+          ),
+          SizedBox(height: context.normalValue),
+          // Proje Seçimi Dropdown
+          Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildLabel(context, 'PROJE SEÇİN'),
+              _buildProjectDropdown(context),
+              if (viewModel.projectErrorMessage != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 8, left: 4),
+                  child: Text(
+                    viewModel.projectErrorMessage!,
+                    style: TextStyle(
+                      color: context.colors.error,
+                      fontSize: 12,
+                      fontWeight: FontWeight.w500,
+                    ),
+                  ),
+                ),
             ],
           ),
           SizedBox(height: context.normalValue),
@@ -70,12 +103,75 @@ class ProjectFilterCard extends StatelessWidget {
     );
   }
 
+  Widget _buildProjectDropdown(BuildContext context) {
+    final isDark = context.theme.brightness == Brightness.dark;
+
+    return Theme(
+      data: context.theme.copyWith(
+        canvasColor: isDark ? const Color(0xFF1E293B) : Colors.white,
+      ),
+      child: DropdownButtonFormField<ProjectModel>(
+        value: viewModel.selectedProject,
+        hint: Text(
+          'Proje Listesinden Seçin',
+          style: context.textTheme.bodyMedium?.copyWith(
+            color: context.colors.onSurface.withValues(alpha: 0.4),
+          ),
+        ),
+        isExpanded: true,
+        decoration: InputDecoration(
+          filled: true,
+          fillColor: isDark ? Colors.black26 : Colors.grey.shade50,
+          contentPadding: const EdgeInsets.symmetric(
+            horizontal: 16,
+            vertical: 12,
+          ),
+          border: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(AppConstants.borderRadiusM),
+            borderSide: BorderSide(
+              color: context.colors.onSurface.withValues(alpha: 0.1),
+            ),
+          ),
+          enabledBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(AppConstants.borderRadiusM),
+            borderSide: BorderSide(
+              color: context.colors.onSurface.withValues(alpha: 0.1),
+            ),
+          ),
+          focusedBorder: OutlineInputBorder(
+            borderRadius: BorderRadius.circular(AppConstants.borderRadiusM),
+            borderSide: BorderSide(color: context.colors.primary, width: 1.5),
+          ),
+        ),
+        items: viewModel.projects.map((project) {
+          return DropdownMenuItem<ProjectModel>(
+            value: project,
+            child: Text(
+              project.name,
+              style: context.textTheme.bodyMedium?.copyWith(
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          );
+        }).toList(),
+        onChanged: viewModel.setSelectedProject,
+      ),
+    );
+  }
+
   Widget _buildActionButton(BuildContext context) {
     return SizedBox(
       width: double.infinity,
       height: 54,
       child: ElevatedButton(
-        onPressed: viewModel.isLoading ? null : () => viewModel.fetchProjects(),
+        onPressed: viewModel.isLoading
+            ? null
+            : () {
+                // View katmanında kontrol edilecek
+                if (viewModel.validateAndGo()) {
+                  onNavigate();
+                }
+              },
         child: viewModel.isLoading
             ? const SizedBox(
                 height: 20,
@@ -86,7 +182,7 @@ class ProjectFilterCard extends StatelessWidget {
                 ),
               )
             : const Text(
-                'LİSTELE',
+                'PROJEYE GİT',
                 style: TextStyle(
                   fontWeight: FontWeight.bold,
                   letterSpacing: 1.5,
@@ -110,7 +206,12 @@ class ProjectFilterCard extends StatelessWidget {
     );
   }
 
-  Widget _buildFakeInput(BuildContext context, String value, IconData icon) {
+  Widget _buildFakeInput(
+    BuildContext context,
+    String value,
+    IconData icon, {
+    bool hasError = false,
+  }) {
     final isDark = context.theme.brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
@@ -118,7 +219,10 @@ class ProjectFilterCard extends StatelessWidget {
         color: isDark ? Colors.black26 : Colors.grey.shade50,
         borderRadius: BorderRadius.circular(AppConstants.borderRadiusM),
         border: Border.all(
-          color: context.colors.onSurface.withValues(alpha: 0.1),
+          color: hasError
+              ? context.colors.error
+              : context.colors.onSurface.withValues(alpha: 0.1),
+          width: hasError ? 1.5 : 1,
         ),
       ),
       child: Row(
@@ -128,14 +232,31 @@ class ProjectFilterCard extends StatelessWidget {
             value,
             style: context.textTheme.bodyMedium?.copyWith(
               fontWeight: FontWeight.w600,
+              color: hasError ? context.colors.error : null,
             ),
           ),
           Icon(
             icon,
             size: 20,
-            color: context.colors.onSurface.withValues(alpha: 0.6),
+            color: hasError
+                ? context.colors.error
+                : context.colors.onSurface.withValues(alpha: 0.6),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildErrorText(BuildContext context, String text) {
+    return Padding(
+      padding: const EdgeInsets.only(top: 6, left: 4),
+      child: Text(
+        text,
+        style: TextStyle(
+          color: context.colors.error,
+          fontSize: 12,
+          fontWeight: FontWeight.w500,
+        ),
       ),
     );
   }

@@ -15,12 +15,15 @@ class LoginView extends StatefulWidget {
 }
 
 class _LoginViewState extends State<LoginView> {
+  final TextEditingController _companyController =
+      TextEditingController(); // Yeni
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final LoginViewModel _viewModel = LoginViewModel();
 
   @override
   void dispose() {
+    _companyController.dispose();
     _usernameController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -62,6 +65,7 @@ class _LoginViewState extends State<LoginView> {
                   padding: EdgeInsets.all(context.lowValue * 2),
                   child: LoginCard(
                     viewModel: _viewModel,
+                    companyController: _companyController,
                     usernameController: _usernameController,
                     passwordController: _passwordController,
                     onLoginPressed: () => _handleLogin(context),
@@ -79,11 +83,13 @@ class _LoginViewState extends State<LoginView> {
   Future<void> _handleLogin(BuildContext context) async {
     final success = await _viewModel.login(
       LoginRequestModel(
-        username: _usernameController.text,
-        password: _passwordController.text,
+        companyCode: _companyController.text.trim(),
+        username: _usernameController.text.trim(),
+        password: _passwordController.text.trim(),
       ),
     );
     if (success && mounted) {
+      _companyController.clear();
       _usernameController.clear();
       _passwordController.clear();
 
@@ -97,7 +103,7 @@ class _LoginViewState extends State<LoginView> {
         ),
       );
     } else if (mounted) {
-      // Hata durumunda alanları temizle
+      _companyController.clear();
       _usernameController.clear();
       _passwordController.clear();
     }
