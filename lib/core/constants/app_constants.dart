@@ -3,15 +3,11 @@ import 'package:flutter/material.dart';
 class AppConstants {
   const AppConstants._();
 
-  // Border Radius
-  static const double borderRadiusL = 28.0;
-  static const double borderRadiusM = 20.0;
-  static const double borderRadiusS = 16.0;
-  static const double borderRadiusPill = 100.0;
-
-  static const double borderRadiusSmall = 12.0;
-  static const double borderRadiusMedium = 16.0;
-  static const double borderRadiusLarge = 24.0;
+  // Border Radius (Base Values)
+  static const double radiusS = 8.0;
+  static const double radiusM = 16.0;
+  static const double radiusL = 24.0;
+  static const double radiusPill = 100.0;
 
   // Spacing
   static const double paddingL = 24.0;
@@ -26,8 +22,16 @@ class AppConstants {
   // Opacity Constants
   static const double opacityHigh = 0.9;
   static const double opacityMedium = 0.7;
-  static const double opacityLow = 0.4;
-  static const double opacityHint = 0.2;
+  static const double opacityLow = 0.3;
+  static const double opacityHint = 0.40;
+
+  // API Constants
+  static const String apiBaseUrl = 'https://api.example.com/api';
+  static const String loginEndpoint = '$apiBaseUrl/Authentication/login';
+  static const String getProjectsByAnaFirmaIdEndpoint =
+      '$apiBaseUrl/Proje/GetAllByAnaFirmaId';
+  static const String generateNewTokenEndpoint =
+      '$apiBaseUrl/Authentication/GenereteNewToken';
 }
 
 class AppColors {

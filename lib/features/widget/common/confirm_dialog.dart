@@ -29,7 +29,7 @@ class ConfirmDialog extends StatelessWidget {
         padding: EdgeInsets.all(context.normalValue),
         decoration: BoxDecoration(
           color: isDark ? const Color(0xFF1E293B) : Colors.white,
-          borderRadius: BorderRadius.circular(AppConstants.borderRadiusL),
+          borderRadius: BorderRadius.circular(context.radiusL),
           boxShadow: [
             BoxShadow(
               color: Colors.black.withValues(alpha: 0.2),
@@ -88,7 +88,7 @@ class ConfirmDialog extends StatelessWidget {
                       foregroundColor: context.colors.primary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(
-                          AppConstants.borderRadiusPill,
+                          AppConstants.radiusPill,
                         ),
                       ),
                     ),
@@ -107,6 +107,11 @@ class ConfirmDialog extends StatelessWidget {
                       foregroundColor: Colors.white,
                       minimumSize: const Size(double.infinity, 50),
                       elevation: 0,
+                      shape: RoundedRectangleBorder(
+                        borderRadius: BorderRadius.circular(
+                          AppConstants.radiusPill,
+                        ),
+                      ),
                     ),
                     child: Text(confirmText),
                   ),

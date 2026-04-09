@@ -45,7 +45,7 @@ class GlassContainer extends StatelessWidget {
       decoration: BoxDecoration(
         color: glassColor,
         borderRadius: BorderRadius.circular(
-          borderRadius ?? AppConstants.borderRadiusL * 1.5,
+          borderRadius ?? context.radiusL * 1.5, // Responsive Radius (L * 1.5)
         ),
         border: Border.all(
           color: borderColor.withValues(alpha: 0.15),

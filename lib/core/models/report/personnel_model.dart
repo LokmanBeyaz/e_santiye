@@ -1,43 +1,35 @@
 class PersonnelModel {
-  final String id;
-  final String? name;
-  final String? surname;
-  final String? job;
-  final String? area;
+  final String? personelId;
+  final String? ad;
+  final String? soyad;
+  final String? meslek;
+  final String? gorevAlani;
 
   PersonnelModel({
-    required this.id,
-    this.name,
-    this.surname,
-    this.job,
-    this.area,
+    this.personelId,
+    this.ad,
+    this.soyad,
+    this.meslek,
+    this.gorevAlani,
   });
 
   factory PersonnelModel.fromJson(Map<String, dynamic> json) {
     return PersonnelModel(
-      id: json['id'],
-      name: json['name'],
-      surname: json['surname'],
-      job: json['job'],
-      area: json['area'],
+      personelId: json['personelId']?.toString() ?? json['id']?.toString(),
+      ad: json['ad']?.toString() ?? json['name']?.toString(),
+      soyad: json['soyad']?.toString() ?? json['surname']?.toString(),
+      meslek: json['meslek']?.toString() ?? json['job']?.toString(),
+      gorevAlani: json['gorevAlani']?.toString() ?? json['area']?.toString(),
     );
   }
 
-  Map<String, dynamic> toJson() => {
-    'id': id,
-    'name': name,
-    'surname': surname,
-    'job': job,
-    'area': area,
-  };
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is PersonnelModel &&
-          runtimeType == other.runtimeType &&
-          id == other.id;
-
-  @override
-  int get hashCode => id.hashCode;
+  Map<String, dynamic> toJson() {
+    return {
+      'personelId': personelId,
+      'ad': ad,
+      'soyad': soyad,
+      'meslek': meslek,
+      'gorevAlani': gorevAlani,
+    };
+  }
 }

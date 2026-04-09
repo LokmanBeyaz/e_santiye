@@ -20,6 +20,9 @@ class LoginButton extends StatelessWidget {
         onPressed: isLoading ? null : onPressed,
         style: ElevatedButton.styleFrom(
           shadowColor: context.colors.primary.withValues(alpha: 0.5),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(context.radiusM),
+          ),
         ),
         child: isLoading
             ? SizedBox(
@@ -42,12 +45,6 @@ class LoginButton extends StatelessWidget {
                           .dynamicWidth(0.04)
                           .clamp(14, 18), // Responsive Font
                     ),
-                  ),
-                  SizedBox(width: context.lowValue),
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    size: context.dynamicHeight(0.025), // Responsive Icon
-                    color: context.colors.surface,
                   ),
                 ],
               ),

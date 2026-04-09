@@ -1,166 +1,120 @@
-import 'package:e_santiye/core/models/report/weather_model.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
+import 'package:e_santiye/core/models/report/weather_model.dart';
+import 'package:e_santiye/core/extensions/responsive_helper.dart';
+import 'package:e_santiye/features/view/report/widgets/report_shared_widgets.dart';
 
-/// Hava Durumu Bölümü
 class WeatherSection extends StatelessWidget {
-  final WeatherModel? weather;
-  const WeatherSection({super.key, this.weather});
+  final List<WeatherModel> items;
+  final Function(int) onDelete;
+  final Function(int, WeatherModel) onEdit;
+
+  const WeatherSection({
+    super.key,
+    required this.items,
+    required this.onDelete,
+    required this.onEdit,
+  });
 
   @override
   Widget build(BuildContext context) {
-    // weather null olsa bile tasarımın bozulmaması için bileşen gösterilir.
-    // Varsayılan değerler _build metodları içerisinde verilir.
-    return Container(
-      padding: const EdgeInsets.all(16.0),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          _buildMainInfo(context),
-          const SizedBox(height: 12),
-          const Divider(height: 1),
-          const SizedBox(height: 12),
-          _buildDetails(context),
-        ],
-      ),
-    );
-  }
+    if (items.isEmpty) {
+      return const ReportEmptyState(message: 'Hava durumu verisi girilmedi.');
+    }
 
-  Widget _buildMainInfo(BuildContext context) {
-    // Veri null ise "--" placeholder gösterilir.
-    final condition = weather?.condition ?? '--';
-    final temp = weather?.temp ?? '--';
-
-    return Row(
-      mainAxisAlignment: MainAxisAlignment.spaceBetween,
+    return Column(
       children: [
-        Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Text(
-              condition,
-              style: Theme.of(
-                context,
-              ).textTheme.titleMedium?.copyWith(fontWeight: FontWeight.bold),
-            ),
-            const SizedBox(height: 4),
-            Row(
-              children: [
-                const Icon(
-                  Icons.location_on_outlined,
-                  size: 14,
-                  color: Colors.grey,
-                ),
-                const SizedBox(width: 4),
-                const Text(
-                  'İstanbul, Türkiye',
-                  style: TextStyle(color: Colors.grey, fontSize: 12),
-                ),
-              ],
-            ),
-          ],
+        const ReportTableHeader(
+          labels: ['Tarih', 'Hava Durumu', 'Derece', 'Açıklama', ''],
+          flexValues: [2, 2, 2, 3, 0],
         ),
-        Row(
-          children: [
-            Icon(
-              weather == null
-                  ? Icons.cloud_off_rounded
-                  : Icons.wb_sunny_rounded,
-              color: weather == null ? Colors.grey : Colors.orange,
-              size: 32,
-            ),
-            const SizedBox(width: 8),
-            Text(
-              weather == null ? temp : '$temp',
-              style: Theme.of(context).textTheme.headlineMedium?.copyWith(
-                fontWeight: FontWeight.bold,
-                color: weather == null
-                    ? Colors.grey
-                    : Theme.of(context).colorScheme.primary,
-              ),
-            ),
-          ],
-        ),
-      ],
-    );
-  }
-
-  Widget _buildDetails(BuildContext context) {
-    return Row(
-      children: [
-        _WeatherDetailItem(
-          icon: Icons.water_drop_outlined,
-          label: 'Nem',
-          value: weather == null ? '--' : '${weather?.humidity}',
-        ),
-        const SizedBox(width: 16),
-        _WeatherDetailItem(
-          icon: Icons.air_rounded,
-          label: 'Rüzgar',
-          value: weather == null ? '--' : '${weather?.windSpeed}',
+        ListView.separated(
+          shrinkWrap: true,
+          physics: const NeverScrollableScrollPhysics(),
+          itemCount: items.length,
+          separatorBuilder: (context, index) => const Divider(height: 1),
+          itemBuilder: (context, index) => _WeatherItemTile(
+            item: items[index],
+            onDelete: () => onDelete(index),
+            onEdit: () => onEdit(index, items[index]),
+          ),
         ),
       ],
     );
   }
 }
 
-class _WeatherDetailItem extends StatelessWidget {
-  final IconData icon;
-  final String label;
-  final String value;
+class _WeatherItemTile extends StatelessWidget {
+  final WeatherModel item;
+  final VoidCallback onDelete;
+  final VoidCallback onEdit;
 
-  const _WeatherDetailItem({
-    required this.icon,
-    required this.label,
-    required this.value,
+  const _WeatherItemTile({
+    required this.item,
+    required this.onDelete,
+    required this.onEdit,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.surfaceVariant.withOpacity(0.3),
-        borderRadius: BorderRadius.circular(8),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Container(
-            padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(
-              color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
-              shape: BoxShape.circle,
-            ),
-            child: Icon(
-              icon,
-              size: 14,
-              color: Theme.of(context).colorScheme.primary,
-            ),
-          ),
-          const SizedBox(width: 8),
-          Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Text(
-                label,
-                style: const TextStyle(color: Colors.grey, fontSize: 10),
+    return InkWell(
+      onTap: onEdit,
+      child: Padding(
+        padding: const EdgeInsets.symmetric(vertical: 12),
+        child: Row(
+          children: [
+            Expanded(
+              flex: 2,
+              child: Text(
+                _formatDate(item.tarih),
+                style: context.textTheme.bodySmall,
               ),
-              Text(
-                value,
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 11,
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              flex: 2,
+              child: Text(
+                item.durum ?? '--',
+                style: context.textTheme.bodySmall?.copyWith(fontWeight: FontWeight.w500),
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              flex: 2,
+              child: Text(
+                item.sicaklik ?? '--',
+                style: context.textTheme.bodySmall,
+              ),
+            ),
+            const SizedBox(width: 8),
+            Expanded(
+              flex: 3,
+              child: Text(
+                item.aciklama ?? '',
+                style: context.textTheme.bodySmall?.copyWith(
+                  color: context.colors.onSurface.withOpacity(0.6),
                 ),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
               ),
-            ],
-          ),
-        ],
+            ),
+            IconButton(
+              icon: Icon(Icons.delete_outline, color: context.colors.error, size: 20),
+              onPressed: () => ReportDeleteDialog.show(context, onDelete),
+            ),
+          ],
+        ),
       ),
     );
+  }
+
+  String _formatDate(String? isoDate) {
+    if (isoDate == null) return '--';
+    try {
+      final date = DateTime.parse(isoDate);
+      return DateFormat('dd.MM.yyyy').format(date);
+    } catch (e) {
+      return isoDate;
+    }
   }
 }

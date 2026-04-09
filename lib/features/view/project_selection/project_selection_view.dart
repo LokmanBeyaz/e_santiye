@@ -1,20 +1,21 @@
+import 'package:e_santiye/core/utils/fade_route.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:e_santiye/core/extensions/responsive_helper.dart';
 import 'package:e_santiye/core/models/project_model.dart';
 import 'package:e_santiye/core/models/user_model.dart';
 import 'package:e_santiye/features/view/report/daily_report_view.dart';
 import 'package:e_santiye/features/view_model/project_selection/project_selection_view_model.dart';
-import 'package:e_santiye/features/widget/project_selection/project_selection_widgets.dart';
-import 'package:e_santiye/features/widget/common/confirm_dialog.dart';
-import 'package:e_santiye/features/widget/common/success_dialog.dart';
+import 'package:e_santiye/features/widget/project_selection/project_list_item.dart';
 
 class ProjectSelectionView extends StatefulWidget {
   final UserModel user;
-  final bool showSuccessToast;
+  final int selectedCompanyId;
+
   const ProjectSelectionView({
     super.key,
     required this.user,
-    this.showSuccessToast = false,
+    required this.selectedCompanyId,
   });
 
   @override
@@ -22,86 +23,106 @@ class ProjectSelectionView extends StatefulWidget {
 }
 
 class _ProjectSelectionViewState extends State<ProjectSelectionView> {
-  late final ProjectSelectionViewModel _viewModel;
-
   @override
   void initState() {
     super.initState();
-    _viewModel = ProjectSelectionViewModel(
-      username: widget.user.username ?? '',
-    );
-
-    if (widget.showSuccessToast) {
-      WidgetsBinding.instance.addPostFrameCallback((_) {
-        SuccessDialog.show(context, 'Giriş Başarılı!');
-      });
-    }
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      FocusScope.of(context).unfocus();
+      context.read<ProjectSelectionViewModel>().fetchInitialProjects();
+    });
   }
 
   @override
   Widget build(BuildContext context) {
-    return PopScope(
-      canPop: false,
-      onPopInvokedWithResult: (didPop, result) async {
-        if (didPop) return;
-        _handleExit(context);
-      },
-      child: Scaffold(
-        appBar: AppBar(
-          backgroundColor: Colors.transparent,
-          elevation: 0,
-          centerTitle: false,
-          leading: IconButton(
-            icon: const Icon(Icons.arrow_back_ios_new_rounded),
-            onPressed: () => _handleExit(context),
+    final viewModel = context.watch<ProjectSelectionViewModel>();
+    final theme = Theme.of(context);
+
+    return Scaffold(
+      extendBodyBehindAppBar: true,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        centerTitle: true,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back_ios_new_rounded),
+          onPressed: () => Navigator.pop(context),
+        ),
+        title: Text(
+          'Proje Seçimi',
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.bold,
+            color: theme.colorScheme.onSurface,
           ),
-          title: Text(
-            widget.user.name ?? '',
-            style: context.textTheme.titleMedium?.copyWith(
-              fontWeight: FontWeight.bold,
-              color: context.colors.onSurface,
-            ),
-          ),
-          actions: [
-            Padding(
-              padding: EdgeInsets.only(right: context.normalValue),
-              child: Center(
-                child: Text(
-                  'e-Şantiye',
-                  style: context.textTheme.titleMedium?.copyWith(
-                    fontWeight: FontWeight.w900,
-                    color: context.colors.primary,
+        ),
+      ),
+      body: SafeArea(
+        child: ListenableBuilder(
+          listenable: viewModel,
+          builder: (context, _) {
+            if (viewModel.isLoading && viewModel.projects.isEmpty) {
+              return const Center(child: CircularProgressIndicator());
+            }
+
+            return Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const SizedBox(height: 16),
+
+                // Üst Başlık (Firma sayfası mantığıyla)
+                Center(
+                  child: Column(
+                    children: [
+                      Padding(
+                        padding: EdgeInsets.symmetric(
+                          horizontal: context.normalValue * 2,
+                        ),
+                        child: Text(
+                          'İşlem yapmak istediğiniz projeyi seçerek devam edin.',
+                          textAlign: TextAlign.center,
+                          style: context.textTheme.bodyLarge?.copyWith(
+                            color: context.colors.onSurface,
+                          ),
+                        ),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            ),
-          ],
-        ),
-        body: ListenableBuilder(
-          listenable: _viewModel,
-          builder: (context, _) {
-            return SingleChildScrollView(
-              physics: const BouncingScrollPhysics(),
-              child: Column(
-                children: [
-                  SizedBox(height: context.normalValue),
+                const SizedBox(height: 32),
 
-                  // 2. Başlık ve Açıklama
-                  _buildTitleSection(context),
+                // Bağımsız Scroll Edilebilir Liste
+                Expanded(
+                  child: viewModel.projects.isEmpty
+                      ? _buildEmptyState(context, viewModel)
+                      : Scrollbar(
+                          thumbVisibility: true,
+                          child: ListView.separated(
+                            physics: const BouncingScrollPhysics(),
+                            padding: const EdgeInsets.only(bottom: 20),
+                            itemCount: viewModel.projects.length,
+                            separatorBuilder: (context, index) =>
+                                const SizedBox(height: 8),
+                            itemBuilder: (context, index) {
+                              final project = viewModel.projects[index];
+                              return ProjectListItem(
+                                index: (index + 1).toString(),
+                                name: project.projeTanim ?? 'İsimsiz Proje',
+                                startDate: project.basTarih ?? '',
+                                endDate: project.bitTarih ?? '',
+                                isSelected:
+                                    viewModel.selectedProject == project,
+                                onTap: () {
+                                  viewModel.setSelectedProject(project);
+                                },
+                              );
+                            },
+                          ),
+                        ),
+                ),
 
-                  // 3. Filtreleme Kartı
-                  ProjectFilterCard(
-                    viewModel: _viewModel,
-                    onNavigate: () {
-                      if (_viewModel.selectedProject != null) {
-                        _navigateToDetail(context, _viewModel.selectedProject!);
-                      }
-                    },
-                  ),
-
-                  SizedBox(height: context.normalValue),
-                ],
-              ),
+                // Sabit Alt Buton (FAB yerine)
+                _buildBottomActionButton(context, viewModel),
+                const SizedBox(height: 20),
+              ],
             );
           },
         ),
@@ -109,53 +130,105 @@ class _ProjectSelectionViewState extends State<ProjectSelectionView> {
     );
   }
 
-  void _navigateToDetail(BuildContext context, ProjectModel project) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => DailyReportView(
-          user: widget.user,
-          projectId: project.id,
-          projectName: project.name,
+  Widget _buildBottomActionButton(
+    BuildContext context,
+    ProjectSelectionViewModel viewModel,
+  ) {
+    if (viewModel.projects.isEmpty) return const SizedBox.shrink();
+
+    return Padding(
+      padding: EdgeInsets.all(context.normalValue),
+      child: SizedBox(
+        width: double.infinity,
+        height: 56,
+        child: ElevatedButton(
+          onPressed: viewModel.isLoading
+              ? null
+              : () {
+                  if (viewModel.validateAndGo()) {
+                    _navigateToDetail(context, viewModel.selectedProject!);
+                  }
+                },
+          style: ElevatedButton.styleFrom(
+            backgroundColor: context.colors.primary,
+            foregroundColor: Colors.white,
+            elevation: 4,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(context.radiusM),
+            ),
+          ),
+          child: viewModel.isLoading
+              ? const SizedBox(
+                  height: 24,
+                  width: 24,
+                  child: CircularProgressIndicator(
+                    color: Colors.white,
+                    strokeWidth: 2,
+                  ),
+                )
+              : const Text(
+                  'PROJEYE GİT',
+                  style: TextStyle(
+                    fontSize: 16,
+                    fontWeight: FontWeight.bold,
+                    letterSpacing: 1.2,
+                  ),
+                ),
         ),
       ),
     );
   }
 
-  void _handleExit(BuildContext context) {
-    ConfirmDialog.show(
-      context,
-      title: 'Oturumu Kapat',
-      message: 'Giriş ekranına dönmek istediğinize emin misiniz? ',
-      onConfirm: () {
-        Navigator.pop(context);
-      },
-    );
-  }
-
-  Widget _buildTitleSection(BuildContext context) {
-    return Column(
-      children: [
-        Text(
-          'Proje Seçimi',
-          style: context.textTheme.headlineMedium?.copyWith(
-            fontWeight: FontWeight.bold,
-            color: context.colors.onSurface,
+  Widget _buildEmptyState(
+    BuildContext context,
+    ProjectSelectionViewModel viewModel,
+  ) {
+    return Center(
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Icon(
+            Icons.domain_disabled_rounded,
+            size: 80,
+            color: context.colors.onSurface.withValues(alpha: 0.2),
           ),
-        ),
-        SizedBox(height: context.lowValue),
-        Padding(
-          padding: EdgeInsets.symmetric(horizontal: context.dynamicWidth(0.15)),
-          child: Text(
-            'Lütfen devam etmek istediğiniz şantiyeyi seçin.',
-            textAlign: TextAlign.center,
-            style: context.textTheme.bodyMedium?.copyWith(
+          const SizedBox(height: 16),
+          Text(
+            'Bu firmaya ait proje bulunamadı.',
+            style: context.textTheme.titleMedium?.copyWith(
               color: context.colors.onSurface.withValues(alpha: 0.6),
             ),
           ),
+          const SizedBox(height: 24),
+          Container(
+            width: double.infinity,
+            margin: EdgeInsets.symmetric(horizontal: context.normalValue * 2),
+            child: ElevatedButton.icon(
+              onPressed: () => viewModel.fetchInitialProjects(),
+              icon: const Icon(Icons.refresh_rounded),
+              label: const Text('Tekrar Dene'),
+              style: ElevatedButton.styleFrom(
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(context.radiusM),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  void _navigateToDetail(BuildContext context, ProjectModel project) {
+    Navigator.push(
+      context,
+      FadeRoute(
+        page: DailyReportView(
+          user: widget.user,
+          anaFirmaId: widget.selectedCompanyId,
+          project: project,
         ),
-        SizedBox(height: context.lowValue),
-      ],
+      ),
     );
   }
 }

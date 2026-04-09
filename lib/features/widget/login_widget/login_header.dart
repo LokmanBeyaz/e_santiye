@@ -15,10 +15,10 @@ class LoginHeader extends StatelessWidget {
           height: context.dynamicHeight(0.12), // Ekran yüksekliğinin %12'si
           width: context.dynamicHeight(0.12),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(AppConstants.borderRadiusM),
+            borderRadius: BorderRadius.circular(context.radiusM), // Responsive Radius (M)
           ),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(AppConstants.borderRadiusM),
+            borderRadius: BorderRadius.circular(context.radiusM),
             child: Image.asset(
               AssetsConstants.logo1,
               fit: BoxFit.cover,

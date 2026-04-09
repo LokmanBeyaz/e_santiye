@@ -1,51 +1,43 @@
 class WorkModel {
-  final String? date;
-  final String? location;
-  final String? code;
-  final String? description;
-  final String? unit;
-  final String? quantity;
-  final String? user;
+  final String? tarih;
+  final String? mahalTanim;
+  final String? aktiviteKodu;
+  final String? aktiviteTanimi;
+  final String? birim;
+  final String? metraj;
+  final String? girisYapan;
 
   WorkModel({
-    this.date,
-    this.location,
-    this.code,
-    this.description,
-    this.unit,
-    this.quantity,
-    this.user,
+    this.tarih,
+    this.mahalTanim,
+    this.aktiviteKodu,
+    this.aktiviteTanimi,
+    this.birim,
+    this.metraj,
+    this.girisYapan,
   });
 
   factory WorkModel.fromJson(Map<String, dynamic> json) {
     return WorkModel(
-      date: json['date'],
-      location: json['location'],
-      code: json['code'],
-      description: json['description'],
-      unit: json['unit'],
-      quantity: json['quantity'],
-      user: json['user'],
+      tarih: json['tarih']?.toString() ?? json['date']?.toString(),
+      mahalTanim: json['mahalTanim']?.toString() ?? json['location']?.toString(),
+      aktiviteKodu: json['aktiviteKodu']?.toString() ?? json['code']?.toString(),
+      aktiviteTanimi: json['aktiviteTanimi']?.toString() ?? json['description']?.toString(),
+      birim: json['birim']?.toString() ?? json['unit']?.toString(),
+      metraj: json['metraj']?.toString() ?? json['quantity']?.toString(),
+      girisYapan: json['girisYapan']?.toString() ?? json['user']?.toString(),
     );
   }
 
-  Map<String, dynamic> toJson() => {
-    'date': date,
-    'location': location,
-    'code': code,
-    'description': description,
-    'unit': unit,
-    'quantity': quantity,
-    'user': user,
-  };
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is WorkModel &&
-          runtimeType == other.runtimeType &&
-          code == other.code;
-
-  @override
-  int get hashCode => code.hashCode;
+  Map<String, dynamic> toJson() {
+    return {
+      'tarih': tarih,
+      'mahalTanim': mahalTanim,
+      'aktiviteKodu': aktiviteKodu,
+      'aktiviteTanimi': aktiviteTanimi,
+      'birim': birim,
+      'metraj': metraj,
+      'girisYapan': girisYapan,
+    };
+  }
 }

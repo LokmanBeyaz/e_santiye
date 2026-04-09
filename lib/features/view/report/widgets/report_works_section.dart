@@ -1,0 +1,48 @@
+import 'package:flutter/material.dart';
+import 'package:e_santiye/core/models/report/work_model.dart';
+import 'package:e_santiye/features/view_model/report/daily_report_view_model.dart';
+import 'package:e_santiye/features/view/report/widgets/report_section_card.dart';
+import 'package:e_santiye/features/view/report/widgets/works_table.dart';
+import 'package:e_santiye/features/view/report/widgets/data_selection_bottom_sheet.dart';
+import 'package:e_santiye/features/view/report/widgets/report_shared_widgets.dart';
+
+class ReportWorksSection extends StatelessWidget {
+  final DailyReportViewModel viewModel;
+
+  const ReportWorksSection({super.key, required this.viewModel});
+
+  @override
+  Widget build(BuildContext context) {
+    return ReportSectionCard(
+      title: 'Yapılan İşler',
+      onAddPressed: () => _showSelection(context),
+      tableHeader: const ReportTableHeader(
+        labels: ['TARİH', 'MAHAL TANIM', 'AKTİVİTE KODU', 'AKTİVİTE TANIMI', 'BİRİM', 'METRAJ', 'GİRİŞ YAPAN', ''],
+        flexValues: [3, 3, 3, 5, 2, 2, 3],
+      ),
+      content: WorksTable(
+        items: viewModel.report?.works ?? [],
+        onDelete: viewModel.removeWork,
+      ),
+    );
+  }
+
+  void _showSelection(BuildContext context) {
+    DataSelectionBottomSheet.show<WorkModel>(
+      context: context,
+      title: 'İş Seçimi',
+      items: viewModel.workPool,
+      initialSelectedItems: viewModel.report?.works ?? [],
+      headers: const ['TARİH', 'MAHAL TANIM', 'AKTİVİTE KODU', 'AKTİVİTE TANIMI', 'BİRİM', 'METRAJ'],
+      itemMapper: (item) => [
+        item.tarih ?? '',
+        item.mahalTanim ?? '',
+        item.aktiviteKodu ?? '',
+        item.aktiviteTanimi ?? '',
+        item.birim ?? '',
+        item.metraj ?? '',
+      ],
+      onConfirm: (selected) => viewModel.addAllWorks(selected),
+    );
+  }
+}

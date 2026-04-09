@@ -1,10 +1,16 @@
+import 'package:e_santiye/core/utils/fade_route.dart';
 import 'package:e_santiye/core/models/login_request_model.dart';
-import 'package:e_santiye/features/view/project_selection/project_selection_view.dart';
+import 'package:e_santiye/core/models/user_model.dart';
 import 'package:flutter/material.dart';
+import 'package:provider/provider.dart';
 import 'package:e_santiye/core/constants/app_constants.dart';
 import 'package:e_santiye/core/constants/assets_constants.dart';
 import 'package:e_santiye/core/extensions/responsive_helper.dart';
 import 'package:e_santiye/features/view_model/login/login_view_model.dart';
+import 'package:e_santiye/features/view/company_selection/company_selection_view.dart';
+import 'package:e_santiye/features/view_model/company_selection/company_selection_view_model.dart';
+import 'package:e_santiye/features/view/project_selection/project_selection_view.dart';
+import 'package:e_santiye/features/view_model/project_selection/project_selection_view_model.dart';
 import 'package:e_santiye/features/widget/login_widget/login_card.dart';
 
 class LoginView extends StatefulWidget {
@@ -15,15 +21,12 @@ class LoginView extends StatefulWidget {
 }
 
 class _LoginViewState extends State<LoginView> {
-  final TextEditingController _companyController =
-      TextEditingController(); // Yeni
   final TextEditingController _usernameController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
   final LoginViewModel _viewModel = LoginViewModel();
 
   @override
   void dispose() {
-    _companyController.dispose();
     _usernameController.dispose();
     _passwordController.dispose();
     super.dispose();
@@ -65,7 +68,6 @@ class _LoginViewState extends State<LoginView> {
                   padding: EdgeInsets.all(context.lowValue * 2),
                   child: LoginCard(
                     viewModel: _viewModel,
-                    companyController: _companyController,
                     usernameController: _usernameController,
                     passwordController: _passwordController,
                     onLoginPressed: () => _handleLogin(context),
@@ -81,31 +83,66 @@ class _LoginViewState extends State<LoginView> {
 
   /// Giriş işlemini tetikler.
   Future<void> _handleLogin(BuildContext context) async {
+    print('LOGIN VIEW: Butona basıldı, ViewModel çağrılıyor...');
     final success = await _viewModel.login(
       LoginRequestModel(
-        companyCode: _companyController.text.trim(),
         username: _usernameController.text.trim(),
         password: _passwordController.text.trim(),
       ),
     );
     if (success && mounted) {
-      _companyController.clear();
+      final user = _viewModel.user!;
+      final companies = user.anaFirmalar ?? [];
+
+      // Akıllı Yönlendirme Mantığı
+      if (companies.length == 1) {
+        // 1. Tek firma varsa otomatik token al ve direkt projelere git
+        final companyId = companies.first.anaFirmaId;
+        final tokenSuccess = await _viewModel.generateCompanyToken(companyId);
+
+        if (tokenSuccess && mounted) {
+          Navigator.pushReplacement(
+            context,
+            FadeRoute(
+              page: ChangeNotifierProvider(
+                create: (_) => ProjectSelectionViewModel(
+                  user: user,
+                  selectedCompanyId: companyId,
+                ),
+                child: ProjectSelectionView(
+                  user: user,
+                  selectedCompanyId: companyId,
+                ),
+              ),
+            ),
+          );
+        } else if (mounted) {
+          // Token alınamazsa yine de firma seçimine gönder (hata yönetimi için)
+          _navigateToCompanySelection(context, user);
+        }
+      } else {
+        // 2. Birden fazla firma varsa seçim ekranına git
+        _navigateToCompanySelection(context, user);
+      }
+
       _usernameController.clear();
       _passwordController.clear();
-
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (context) => ProjectSelectionView(
-            user: _viewModel.user!,
-            showSuccessToast: true,
-          ),
-        ),
-      );
     } else if (mounted) {
-      _companyController.clear();
       _usernameController.clear();
       _passwordController.clear();
     }
+  }
+
+  /// Firma seçim sayfasına yönlendirir.
+  void _navigateToCompanySelection(BuildContext context, UserModel user) {
+    Navigator.push(
+      context,
+      FadeRoute(
+        page: ChangeNotifierProvider(
+          create: (context) => CompanySelectionViewModel(user: user),
+          child: const CompanySelectionView(),
+        ),
+      ),
+    );
   }
 }

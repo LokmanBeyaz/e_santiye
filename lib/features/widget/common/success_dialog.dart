@@ -80,7 +80,7 @@ class _SuccessDialogState extends State<SuccessDialog>
             decoration: BoxDecoration(
               color: isDark ? const Color(0xFF1E293B) : Colors.white,
               borderRadius: BorderRadius.circular(
-                AppConstants.borderRadiusLarge,
+                context.radiusL, // Responsive Radius (L)
               ),
               boxShadow: [
                 BoxShadow(

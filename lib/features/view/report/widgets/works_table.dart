@@ -1,171 +1,67 @@
 import 'package:e_santiye/core/models/report/work_model.dart';
+import 'package:e_santiye/features/view/report/widgets/report_shared_widgets.dart';
 import 'package:flutter/material.dart';
-import 'report_shared_widgets.dart';
 
 class WorksTable extends StatelessWidget {
-  final List<WorkModel>? items;
-  final Function(int index)? onDelete;
+  final List<WorkModel> items;
+  final Function(int)? onDelete;
 
-  const WorksTable({super.key, this.items, this.onDelete});
+  const WorksTable({super.key, required this.items, this.onDelete});
 
   @override
   Widget build(BuildContext context) {
-    if (items == null || items!.isEmpty) {
-      return const ReportEmptyState(message: 'Henüz yapılan iş eklenmedi.');
-    }
+    if (items.isEmpty) return const ReportEmptyState(message: 'Henüz iş eklenmemiş.');
 
     return Column(
-      children: items!
-          .asMap()
-          .entries
-          .map(
-            (entry) => _WorkRow(
-              item: entry.value,
-              onDelete: () => ReportDeleteDialog.show(
-                context,
-                () => onDelete?.call(entry.key),
-              ),
-            ),
-          )
-          .toList(),
+      children: items.asMap().entries.map((entry) => _buildRow(context, entry.key, entry.value)).toList(),
     );
   }
-}
 
-class _WorkRow extends StatelessWidget {
-  final WorkModel item;
-  final VoidCallback onDelete;
-
-  const _WorkRow({required this.item, required this.onDelete});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(vertical: 8),
-      decoration: BoxDecoration(
-        border: Border(
-          bottom: BorderSide(
-            color: Theme.of(context).colorScheme.onSurface.withOpacity(0.05),
-          ),
-        ),
-      ),
+  Widget _buildRow(BuildContext context, int index, WorkModel item) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(vertical: 8.0),
       child: Row(
         children: [
           Expanded(
             flex: 3,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                item.date ?? '',
-                style: const TextStyle(fontSize: 11),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
+            child: Text(item.tarih ?? '', style: Theme.of(context).textTheme.bodySmall),
           ),
-          const SizedBox(width: 24),
+          const SizedBox(width: 8),
           Expanded(
             flex: 3,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                item.location ?? '',
-                style: const TextStyle(fontSize: 11),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
+            child: Text(item.mahalTanim ?? '', style: Theme.of(context).textTheme.bodySmall),
           ),
-          const SizedBox(width: 24),
+          const SizedBox(width: 8),
           Expanded(
             flex: 3,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                item.code ?? '',
-                style: const TextStyle(
-                  fontWeight: FontWeight.bold,
-                  fontSize: 11,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
+            child: Text(item.aktiviteKodu ?? '', style: Theme.of(context).textTheme.bodySmall?.copyWith(fontWeight: FontWeight.bold)),
           ),
-          const SizedBox(width: 24),
+          const SizedBox(width: 8),
           Expanded(
             flex: 5,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                item.description ?? '',
-                style: const TextStyle(fontSize: 11),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
+            child: Text(item.aktiviteTanimi ?? '', style: Theme.of(context).textTheme.bodySmall, maxLines: 2, overflow: TextOverflow.ellipsis),
           ),
-          const SizedBox(width: 24),
+          const SizedBox(width: 8),
           Expanded(
             flex: 2,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                item.unit ?? '',
-                style: const TextStyle(fontSize: 11),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
+            child: Text(item.birim ?? '', style: Theme.of(context).textTheme.bodySmall),
           ),
-          const SizedBox(width: 24),
+          const SizedBox(width: 8),
           Expanded(
             flex: 2,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                item.quantity ?? '',
-                style: const TextStyle(fontSize: 11),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
+            child: Text(item.metraj ?? '', style: Theme.of(context).textTheme.bodySmall),
           ),
-          const SizedBox(width: 24),
+          const SizedBox(width: 8),
           Expanded(
             flex: 3,
-            child: Align(
-              alignment: Alignment.centerLeft,
-              child: Text(
-                item.user ?? '',
-                style: const TextStyle(fontSize: 11),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
+            child: Text(item.girisYapan ?? '', style: Theme.of(context).textTheme.bodySmall),
+          ),
+          if (onDelete != null)
+            IconButton(
+              icon: const Icon(Icons.delete_outline, size: 20, color: Colors.red),
+              onPressed: () => ReportDeleteDialog.show(context, () => onDelete!(index)),
             ),
-          ),
-          const SizedBox(width: 4.0),
-          _buildDeleteButton(context),
         ],
-      ),
-    );
-  }
-
-  Widget _buildDeleteButton(BuildContext context) {
-    return SizedBox(
-      width: 32,
-      child: Align(
-        alignment: Alignment.centerLeft,
-        child: IconButton(
-          padding: EdgeInsets.zero,
-          constraints: const BoxConstraints(),
-          icon: Icon(
-            Icons.delete_outline_rounded,
-            size: 18,
-            color: Theme.of(context).colorScheme.error.withOpacity(0.5),
-          ),
-          onPressed: onDelete,
-        ),
       ),
     );
   }

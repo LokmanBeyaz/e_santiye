@@ -54,7 +54,7 @@ class AppTheme {
           foregroundColor: Colors.white,
           minimumSize: const Size(double.infinity, 56),
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppConstants.borderRadiusPill),
+            borderRadius: BorderRadius.circular(AppConstants.radiusPill),
           ),
           elevation: 8,
           shadowColor: AppColors.primary.withValues(alpha: 0.3),
@@ -86,7 +86,7 @@ class AppTheme {
     bool isDark, {
     bool isFocused = false,
   }) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(AppConstants.borderRadiusPill),
+    borderRadius: BorderRadius.circular(AppConstants.radiusS),
     borderSide: BorderSide(
       color: isFocused
           ? AppColors.primary

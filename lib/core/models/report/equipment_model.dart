@@ -1,34 +1,31 @@
 class EquipmentModel {
-  final String? plate;
-  final String? type;
-  final String? duration;
-  final String? date;
+  final String? plaka;
+  final String? tipi;
+  final String? sureSaat;
+  final String? tarih;
 
-  EquipmentModel({this.plate, this.type, this.duration, this.date});
+  EquipmentModel({
+    this.plaka,
+    this.tipi,
+    this.sureSaat,
+    this.tarih,
+  });
 
   factory EquipmentModel.fromJson(Map<String, dynamic> json) {
     return EquipmentModel(
-      plate: json['plate'],
-      type: json['type'],
-      duration: json['duration'],
-      date: json['date'],
+      plaka: json['plaka']?.toString() ?? json['plate']?.toString(),
+      tipi: json['tipi']?.toString() ?? json['type']?.toString(),
+      sureSaat: json['sureSaat']?.toString() ?? json['duration']?.toString(),
+      tarih: json['tarih']?.toString() ?? json['date']?.toString(),
     );
   }
 
-  Map<String, dynamic> toJson() => {
-    'plate': plate,
-    'type': type,
-    'duration': duration,
-    'date': date,
-  };
-
-  @override
-  bool operator ==(Object other) =>
-      identical(this, other) ||
-      other is EquipmentModel &&
-          runtimeType == other.runtimeType &&
-          plate == other.plate;
-
-  @override
-  int get hashCode => plate.hashCode;
+  Map<String, dynamic> toJson() {
+    return {
+      'plaka': plaka,
+      'tipi': tipi,
+      'sureSaat': sureSaat,
+      'tarih': tarih,
+    };
+  }
 }

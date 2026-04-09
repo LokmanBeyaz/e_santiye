@@ -33,11 +33,12 @@ class ReportTableHeader extends StatelessWidget {
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  label,
+                  label.toUpperCase(), // Daha kurumsal bir görünüm
                   style: context.textTheme.labelSmall?.copyWith(
-                    color: context.colors.onSurface.withValues(alpha: 0.4),
-                    fontWeight: FontWeight.bold,
+                    color: context.colors.onSurface.withValues(alpha: 0.5),
+                    fontWeight: FontWeight.w600,
                     fontSize: 10,
+                    letterSpacing: 0.5,
                   ),
                 ),
               ),
@@ -70,7 +71,7 @@ class ReportEmptyState extends StatelessWidget {
           message,
           style: context.textTheme.labelSmall?.copyWith(
             fontStyle: FontStyle.italic,
-            color: context.colors.onSurface.withValues(alpha: 0.5),
+            color: context.colors.onSurface.withValues(alpha: 0.4),
           ),
         ),
       ),

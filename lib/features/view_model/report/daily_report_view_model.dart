@@ -1,358 +1,174 @@
+import 'package:flutter/material.dart';
 import 'package:e_santiye/core/models/report/equipment_model.dart';
 import 'package:e_santiye/core/models/report/personnel_model.dart';
 import 'package:e_santiye/core/models/report/subcontractor_model.dart';
 import 'package:e_santiye/core/models/report/work_model.dart';
 import 'package:e_santiye/core/models/report/weather_model.dart';
 import 'package:e_santiye/core/models/report/report_image_model.dart';
-import 'package:flutter/material.dart';
 import 'package:e_santiye/core/models/report/daily_report_model.dart';
 import 'package:e_santiye/core/services/project_service.dart';
-import 'dart:convert';
-import 'package:flutter/services.dart';
+import 'package:e_santiye/features/view_model/report/mixins/daily_report_pool_mixin.dart';
 
-class DailyReportViewModel extends ChangeNotifier {
+/// [DailyReportViewModel] - Günlük rapor iş mantığını yöneten sınıf.
+class DailyReportViewModel extends ChangeNotifier with DailyReportPoolMixin {
   final ProjectService _projectService = ProjectService();
   final String username;
-  final String projectId;
+  final int projectId;
+  final int anaFirmaId;
   final String _initialProjectName;
 
   bool _isLoading = false;
   DailyReportModel? _report;
   String? _projectName;
 
-  // Selection Pools
-  List<PersonnelModel> personnelPool = [];
-  List<SubcontractorModel> subcontractorPool = [];
-  List<EquipmentModel> equipmentPool = [];
-  List<WorkModel> workPool = [];
+  // Filtreleme Tarihleri
+  DateTime _startDate = DateTime.now();
+  DateTime _endDate = DateTime.now();
 
   DailyReportViewModel({
     required this.username,
     required this.projectId,
+    required this.anaFirmaId,
     required String projectName,
   }) : _initialProjectName = projectName;
 
+  // Getters
   bool get isLoading => _isLoading;
   DailyReportModel? get report => _report;
   String get projectName => _projectName ?? _initialProjectName;
+  DateTime get startDate => _startDate;
+  DateTime get endDate => _endDate;
 
-  /// Rapor verilerini ve veri havuzlarını çeker.
+  /// Raporu servisten çeker ve havuzları doldurur.
   Future<void> fetchReport() async {
-    _isLoading = true;
-    notifyListeners();
-
+    _setLoading(true);
     try {
-      // 1. Proje Raporunu Getir
-      final projects = await _projectService.getProjectsByUsername(username);
-      final project = projects.firstWhere((p) => p.id == projectId);
-
-      _projectName = project.name;
-
-      // Önbellekte rapor varsa onu kullan, yoksa boş başlat.
+      final projects = await _projectService.getProjects(anaFirmaId);
+      final project = projects.firstWhere((p) => p.projeId == projectId);
+      _projectName = project.projeTanim;
       _report =
-          project.dailyReport ??
-          DailyReportModel(
-            weather: null,
-            personnel: [],
-            subcontractors: [],
-            equipment: [],
-            works: [],
-            images: [],
-          );
-
-      // 2. Veri Havuzlarını Yükle
-      await _fetchPools();
+          project.gunlukRapor ?? DailyReportModel(date: DateTime.now().toString());
+      await fetchPools(_report?.personnel.length ?? 0);
     } catch (e) {
-      debugPrint('Error fetching report: $e');
       _report = null;
     } finally {
-      _isLoading = false;
-      notifyListeners();
+      _setLoading(false);
     }
   }
 
-  /// Farklı hava durumu senaryolarından birini rastgele ekler.
-  void setWeather() {
-    if (_report != null) {
-      final weatherScenarios = [
-        {
-          'temp': '24°C',
-          'condition': 'Güneşli',
-          'humidity': '42%',
-          'wind': '12 km/h',
-        },
-        {
-          'temp': '18°C',
-          'condition': 'Parçalı Bulutlu',
-          'humidity': '55%',
-          'wind': '18 km/h',
-        },
-        {
-          'temp': '12°C',
-          'condition': 'Yağmurlu',
-          'humidity': '85%',
-          'wind': '25 km/h',
-        },
-        {
-          'temp': '28°C',
-          'condition': 'Açık',
-          'humidity': '30%',
-          'wind': '8 km/h',
-        },
-      ];
-
-      final scenario =
-          weatherScenarios[DateTime.now().second % weatherScenarios.length];
-
-      _report = DailyReportModel(
-        weather: WeatherModel(
-          temp: scenario['temp']!,
-          condition: scenario['condition']!,
-          humidity: scenario['humidity']!,
-          windSpeed: scenario['wind']!,
-          lastUpdate:
-              '${DateTime.now().hour.toString().padLeft(2, '0')}:${DateTime.now().minute.toString().padLeft(2, '0')} GÜNCELLEMESİ',
-        ),
-        personnel: _report!.personnel,
-        subcontractors: _report!.subcontractors,
-        equipment: _report!.equipment,
-        works: _report!.works,
-        images: _report!.images,
-      );
-      _saveToCache();
-      notifyListeners();
-    }
-  }
-
-  Future<void> _fetchPools() async {
+  /// Belirli tarih aralığına göre raporu filtreler.
+  Future<void> fetchReportWithFilter() async {
+    _setLoading(true);
     try {
-      final poolString = await rootBundle.loadString(
-        'assets/mock/report_pool.json',
+      // Not: Gerçek API'da bu tarihler query parametresi olarak gönderilmeli.
+      // Şimdilik mevcut raporu yeniden yükleyerek simüle ediyoruz.
+      await fetchReport();
+      debugPrint(
+        'FILTRELEME: ${_startDate.toString()} - ${_endDate.toString()}',
       );
-      final poolData = json.decode(poolString);
-
-      personnelPool = (poolData['personnelPool'] as List).asMap().entries.map((
-        entry,
-      ) {
-        final i = entry.key;
-        final e = entry.value;
-        return PersonnelModel(
-          id: 'p_${i}_${e['name']}',
-          name: e['name'],
-          surname: e['surname'],
-          job: e['job'],
-          area: e['area'],
-        );
-      }).toList();
-
-      subcontractorPool = (poolData['subcontractorPool'] as List)
-          .map((e) => SubcontractorModel.fromJson(e))
-          .toList();
-      equipmentPool = (poolData['equipmentPool'] as List)
-          .map((e) => EquipmentModel.fromJson(e))
-          .toList();
-      workPool = (poolData['workPool'] as List)
-          .map((e) => WorkModel.fromJson(e))
-          .toList();
-    } catch (e) {
-      debugPrint('Error fetching pools: $e');
+    } finally {
+      _setLoading(false);
     }
   }
 
-  void _saveToCache() {
-    _projectService.updateProjectReport(username, projectId, _report);
+  void setStartDate(DateTime date) {
+    _startDate = date;
+    notifyListeners();
   }
 
-  // Bulk Add Methods
+  void setEndDate(DateTime date) {
+    _endDate = date;
+    notifyListeners();
+  }
+
+  // --- Hava Durumu Metotları ---
+
+  void addWeather(WeatherModel item) {
+    if (_report == null) return;
+    _updateReport(_report!.copyWith(weather: List.from(_report!.weather)..add(item)));
+  }
+
+  void removeWeather(int index) => _removeListItem(() => _report?.weather, (list) => _report!.copyWith(weather: list), index);
+
+  void updateWeather(int index, WeatherModel item) {
+    if (_report?.weather != null && index >= 0 && index < _report!.weather.length) {
+      final newList = List<WeatherModel>.from(_report!.weather)..[index] = item;
+      _updateReport(_report!.copyWith(weather: newList));
+    }
+  }
+
+  // --- Veri Ekleme Metotları ---
+
   void addAllPersonnel(List<PersonnelModel> items) {
-    if (_report != null) {
-      _report = DailyReportModel(
-        weather: _report!.weather,
-        personnel: List.from(items),
-        subcontractors: _report!.subcontractors,
-        equipment: _report!.equipment,
-        works: _report!.works,
-        images: _report!.images,
-      );
-      _saveToCache();
-      notifyListeners();
-    }
+    if (_report == null) return;
+    _updateReport(_report!.copyWith(personnel: List.from(_report!.personnel)..addAll(items)));
   }
 
   void addAllSubcontractors(List<SubcontractorModel> items) {
-    if (_report != null) {
-      _report = DailyReportModel(
-        weather: _report!.weather,
-        personnel: _report!.personnel,
-        subcontractors: List.from(items),
-        equipment: _report!.equipment,
-        works: _report!.works,
-        images: _report!.images,
-      );
-      _saveToCache();
-      notifyListeners();
-    }
+    if (_report == null) return;
+    _updateReport(_report!.copyWith(subcontractors: List.from(items)));
   }
 
   void addAllEquipment(List<EquipmentModel> items) {
-    if (_report != null) {
-      _report = DailyReportModel(
-        weather: _report!.weather,
-        personnel: _report!.personnel,
-        subcontractors: _report!.subcontractors,
-        equipment: List.from(items),
-        works: _report!.works,
-        images: _report!.images,
-      );
-      _saveToCache();
-      notifyListeners();
-    }
+    if (_report == null) return;
+    _updateReport(_report!.copyWith(equipment: List.from(items)));
   }
 
   void addAllWorks(List<WorkModel> items) {
-    if (_report != null) {
-      _report = DailyReportModel(
-        weather: _report!.weather,
-        personnel: _report!.personnel,
-        subcontractors: _report!.subcontractors,
-        equipment: _report!.equipment,
-        works: List.from(items),
-        images: _report!.images,
-      );
-      _saveToCache();
-      notifyListeners();
-    }
-  }
-
-  // Remove Methods
-  void removePersonnel(int index) {
-    if (_report?.personnel != null) {
-      final newList = List<PersonnelModel>.from(_report!.personnel!);
-      newList.removeAt(index);
-      _report = DailyReportModel(
-        weather: _report!.weather,
-        personnel: newList,
-        subcontractors: _report!.subcontractors,
-        equipment: _report!.equipment,
-        works: _report!.works,
-        images: _report!.images,
-      );
-      _saveToCache();
-      notifyListeners();
-    }
-  }
-
-  void removeSubcontractor(int index) {
-    if (_report?.subcontractors != null) {
-      final newList = List<SubcontractorModel>.from(_report!.subcontractors!);
-      newList.removeAt(index);
-      _report = DailyReportModel(
-        weather: _report!.weather,
-        personnel: _report!.personnel,
-        subcontractors: newList,
-        equipment: _report!.equipment,
-        works: _report!.works,
-        images: _report!.images,
-      );
-      _saveToCache();
-      notifyListeners();
-    }
-  }
-
-  void removeEquipment(int index) {
-    if (_report?.equipment != null) {
-      final newList = List<EquipmentModel>.from(_report!.equipment!);
-      newList.removeAt(index);
-      _report = DailyReportModel(
-        weather: _report!.weather,
-        personnel: _report!.personnel,
-        subcontractors: _report!.subcontractors,
-        equipment: newList,
-        works: _report!.works,
-        images: _report!.images,
-      );
-      _saveToCache();
-      notifyListeners();
-    }
-  }
-
-  void removeWork(int index) {
-    if (_report?.works != null) {
-      final newList = List<WorkModel>.from(_report!.works!);
-      newList.removeAt(index);
-      _report = DailyReportModel(
-        weather: _report!.weather,
-        personnel: _report!.personnel,
-        subcontractors: _report!.subcontractors,
-        equipment: _report!.equipment,
-        works: newList,
-        images: _report!.images,
-      );
-      _saveToCache();
-      notifyListeners();
-    }
+    if (_report == null) return;
+    _updateReport(_report!.copyWith(works: List.from(items)));
   }
 
   void addImage(ReportImageModel item) {
-    if (_report != null) {
-      final newList = List<ReportImageModel>.from(_report!.images ?? []);
-      newList.add(item);
-      _report = DailyReportModel(
-        weather: _report!.weather,
-        personnel: _report!.personnel,
-        subcontractors: _report!.subcontractors,
-        equipment: _report!.equipment,
-        works: _report!.works,
-        images: newList,
-      );
-      _saveToCache();
-      notifyListeners();
-    }
+    if (_report == null) return;
+    _updateReport(_report!.copyWith(images: List.from(_report!.images)..add(item)));
   }
 
-  void removeImage(int index) {
-    if (_report?.images != null) {
-      final newList = List<ReportImageModel>.from(_report!.images!);
-      newList.removeAt(index);
-      _report = DailyReportModel(
-        weather: _report!.weather,
-        personnel: _report!.personnel,
-        subcontractors: _report!.subcontractors,
-        equipment: _report!.equipment,
-        works: _report!.works,
-        images: newList,
-      );
-      _saveToCache();
-      notifyListeners();
-    }
-  }
+  // --- Veri Silme Metotları ---
+
+  void removePersonnel(int index) => _removeListItem(() => _report?.personnel, (list) => _report!.copyWith(personnel: list), index);
+  void removeSubcontractor(int index) => _removeListItem(() => _report?.subcontractors, (list) => _report!.copyWith(subcontractors: list), index);
+  void removeEquipment(int index) => _removeListItem(() => _report?.equipment, (list) => _report!.copyWith(equipment: list), index);
+  void removeWork(int index) => _removeListItem(() => _report?.works, (list) => _report!.copyWith(works: list), index);
+  void removeImage(int index) => _removeListItem(() => _report?.images, (list) => _report!.copyWith(images: list), index);
 
   void updateImage(int index, ReportImageModel item) {
-    if (_report?.images != null &&
-        index >= 0 &&
-        index < _report!.images!.length) {
-      final newList = List<ReportImageModel>.from(_report!.images!);
-      newList[index] = item;
-      _report = DailyReportModel(
-        weather: _report!.weather,
-        personnel: _report!.personnel,
-        subcontractors: _report!.subcontractors,
-        equipment: _report!.equipment,
-        works: _report!.works,
-        images: newList,
-      );
-      _saveToCache();
-      notifyListeners();
+    if (_report?.images != null && index >= 0 && index < _report!.images.length) {
+      final newList = List<ReportImageModel>.from(_report!.images)..[index] = item;
+      _updateReport(_report!.copyWith(images: newList));
     }
   }
 
-  /// Raporu tamamla ve gönder.
+  /// Raporu sunucuya gönderir.
   Future<bool> sendReport() async {
-    _isLoading = true;
-    notifyListeners();
-    await Future.delayed(const Duration(seconds: 1));
-    _isLoading = false;
-    notifyListeners();
+    _setLoading(true);
+    await Future.delayed(const Duration(seconds: 1)); // API Simülasyonu
+    _setLoading(false);
     return true;
+  }
+
+  // --- Helper Methods ---
+
+  void _updateReport(DailyReportModel newReport) {
+    _report = newReport;
+    _saveToCache();
+    notifyListeners();
+  }
+
+  void _removeListItem<T>(List<T>? Function() getList, DailyReportModel Function(List<T>) updateModel, int index) {
+    final list = getList();
+    if (list != null && index >= 0 && index < list.length) {
+      final newList = List<T>.from(list)..removeAt(index);
+      _updateReport(updateModel(newList));
+    }
+  }
+
+  void _setLoading(bool value) {
+    _isLoading = value;
+    notifyListeners();
+  }
+
+  void _saveToCache() {
+    // Gelecekte yerel depolama mantığı buraya eklenebilir.
   }
 }

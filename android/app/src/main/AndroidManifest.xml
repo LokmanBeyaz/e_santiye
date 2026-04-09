@@ -8,7 +8,7 @@
     <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" tools:node="replace"/>
 
     <application
-        android:label="e_santiye"
+        android:label="e-Şantiye"
         android:name="${applicationName}"
         android:icon="@mipmap/launcher_icon">
         <activity

@@ -1,3 +1,4 @@
+import 'package:e_santiye/core/extensions/responsive_helper.dart';
 import 'package:flutter/material.dart';
 
 class ReportSubmitButton extends StatelessWidget {
@@ -12,6 +13,7 @@ class ReportSubmitButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
     return ElevatedButton.icon(
       onPressed: isLoading ? null : onPressed,
       icon: isLoading
@@ -29,13 +31,13 @@ class ReportSubmitButton extends StatelessWidget {
         style: const TextStyle(fontWeight: FontWeight.bold, letterSpacing: 0.5),
       ),
       style: ElevatedButton.styleFrom(
-        backgroundColor: Colors.orange.shade800,
-        foregroundColor: Colors.white,
+        backgroundColor: theme.colorScheme.primary,
+        foregroundColor: theme.colorScheme.onPrimary,
         padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 24),
-        elevation: 2,
-        shadowColor: Colors.orange.withOpacity(0.3),
+        elevation: 4,
+        shadowColor: theme.colorScheme.primary.withValues(alpha: 0.3),
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(context.radiusM),
         ),
       ),
     );

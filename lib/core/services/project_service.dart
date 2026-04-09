@@ -1,89 +1,69 @@
 import 'dart:convert';
-import 'package:flutter/services.dart';
+import 'package:flutter/foundation.dart';
+import 'package:http/http.dart' as http;
+import 'package:e_santiye/core/constants/app_constants.dart';
 import 'package:e_santiye/core/models/project_model.dart';
-import 'package:e_santiye/core/models/report/daily_report_model.dart';
-import 'package:e_santiye/core/models/user_model.dart';
+import 'package:e_santiye/core/services/storage_service.dart';
 
 class ProjectService {
-  // Uygulama oturumu boyunca verileri korumak için statik önbellek
-  static List<dynamic>? _cachedUsers;
+  final StorageService _storageService = StorageService();
 
-  /// Assets içindeki ham listeyi çeker veya önbellekten döner.
-  Future<List<dynamic>> _getRawData() async {
-    if (_cachedUsers != null) return _cachedUsers!;
-
-    final String response = await rootBundle.loadString(
-      'assets/mock/projects.json',
-    );
-    _cachedUsers = await json.decode(response) as List<dynamic>;
-    return _cachedUsers!;
-  }
-
-  /// Aktif bir kullanıcının projelerini yükler.
-  Future<List<ProjectModel>> getProjectsByUsername(String username) async {
+  /// API üzerinden seçilen ana firmaya ait projeleri çeker.
+  Future<List<ProjectModel>> getProjects(int anaFirmaId) async {
     try {
-      final List<dynamic> users = await _getRawData();
-      final userMatch = users.firstWhere(
-        (u) => u['username'] == username,
-        orElse: () => null,
+      // 1. Kasadan Anahtarı (Token) Al
+      final token = await _storageService.getToken();
+      if (token == null) {
+        debugPrint('PROJECT_SERVICE: Token bulunamadı!');
+        return [];
+      }
+
+      // 2. İstek Adresini Hazırla
+      // Ana Firmaya göre projeleri listelemek için 'AnaFirmaId' parametresi kullanılır.
+      final url = Uri.parse(
+        AppConstants.getProjectsByAnaFirmaIdEndpoint,
+      ).replace(queryParameters: {'AnaFirmaId': anaFirmaId.toString()});
+      debugPrint('PROJECT_SERVICE REQUEST: $url');
+
+      // 3. Anahtarla Beraber Sunucuya Sor
+      final response = await http.get(
+        url,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
       );
 
-      if (userMatch != null && userMatch['projects'] != null) {
-        final List<dynamic> projectsJson = userMatch['projects'];
-        return projectsJson.map((e) => ProjectModel.fromJson(e)).toList();
+      debugPrint('PROJECT_SERVICE STATUS: ${response.statusCode}');
+      debugPrint('PROJECT_SERVICE BODY: ${response.body}');
+
+      if (response.statusCode == 200) {
+        final dynamic decodedBody = json.decode(response.body);
+        List<dynamic> projectsList = [];
+
+        if (decodedBody is List) {
+          projectsList = decodedBody;
+        } else if (decodedBody is Map && decodedBody.containsKey('data')) {
+          projectsList = decodedBody['data'] as List<dynamic>;
+        } else if (decodedBody is Map) {
+          // Eğer tek bir obje gelirse veya farklı bir sarmalayıcı varsa
+          debugPrint(
+            'PROJECT_SERVICE: Beklenmeyen JSON yapısı, liste aranıyor...',
+          );
+        }
+
+        debugPrint(
+          'PROJECT_SERVICE: ${projectsList.length} proje işleniyor...',
+        );
+        return projectsList
+            .map((e) => ProjectModel.fromJson(e as Map<String, dynamic>))
+            .toList();
       }
       return [];
-    } catch (e) {
+    } catch (e, stackTrace) {
+      debugPrint('PROJECT_SERVICE ERROR: $e');
+      debugPrint('PROJECT_SERVICE STACKTRACE: $stackTrace');
       return [];
-    }
-  }
-
-  /// Projenin raporunu önbellekte günceller.
-  Future<void> updateProjectReport(
-    String username,
-    String projectId,
-    DailyReportModel? report,
-  ) async {
-    if (_cachedUsers == null) return;
-
-    final userIndex = _cachedUsers!.indexWhere(
-      (u) => u['username'] == username,
-    );
-    if (userIndex != -1) {
-      final projects = _cachedUsers![userIndex]['projects'] as List;
-      final projectIndex = projects.indexWhere((p) => p['id'] == projectId);
-
-      if (projectIndex != -1) {
-        // Raporu JSON formatına çevirip önbelleğe yaz (basitlik için model üzerinden gitmiyoruz, direkt set ediyoruz)
-        _cachedUsers![userIndex]['projects'][projectIndex]['dailyReport'] =
-            report?.toJson();
-      }
-    }
-  }
-
-  /// Kullanıcı Doğrulaması (Firma Kodu, Kullanıcı Adı ve Şifre ile)
-  Future<UserModel?> validateLogin(
-    String companyCode,
-    String username,
-    String password,
-  ) async {
-    try {
-      final List<dynamic> users = await _getRawData();
-
-      final userMatch = users.firstWhere(
-        (u) => 
-          u['companyCode']?.toString().toLowerCase() == companyCode.toLowerCase() && 
-          u['username']?.toString().toLowerCase() == username.toLowerCase() && 
-          u['password'] == password,
-        orElse: () => null,
-      );
-
-      if (userMatch != null) {
-        return UserModel.fromJson(userMatch);
-      }
-      return null;
-    } catch (e) {
-      return null;
     }
   }
 }

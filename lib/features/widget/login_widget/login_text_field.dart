@@ -37,7 +37,7 @@ class LoginTextField extends StatelessWidget {
             label,
             style: context.textTheme.labelSmall?.copyWith(
               color: context.colors.onSurface.withOpacity(
-                AppConstants.opacityMedium,
+                AppConstants.opacityHigh,
               ),
               fontWeight: FontWeight.bold,
               letterSpacing: 1.5,
@@ -64,6 +64,30 @@ class LoginTextField extends StatelessWidget {
                 AppConstants.opacityHint,
               ),
               fontSize: context.dynamicWidth(0.035).clamp(12, 14),
+            ),
+            border: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(context.radiusM),
+              borderSide: BorderSide(
+                color: context.colors.onSurface.withValues(
+                  alpha: AppConstants.opacityMedium,
+                ),
+              ),
+            ),
+            enabledBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(context.radiusM),
+              borderSide: BorderSide(
+                color: context.colors.onSurface.withValues(
+                  alpha: AppConstants.opacityMedium,
+                ),
+              ),
+            ),
+            focusedBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(context.radiusM),
+              borderSide: BorderSide(color: context.colors.primary, width: 2),
+            ),
+            errorBorder: OutlineInputBorder(
+              borderRadius: BorderRadius.circular(context.radiusM),
+              borderSide: BorderSide(color: context.colors.error),
             ),
             prefixIcon: Icon(
               icon,

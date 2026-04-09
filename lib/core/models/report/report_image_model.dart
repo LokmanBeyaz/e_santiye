@@ -1,33 +1,31 @@
 class ReportImageModel {
-  final String? category;
-  final List<String>? imageUrls;
-  final String? description;
-  final String? date;
+  final String? kategori;
+  final String? aciklama;
+  final List<String> gorselUrlleri;
 
   ReportImageModel({
-    this.category,
-    this.imageUrls,
-    this.description,
-    this.date,
+    this.kategori,
+    this.aciklama,
+    this.gorselUrlleri = const [],
   });
 
   factory ReportImageModel.fromJson(Map<String, dynamic> json) {
     return ReportImageModel(
-      category: json['category'],
-      imageUrls: json['imageUrls'] != null
-          ? List<String>.from(json['imageUrls'])
-          : null,
-      description: json['description'],
-      date: json['date'],
+      kategori: json['kategori']?.toString() ?? json['category']?.toString(),
+      aciklama: json['aciklama']?.toString() ?? json['description']?.toString(),
+      gorselUrlleri: (json['gorselUrlleri'] as List<dynamic>?)
+              ?.map((e) => e.toString())
+              .toList() ??
+          (json['imageUrls'] as List<dynamic>?)?.map((e) => e.toString()).toList() ??
+          [],
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'category': category,
-      'imageUrls': imageUrls,
-      'description': description,
-      'date': date,
+      'kategori': kategori,
+      'aciklama': aciklama,
+      'gorselUrlleri': gorselUrlleri,
     };
   }
 }

@@ -1,5 +1,5 @@
+import 'package:e_santiye/core/extensions/responsive_helper.dart';
 import 'package:flutter/material.dart';
-import 'package:e_santiye/core/constants/app_constants.dart';
 
 /// Genel Liste Bölümü Başlığı
 class SectionHeader extends StatelessWidget {
@@ -65,14 +65,18 @@ class _ReportSectionCardState extends State<ReportSectionCard> {
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(
+            context.radiusM,
+          ), // Responsive Radius (M)
           border: Border.all(
-            color: Theme.of(context).colorScheme.outlineVariant,
+            color: Theme.of(
+              context,
+            ).colorScheme.onSurface.withValues(alpha: 0.1),
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.03),
-              blurRadius: 10,
+              color: Colors.black.withValues(alpha: 0.03),
+              blurRadius: 12,
               offset: const Offset(0, 4),
             ),
           ],
@@ -103,35 +107,37 @@ class _ReportSectionCardState extends State<ReportSectionCard> {
   }
 
   Widget _buildAddButton(BuildContext context) {
+    final theme = Theme.of(context);
     return Material(
       color: Colors.transparent,
       child: InkWell(
         onTap: widget.onAddPressed,
-        borderRadius: BorderRadius.circular(8),
+        borderRadius: BorderRadius.circular(context.radiusS),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(
-            color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
-            borderRadius: BorderRadius.circular(8),
+            color: theme.colorScheme.primary.withValues(alpha: 0.12),
+            borderRadius: BorderRadius.circular(context.radiusS),
             border: Border.all(
-              color: Theme.of(context).colorScheme.primary.withOpacity(0.2),
+              color: theme.colorScheme.primary.withValues(alpha: 0.2),
             ),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
               Icon(
-                Icons.add_circle_outline_rounded,
-                size: 16,
-                color: Theme.of(context).colorScheme.primary,
+                Icons.add_rounded,
+                size: 18,
+                color: theme.colorScheme.primary,
               ),
               const SizedBox(width: 6),
               Text(
                 'EKLE',
-                style: Theme.of(context).textTheme.labelLarge?.copyWith(
-                  color: Theme.of(context).colorScheme.primary,
+                style: theme.textTheme.labelLarge?.copyWith(
+                  color: theme.colorScheme.primary,
                   fontWeight: FontWeight.bold,
-                  fontSize: 11,
+                  fontSize: 12,
+                  letterSpacing: 0.5,
                 ),
               ),
             ],
@@ -179,9 +185,7 @@ class _ReportSectionCardState extends State<ReportSectionCard> {
                           controller: _verticalController,
                           thumbVisibility: true,
                           thickness: 4,
-                          radius: const Radius.circular(
-                            AppConstants.borderRadiusSmall,
-                          ),
+                          radius: Radius.circular(context.radiusS),
                           child: SingleChildScrollView(
                             controller: _verticalController,
                             physics: const BouncingScrollPhysics(),
