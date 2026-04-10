@@ -55,7 +55,7 @@ class ConfirmDialog extends StatelessWidget {
               ),
             ),
             SizedBox(height: context.normalValue),
-            
+
             // Title
             Text(
               title,
@@ -65,7 +65,7 @@ class ConfirmDialog extends StatelessWidget {
               ),
             ),
             SizedBox(height: context.lowValue),
-            
+
             // Message
             Text(
               message,
@@ -75,7 +75,7 @@ class ConfirmDialog extends StatelessWidget {
               ),
             ),
             SizedBox(height: context.mediumValue),
-            
+
             // Buttons
             Row(
               children: [
@@ -88,7 +88,7 @@ class ConfirmDialog extends StatelessWidget {
                       foregroundColor: context.colors.primary,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(
-                          AppConstants.radiusPill,
+                          AppConstants.radiusM,
                         ),
                       ),
                     ),
@@ -109,7 +109,7 @@ class ConfirmDialog extends StatelessWidget {
                       elevation: 0,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(
-                          AppConstants.radiusPill,
+                          AppConstants.radiusM,
                         ),
                       ),
                     ),
@@ -132,11 +132,8 @@ class ConfirmDialog extends StatelessWidget {
   }) {
     return showDialog<bool>(
       context: context,
-      builder: (context) => ConfirmDialog(
-        title: title,
-        message: message,
-        onConfirm: onConfirm,
-      ),
+      builder: (context) =>
+          ConfirmDialog(title: title, message: message, onConfirm: onConfirm),
     );
   }
 }

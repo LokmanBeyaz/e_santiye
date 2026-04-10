@@ -32,6 +32,9 @@ class AppConstants {
       '$apiBaseUrl/Proje/GetAllByAnaFirmaId';
   static const String generateNewTokenEndpoint =
       '$apiBaseUrl/Authentication/GenereteNewToken';
+  static const String weatherSelectEndpoint = '$apiBaseUrl/HavaDurumTbl/Select';
+  static const String personnelSelectEndpoint =
+      '$apiBaseUrl/PersonelBaglantiTbl/Select';
 }
 
 class AppColors {

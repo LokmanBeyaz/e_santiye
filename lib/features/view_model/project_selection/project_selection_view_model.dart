@@ -23,6 +23,7 @@ class ProjectSelectionViewModel extends ChangeNotifier {
     required this.selectedCompanyId,
   });
 
+  bool get isSelectionValid => _selectedProject != null;
   bool get isLoading => _isLoading;
   List<ProjectModel> get projects => _projects;
   ProjectModel? get selectedProject => _selectedProject;
@@ -53,17 +54,21 @@ class ProjectSelectionViewModel extends ChangeNotifier {
     _isLoading = true;
     _projectErrorMessage = null;
     notifyListeners();
-    
-    debugPrint('PROJECT_VM: $selectedCompanyId ID\'li firma için projeler çekiliyor...');
-    
+
+    debugPrint(
+      'PROJECT_VM: $selectedCompanyId ID\'li firma için projeler çekiliyor...',
+    );
+
     try {
       _projects = await _projectService.getProjects(selectedCompanyId);
-      debugPrint('PROJECT_VM: ${_projects.length} adet proje başarıyla yüklendi.');
+      debugPrint(
+        'PROJECT_VM: ${_projects.length} adet proje başarıyla yüklendi.',
+      );
     } catch (e) {
       _projectErrorMessage = 'Projeler yüklenirken bir hata oluştu: $e';
       debugPrint('PROJECT_VM ERROR: $e');
     }
-    
+
     _isLoading = false;
     notifyListeners();
   }

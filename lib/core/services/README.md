@@ -9,6 +9,7 @@ Bu dizin, uygulamanın dış dünya (API, Firebase, Veritabanı) ile olan tüm i
 
 ## Klasör Yapısı
 - **`project_service.dart`**: Proje listeleme ve raporlama işlemleri.
+- **`weather_service.dart`**: (10.04.2026) Merkezi API üzerinden hava durumu verilerini çeker.
 - **`api_service.dart`**: Genel HTTP isteklerini yöneten merkezi servis.
 
 ## Geliştirme Kuralları

@@ -22,11 +22,11 @@ mixin DailyReportPoolMixin {
 
       personnelPool = (poolData['personnelPool'] as List).map((e) {
         return PersonnelModel(
-          personelId: 'P-${personnelCount + 1}',
-          ad: e['name'],
-          soyad: e['surname'],
-          meslek: e['job'],
-          gorevAlani: e['area'],
+          personelId: (personnelCount + 1),
+          personelAd: '${e['name']} ${e['surname']}',
+          gorevTanim: e['job'],
+          gorevDetay: e['area'],
+          aktif: 1,
         );
       }).toList();
 

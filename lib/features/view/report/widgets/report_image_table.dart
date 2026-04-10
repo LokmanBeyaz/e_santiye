@@ -7,11 +7,17 @@ class ReportImageTable extends StatelessWidget {
   final Function(int)? onDelete;
   final Function(int, ReportImageModel)? onEdit;
 
-  const ReportImageTable({super.key, required this.items, this.onDelete, this.onEdit});
+  const ReportImageTable({
+    super.key,
+    required this.items,
+    this.onDelete,
+    this.onEdit,
+  });
 
   @override
   Widget build(BuildContext context) {
-    if (items.isEmpty) return const ReportEmptyState(message: 'Henüz görsel eklenmemiş.');
+    if (items.isEmpty)
+      return const ReportEmptyState(message: 'Henüz görsel eklenmemiş.');
 
     return Column(
       children: items.asMap().entries.map((entry) {
@@ -20,6 +26,7 @@ class ReportImageTable extends StatelessWidget {
         return Padding(
           padding: const EdgeInsets.symmetric(vertical: 8.0),
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               Container(
                 width: 32,
@@ -55,13 +62,22 @@ class ReportImageTable extends StatelessWidget {
               ),
               if (onEdit != null)
                 IconButton(
-                  icon: const Icon(Icons.edit_outlined, size: 20, color: Colors.blue),
+                  icon: const Icon(
+                    Icons.edit_outlined,
+                    size: 20,
+                    color: Colors.blue,
+                  ),
                   onPressed: () => onEdit!(index, image),
                 ),
               if (onDelete != null)
                 IconButton(
-                  icon: const Icon(Icons.delete_outline, size: 20, color: Colors.red),
-                  onPressed: () => ReportDeleteDialog.show(context, () => onDelete!(index)),
+                  icon: const Icon(
+                    Icons.delete_outline,
+                    size: 20,
+                    color: Colors.red,
+                  ),
+                  onPressed: () =>
+                      ReportDeleteDialog.show(context, () => onDelete!(index)),
                 ),
             ],
           ),

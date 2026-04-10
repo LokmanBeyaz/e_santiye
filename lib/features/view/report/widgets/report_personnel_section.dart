@@ -17,11 +17,12 @@ class ReportPersonnelSection extends StatelessWidget {
       title: 'Çalışan Personeller',
       onAddPressed: () => _showSelection(context),
       tableHeader: const ReportTableHeader(
-        labels: ['AD', 'SOYAD', 'MESLEK', 'GÖREV ALANI', ''],
-        flexValues: [1, 1, 2, 1],
+        labels: ['Tarih', 'Personel Adı', 'Görev', 'İşlem'],
+        flexValues: [2, 4, 4, 1],
       ),
       content: PersonnelTable(
-        items: viewModel.report?.personnel ?? [],
+        manualItems: viewModel.report?.personnel ?? [],
+        apiItems: viewModel.apiPersonnel,
         onDelete: viewModel.removePersonnel,
       ),
     );
@@ -33,13 +34,8 @@ class ReportPersonnelSection extends StatelessWidget {
       title: 'Personel Seçimi',
       items: viewModel.personnelPool,
       initialSelectedItems: viewModel.report?.personnel ?? [],
-      headers: const ['AD', 'SOYAD', 'MESLEK', 'GÖREV ALANI'],
-      itemMapper: (item) => [
-        item.ad ?? '',
-        item.soyad ?? '',
-        item.meslek ?? '',
-        item.gorevAlani ?? '',
-      ],
+      headers: const ['Personel Adı', 'Görev'],
+      itemMapper: (item) => [item.personelAd ?? '', item.gorevTanim ?? ''],
       onConfirm: (selected) => viewModel.addAllPersonnel(selected),
     );
   }

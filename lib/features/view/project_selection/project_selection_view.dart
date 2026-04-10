@@ -142,38 +142,39 @@ class _ProjectSelectionViewState extends State<ProjectSelectionView> {
         width: double.infinity,
         height: 56,
         child: ElevatedButton(
-          onPressed: viewModel.isLoading
-              ? null
-              : () {
+          onPressed: viewModel.isSelectionValid && !viewModel.isLoading
+              ? () {
                   if (viewModel.validateAndGo()) {
                     _navigateToDetail(context, viewModel.selectedProject!);
                   }
-                },
+                }
+              : null,
           style: ElevatedButton.styleFrom(
-            backgroundColor: context.colors.primary,
-            foregroundColor: Colors.white,
+            backgroundColor: Theme.of(context).colorScheme.primary,
+            foregroundColor: Theme.of(context).colorScheme.onPrimary,
             elevation: 4,
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(context.radiusM),
             ),
           ),
-          child: viewModel.isLoading
-              ? const SizedBox(
-                  height: 24,
-                  width: 24,
-                  child: CircularProgressIndicator(
-                    color: Colors.white,
-                    strokeWidth: 2,
+          child: AnimatedSwitcher(
+            duration: const Duration(milliseconds: 300),
+            child: viewModel.isLoading
+                ? const SizedBox(
+                    key: ValueKey('loading'),
+                    height: 24,
+                    width: 24,
+                    child: CircularProgressIndicator(
+                      color: Colors.white,
+                      strokeWidth: 2,
+                    ),
+                  )
+                : const Text(
+                    'Projeye Git',
+                    key: ValueKey('text'),
+                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
                   ),
-                )
-              : const Text(
-                  'PROJEYE GİT',
-                  style: TextStyle(
-                    fontSize: 16,
-                    fontWeight: FontWeight.bold,
-                    letterSpacing: 1.2,
-                  ),
-                ),
+          ),
         ),
       ),
     );

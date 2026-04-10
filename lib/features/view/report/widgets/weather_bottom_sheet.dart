@@ -42,9 +42,9 @@ class _WeatherBottomSheetState extends State<WeatherBottomSheet> {
         ? DateTime.tryParse(widget.initialModel!.tarih!) ?? DateTime.now()
         : DateTime.now();
     _tempController = TextEditingController(
-      text: widget.initialModel?.sicaklik,
+      text: widget.initialModel?.derece?.toString(),
     );
-    _statusController = TextEditingController(text: widget.initialModel?.durum);
+    _statusController = TextEditingController(text: widget.initialModel?.havaDurumTanim);
     _descriptionController = TextEditingController(
       text: widget.initialModel?.aciklama,
     );
@@ -259,9 +259,10 @@ class _WeatherBottomSheetState extends State<WeatherBottomSheet> {
             onPressed: () {
               final model = WeatherModel(
                 tarih: _selectedDate.toIso8601String(),
-                sicaklik: _tempController.text,
-                durum: _statusController.text,
+                derece: double.tryParse(_tempController.text),
+                havaDurumTanim: _statusController.text,
                 aciklama: _descriptionController.text,
+                aktif: 1, // Manuel eklenenler aktif varsayılır
               );
               widget.onSave(model);
               Navigator.pop(context);

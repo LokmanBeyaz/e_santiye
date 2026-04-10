@@ -10,7 +10,8 @@ Bu dizin, `DailyReportView` ekranında kullanılan tüm atomik (Atoms, Molecules
 
 ## Dosya Yapısı
 - `report_shared_widgets.dart`: Tablo başlıkları, boş durum mesajları ve ortak diyaloglar.
-- `weather_section.dart`: Hava durumu bilgi kartı ve aksiyonları.
+- `weather_section.dart`: Manuel hava durumu girişi ve listeleme.
+- `api_weather_table.dart`: (10.04.2026) Merkezi sistemden gelen hava durumu verilerini izleme tablosu.
 - `report_section_card.dart`: Diğer widget'ları sarmalayan, dairesel (+) butonlu ana kart yapısı.
 - `personnel_table.dart`: Personel listesi tablosu.
 - `subcontractor_table.dart`: Taşeron listesi tablosu.

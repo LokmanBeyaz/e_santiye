@@ -154,48 +154,45 @@ class _ReportSectionCardState extends State<ReportSectionCard> {
 
     return LayoutBuilder(
       builder: (context, constraints) {
+        // Kartın içindeki net genişlik
+        final double availableWidth = constraints.maxWidth;
+        // Eğer özel bir genişlik verilmemişse, ekran genişliğini baz al
+        final double targetWidth = widget.width > 0
+            ? widget.width
+            : (availableWidth > 0 ? availableWidth : 600.0);
+
         return SizedBox(
-          height: 300,
+          height: 300, // Sabit yükseklik
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
-            child: IntrinsicWidth(
-              child: ConstrainedBox(
-                constraints: BoxConstraints(
-                  minWidth: constraints.maxWidth - 32,
-                ),
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(minWidth: widget.width),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.stretch,
-                    children: [
-                      // Başlıklar: Yatay kaydırmaya dahil, dikey kaydırma dışında (Sticky)
-                      // Kaydırma çubuğu payı (4px) eklenerek veri satırlarıyla tam hizalama sağlandı
-                      if (widget.tableHeader != null) ...[
-                        Padding(
-                          padding: const EdgeInsets.only(right: 4),
-                          child: widget.tableHeader!,
-                        ),
-                        const Divider(height: 1, thickness: 0.5),
-                        const SizedBox(height: 4),
-                      ],
-                      // Veriler: Hem yatay hem dikey kaydırmaya dahil
-                      Expanded(
-                        child: Scrollbar(
-                          controller: _verticalController,
-                          thumbVisibility: true,
-                          thickness: 4,
-                          radius: Radius.circular(context.radiusS),
-                          child: SingleChildScrollView(
-                            controller: _verticalController,
-                            physics: const BouncingScrollPhysics(),
-                            child: widget.content,
-                          ),
-                        ),
+            child: SizedBox(
+              width: targetWidth,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  // --- Başlıklar: Yatay kaydırmaya dahil, Dikeyde sabit (Sticky) ---
+                  if (widget.tableHeader != null) ...[
+                    widget.tableHeader!,
+                    const Divider(height: 1, thickness: 0.5),
+                    const SizedBox(height: 4),
+                  ],
+
+                  // --- İçerik: Hem yatay hem dikey kaydırmaya dahil ---
+                  Expanded(
+                    child: Scrollbar(
+                      controller: _verticalController,
+                      thumbVisibility: true,
+                      thickness: 4,
+                      radius: Radius.circular(context.radiusS),
+                      child: SingleChildScrollView(
+                        controller: _verticalController,
+                        physics: const BouncingScrollPhysics(),
+                        child: widget.content,
                       ),
-                    ],
+                    ),
                   ),
-                ),
+                ],
               ),
             ),
           ),

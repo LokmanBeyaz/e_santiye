@@ -1,35 +1,47 @@
 class PersonnelModel {
-  final String? personelId;
-  final String? ad;
-  final String? soyad;
-  final String? meslek;
-  final String? gorevAlani;
+  final int? personelBaglantiId;
+  final int? personelId;
+  final int? aktif;
+  final int? gorevId;
+  final String? personelAd;
+  final String? gorevDetay;
+  final String? gorevTanim;
+  final String? tarih;
 
   PersonnelModel({
+    this.personelBaglantiId,
     this.personelId,
-    this.ad,
-    this.soyad,
-    this.meslek,
-    this.gorevAlani,
+    this.aktif,
+    this.gorevId,
+    this.personelAd,
+    this.gorevDetay,
+    this.gorevTanim,
+    this.tarih,
   });
 
   factory PersonnelModel.fromJson(Map<String, dynamic> json) {
     return PersonnelModel(
-      personelId: json['personelId']?.toString() ?? json['id']?.toString(),
-      ad: json['ad']?.toString() ?? json['name']?.toString(),
-      soyad: json['soyad']?.toString() ?? json['surname']?.toString(),
-      meslek: json['meslek']?.toString() ?? json['job']?.toString(),
-      gorevAlani: json['gorevAlani']?.toString() ?? json['area']?.toString(),
+      personelBaglantiId: json['personelBaglantiId'] as int?,
+      personelId: json['personelId'] as int?,
+      aktif: json['aktif'] as int?,
+      gorevId: json['gorevId'] as int?,
+      personelAd: json['personelAd'] as String?,
+      gorevDetay: json['gorevDetay'] as String?,
+      gorevTanim: json['gorevTanim'] as String?,
+      tarih: json['tarih'] as String?,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
+      'personelBaglantiId': personelBaglantiId,
       'personelId': personelId,
-      'ad': ad,
-      'soyad': soyad,
-      'meslek': meslek,
-      'gorevAlani': gorevAlani,
+      'aktif': aktif,
+      'gorevId': gorevId,
+      'personelAd': personelAd,
+      'gorevDetay': gorevDetay,
+      'gorevTanim': gorevTanim,
+      'tarih': tarih,
     };
   }
 }

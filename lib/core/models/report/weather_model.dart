@@ -1,63 +1,58 @@
 class WeatherModel {
+  final int? havaDurumId;
+  final String? havaDurumTanim;
   final String? tarih;
-  final String? sicaklik;
-  final String? durum;
-  final String? nem;
-  final String? ruzgarHizi;
-  final String? sonGuncelleme;
+  final double? derece;
   final String? aciklama;
+  final int? aktif;
 
   WeatherModel({
+    this.havaDurumId,
+    this.havaDurumTanim,
     this.tarih,
-    this.sicaklik,
-    this.durum,
-    this.nem,
-    this.ruzgarHizi,
-    this.sonGuncelleme,
+    this.derece,
     this.aciklama,
+    this.aktif,
   });
 
   factory WeatherModel.fromJson(Map<String, dynamic> json) {
     return WeatherModel(
-      tarih: json['tarih']?.toString() ?? json['date']?.toString(),
-      sicaklik: json['sicaklik']?.toString() ?? json['temp']?.toString(),
-      durum: json['durum']?.toString() ?? json['status']?.toString(),
-      nem: json['nem']?.toString() ?? json['humidity']?.toString(),
-      ruzgarHizi: json['ruzgarHizi']?.toString() ?? json['windSpeed']?.toString(),
-      sonGuncelleme: json['sonGuncelleme']?.toString() ?? json['lastUpdate']?.toString(),
-      aciklama: json['aciklama']?.toString() ?? json['description']?.toString(),
+      havaDurumId: (json['havaDurumId'] ?? json['HavaDurumId']) as int?,
+      havaDurumTanim: (json['havaDurumTanim'] ?? json['HavaDurumTanim'])
+          ?.toString(),
+      tarih: (json['tarih'] ?? json['Tarih'])?.toString(),
+      derece: (json['derece'] ?? json['Derece'] as num?)?.toDouble(),
+      aciklama: (json['aciklama'] ?? json['Aciklama'])?.toString(),
+      aktif: (json['aktif'] ?? json['Aktif']) as int?,
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
+      'havaDurumId': havaDurumId,
+      'havaDurumTanim': havaDurumTanim,
       'tarih': tarih,
-      'sicaklik': sicaklik,
-      'durum': durum,
-      'nem': nem,
-      'ruzgarHizi': ruzgarHizi,
-      'sonGuncelleme': sonGuncelleme,
+      'derece': derece,
       'aciklama': aciklama,
+      'aktif': aktif,
     };
   }
 
   WeatherModel copyWith({
+    int? havaDurumId,
+    String? havaDurumTanim,
     String? tarih,
-    String? sicaklik,
-    String? durum,
-    String? nem,
-    String? ruzgarHizi,
-    String? sonGuncelleme,
+    double? derece,
     String? aciklama,
+    int? aktif,
   }) {
     return WeatherModel(
+      havaDurumId: havaDurumId ?? this.havaDurumId,
+      havaDurumTanim: havaDurumTanim ?? this.havaDurumTanim,
       tarih: tarih ?? this.tarih,
-      sicaklik: sicaklik ?? this.sicaklik,
-      durum: durum ?? this.durum,
-      nem: nem ?? this.nem,
-      ruzgarHizi: ruzgarHizi ?? this.ruzgarHizi,
-      sonGuncelleme: sonGuncelleme ?? this.sonGuncelleme,
+      derece: derece ?? this.derece,
       aciklama: aciklama ?? this.aciklama,
+      aktif: aktif ?? this.aktif,
     );
   }
 }

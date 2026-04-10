@@ -5,6 +5,7 @@ import 'package:e_santiye/core/models/report/daily_report_model.dart';
 import 'package:e_santiye/features/view_model/report/daily_report_view_model.dart';
 
 // Modüler Bileşenler (Organisms)
+import 'package:e_santiye/features/view/report/widgets/report_shared_widgets.dart';
 import 'package:e_santiye/features/view/report/widgets/weather_section.dart';
 import 'package:e_santiye/features/view/report/widgets/weather_bottom_sheet.dart';
 import 'package:e_santiye/features/view/report/widgets/report_section_card.dart';
@@ -77,7 +78,7 @@ class _DailyReportViewState extends State<DailyReportView> {
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   ReportFilterSection(viewModel: _viewModel),
-                  _buildWeatherSection(report),
+                  _buildCombinedWeatherSection(report),
                   ReportPersonnelSection(viewModel: _viewModel),
                   ReportSubcontractorSection(viewModel: _viewModel),
                   ReportEquipmentSection(viewModel: _viewModel),
@@ -123,14 +124,19 @@ class _DailyReportViewState extends State<DailyReportView> {
     );
   }
 
-  Widget _buildWeatherSection(DailyReportModel report) {
+  Widget _buildCombinedWeatherSection(DailyReportModel report) {
     return ReportSectionCard(
       title: 'Hava Durumu',
       isScrollable: true,
-      width: 0,
+      width: 800,
+      tableHeader: const ReportTableHeader(
+        labels: ['Tarih', 'Hava Durumu', 'Derece', 'Açıklama'],
+        flexValues: [2, 6, 2, 4],
+      ),
       onAddPressed: () => _showWeatherBottomSheet(context),
       content: WeatherSection(
-        items: report.weather,
+        manualItems: report.weather,
+        apiItems: _viewModel.apiWeather,
         onDelete: _viewModel.removeWeather,
         onEdit: (index, model) =>
             _showWeatherBottomSheet(context, model: model, index: index),
@@ -142,7 +148,7 @@ class _DailyReportViewState extends State<DailyReportView> {
     return ReportSectionCard(
       title: 'Görseller',
       isScrollable: true,
-      width: 0,
+      width: 800,
       onAddPressed: () => _showImageBottomSheet(context),
       content: ReportImageTable(
         items: report.images,
