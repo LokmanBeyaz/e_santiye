@@ -1,43 +1,76 @@
 class WorkModel {
-  final String? tarih;
+  final int? metrajGirisBaslikId;
+  final String? tarih; // metrajGirisTarih
+  final double? metraj;
+  final String? mahalGrupTanim;
+  final String? mahalTip;
   final String? mahalTanim;
-  final String? aktiviteKodu;
-  final String? aktiviteTanimi;
+  final String? aktiviteKod;
+  final String? aktiviteTanim;
+  final int? aktiviteId;
+  final String? girisYapan; // kullaniciAdSoyad
+  final int? birimId;
   final String? birim;
-  final String? metraj;
-  final String? girisYapan;
+  final double? aktarilan;
+  final double? kalan;
 
   WorkModel({
+    this.metrajGirisBaslikId,
     this.tarih,
-    this.mahalTanim,
-    this.aktiviteKodu,
-    this.aktiviteTanimi,
-    this.birim,
     this.metraj,
+    this.mahalGrupTanim,
+    this.mahalTip,
+    this.mahalTanim,
+    this.aktiviteKod,
+    this.aktiviteTanim,
+    this.aktiviteId,
     this.girisYapan,
+    this.birimId,
+    this.birim,
+    this.aktarilan,
+    this.kalan,
   });
 
   factory WorkModel.fromJson(Map<String, dynamic> json) {
     return WorkModel(
-      tarih: json['tarih']?.toString() ?? json['date']?.toString(),
-      mahalTanim: json['mahalTanim']?.toString() ?? json['location']?.toString(),
-      aktiviteKodu: json['aktiviteKodu']?.toString() ?? json['code']?.toString(),
-      aktiviteTanimi: json['aktiviteTanimi']?.toString() ?? json['description']?.toString(),
-      birim: json['birim']?.toString() ?? json['unit']?.toString(),
-      metraj: json['metraj']?.toString() ?? json['quantity']?.toString(),
-      girisYapan: json['girisYapan']?.toString() ?? json['user']?.toString(),
+      metrajGirisBaslikId: json['metrajGirisBaslikId'] as int?,
+      tarih: json['metrajGirisTarih']?.toString() ?? json['tarih']?.toString(),
+      metraj: (json['metraj'] as num?)?.toDouble(),
+      mahalGrupTanim: json['mahalGrupTanim']?.toString(),
+      mahalTip: json['mahalTip']?.toString(),
+      mahalTanim: json['mahalTanim']?.toString(),
+      aktiviteKod:
+          json['aktiviteKod']?.toString() ?? json['aktiviteKodu']?.toString(),
+      aktiviteTanim:
+          json['aktiviteTanim']?.toString() ??
+          json['aktiviteTanimi']?.toString(),
+      aktiviteId: json['aktiviteId'] as int?,
+      girisYapan:
+          json['kullaniciAdSoyad']?.toString() ??
+          json['girisYapan']?.toString(),
+      birimId: json['birimId'] as int?,
+      birim: json['birim']?.toString(),
+      aktarilan: (json['aktarilan'] as num?)?.toDouble(),
+      kalan: (json['kalan'] as num?)?.toDouble(),
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'tarih': tarih,
-      'mahalTanim': mahalTanim,
-      'aktiviteKodu': aktiviteKodu,
-      'aktiviteTanimi': aktiviteTanimi,
-      'birim': birim,
+      'metrajGirisBaslikId': metrajGirisBaslikId,
+      'metrajGirisTarih': tarih,
       'metraj': metraj,
-      'girisYapan': girisYapan,
+      'mahalGrupTanim': mahalGrupTanim,
+      'mahalTip': mahalTip,
+      'mahalTanim': mahalTanim,
+      'aktiviteKod': aktiviteKod,
+      'aktiviteTanim': aktiviteTanim,
+      'aktiviteId': aktiviteId,
+      'kullaniciAdSoyad': girisYapan,
+      'birimId': birimId,
+      'birim': birim,
+      'aktarilan': aktarilan,
+      'kalan': kalan,
     };
   }
 }

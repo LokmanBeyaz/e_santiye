@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
-import 'package:e_santiye/core/constants/app_constants.dart';
 import 'package:e_santiye/core/extensions/responsive_helper.dart';
 
 class SuccessDialog extends StatefulWidget {

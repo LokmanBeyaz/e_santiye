@@ -21,32 +21,27 @@ class PersonnelTable extends StatelessWidget {
       return const ReportEmptyState(message: 'Henüz personel eklenmemiş.');
     }
 
-    return Column(
-      children: [
-        // API Personeller (Salt Okunur)
-        if (apiItems.isNotEmpty)
-          ...apiItems.map((item) => _buildRow(context, item, isApi: true)),
+    final allItems = [...apiItems, ...manualItems];
 
-        if (apiItems.isNotEmpty && manualItems.isNotEmpty)
-          const Divider(thickness: 1),
-
-        // Manuel Personeller
-        if (manualItems.isNotEmpty)
-          ...manualItems.asMap().entries.map(
-            (entry) =>
-                _buildRow(context, entry.value, index: entry.key, isApi: false),
-          ),
-      ],
+    return ListView.separated(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: allItems.length,
+      separatorBuilder: (context, index) =>
+          const Divider(height: 1, thickness: 1),
+      itemBuilder: (context, index) => _buildItemTile(
+        context,
+        allItems[index],
+        index: index,
+      ),
     );
   }
 
-  Widget _buildRow(
+  Widget _buildItemTile(
     BuildContext context,
     PersonnelModel item, {
-    int? index,
-    required bool isApi,
+    required int index,
   }) {
-    // Tarih formatlama (yyyy-MM-ddTHH:mm:ss -> dd.MM.yyyy)
     String formattedDate = '--';
     if (item.tarih != null) {
       try {
@@ -57,86 +52,81 @@ class PersonnelTable extends StatelessWidget {
       }
     }
 
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 12.0),
-      child: Row(
-        crossAxisAlignment: CrossAxisAlignment.center,
-        children: [
-          // Tarih Sütunu
-          Expanded(
-            flex: 2,
-            child: Text(
-              formattedDate,
-              style: context.textTheme.bodySmall?.copyWith(
-                color: context.colors.onSurface.withOpacity(0.6),
-              ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
-            ),
-          ),
-          const SizedBox(width: 24),
-
-          // Personel Adı Sütunu
-          Expanded(
-            flex: 4,
-            child: Row(
-              children: [
-                if (isApi)
-                  Padding(
-                    padding: const EdgeInsets.only(right: 6.0),
-                    child: Icon(
-                      Icons.sync_rounded,
-                      size: 14,
-                      color: context.colors.primary,
-                    ),
-                  ),
-                Expanded(
-                  child: Text(
-                    item.personelAd ?? '',
-                    style: context.textTheme.bodySmall?.copyWith(
-                      fontWeight: isApi ? FontWeight.w600 : FontWeight.w500,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+    return InkWell(
+      onTap: null,
+      child: Container(
+        padding: const EdgeInsets.symmetric(vertical: 12.0),
+        child: Row(
+          crossAxisAlignment: CrossAxisAlignment.center,
+          children: [
+            // 1. Tarih (Flex 2)
+            Expanded(
+              flex: 2,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  formattedDate,
+                  style: context.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w500,
                   ),
                 ),
-              ],
-            ),
-          ),
-          const SizedBox(width: 24),
-
-          // Görev Sütunu
-          Expanded(
-            flex: 4,
-            child: Text(
-              item.gorevTanim ?? '--',
-              style: context.textTheme.bodySmall?.copyWith(
-                color: context.colors.onSurface.withOpacity(0.6),
               ),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
             ),
-          ),
+            const SizedBox(width: 24),
 
-          // İşlem Sütunu (Silme Butonu)
-          Expanded(
-            flex: 1,
-            child: Align(
-              alignment: Alignment.centerRight,
-              child: IconButton(
-                icon: Icon(
-                  Icons.delete_outline,
-                  size: 20,
-                  color: context.colors.error,
+            // 2. Personel Adı (Flex 4)
+            Expanded(
+              flex: 4,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  item.personelAd ?? '',
+                  style: context.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
                 ),
-                onPressed: () {
-                  // Kullanıcı isteği üzerine işlevi şimdilik boş bırakılmıştır
-                  debugPrint('Silme işlemi - Henüz aktif değil');
-                },
               ),
             ),
-          ),
-        ],
+            const SizedBox(width: 24),
+
+            // 3. Görev (Flex 4)
+            Expanded(
+              flex: 4,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  item.gorevTanim ?? '--',
+                  style: context.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w500,
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(width: 4), // İŞLEM'den önce 4px (Header ile uyumlu)
+
+            // 4. İşlem (Flex 1)
+            Expanded(
+              flex: 1,
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  icon: Icon(
+                    Icons.delete_outline,
+                    size: 20,
+                    color: context.colors.error.withValues(alpha: 0.4),
+                  ),
+                  onPressed: () {
+                    if (onDelete != null) {
+                      onDelete!(index);
+                    }
+                  },
+                ),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

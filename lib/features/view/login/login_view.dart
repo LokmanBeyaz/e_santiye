@@ -9,8 +9,6 @@ import 'package:e_santiye/core/extensions/responsive_helper.dart';
 import 'package:e_santiye/features/view_model/login/login_view_model.dart';
 import 'package:e_santiye/features/view/company_selection/company_selection_view.dart';
 import 'package:e_santiye/features/view_model/company_selection/company_selection_view_model.dart';
-import 'package:e_santiye/features/view/project_selection/project_selection_view.dart';
-import 'package:e_santiye/features/view_model/project_selection/project_selection_view_model.dart';
 import 'package:e_santiye/features/widget/login_widget/login_card.dart';
 
 class LoginView extends StatefulWidget {
@@ -92,38 +90,9 @@ class _LoginViewState extends State<LoginView> {
     );
     if (success && mounted) {
       final user = _viewModel.user!;
-      final companies = user.anaFirmalar ?? [];
 
-      // Akıllı Yönlendirme Mantığı
-      if (companies.length == 1) {
-        // 1. Tek firma varsa otomatik token al ve direkt projelere git
-        final companyId = companies.first.anaFirmaId;
-        final tokenSuccess = await _viewModel.generateCompanyToken(companyId);
-
-        if (tokenSuccess && mounted) {
-          Navigator.pushReplacement(
-            context,
-            FadeRoute(
-              page: ChangeNotifierProvider(
-                create: (_) => ProjectSelectionViewModel(
-                  user: user,
-                  selectedCompanyId: companyId,
-                ),
-                child: ProjectSelectionView(
-                  user: user,
-                  selectedCompanyId: companyId,
-                ),
-              ),
-            ),
-          );
-        } else if (mounted) {
-          // Token alınamazsa yine de firma seçimine gönder (hata yönetimi için)
-          _navigateToCompanySelection(context, user);
-        }
-      } else {
-        // 2. Birden fazla firma varsa seçim ekranına git
-        _navigateToCompanySelection(context, user);
-      }
+      // Her zaman firma seçimine git ve login ekranını yığından çıkar
+      _navigateToCompanySelection(context, user);
 
       _usernameController.clear();
       _passwordController.clear();
@@ -135,7 +104,7 @@ class _LoginViewState extends State<LoginView> {
 
   /// Firma seçim sayfasına yönlendirir.
   void _navigateToCompanySelection(BuildContext context, UserModel user) {
-    Navigator.push(
+    Navigator.pushReplacement(
       context,
       FadeRoute(
         page: ChangeNotifierProvider(

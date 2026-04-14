@@ -1,27 +1,59 @@
 class SubcontractorModel {
-  final String? taseronAdi;
-  final String? adSoyad;
-  final String? gorev;
+  final int? taseronPersonelCariBaglantiId;
+  final int? taseronPersonelId;
+  final int? cariId;
+  final int? aktif;
+  final String? cariKod;
+  final String? cariTanim; // Taşeron Adı
+  final String? taseronPersonelAdSoyad; // Ad Soyad
+  final int? gorevId;
+  final String? gorevTanim; // Görev
+  final String? gorevDetay;
+  final String? tarih;
 
   SubcontractorModel({
-    this.taseronAdi,
-    this.adSoyad,
-    this.gorev,
+    this.taseronPersonelCariBaglantiId,
+    this.taseronPersonelId,
+    this.cariId,
+    this.aktif,
+    this.cariKod,
+    this.cariTanim,
+    this.taseronPersonelAdSoyad,
+    this.gorevId,
+    this.gorevTanim,
+    this.gorevDetay,
+    this.tarih,
   });
 
   factory SubcontractorModel.fromJson(Map<String, dynamic> json) {
     return SubcontractorModel(
-      taseronAdi: json['taseronAdi']?.toString() ?? json['company']?.toString(),
-      adSoyad: json['adSoyad']?.toString() ?? json['name']?.toString(),
-      gorev: json['gorev']?.toString() ?? json['role']?.toString(),
+      taseronPersonelCariBaglantiId: json['taseronPersonelCariBaglantiId'] as int?,
+      taseronPersonelId: json['taseronPersonelId'] as int?,
+      cariId: json['cariId'] as int?,
+      aktif: json['aktif'] as int?,
+      cariKod: json['cariKod']?.toString(),
+      cariTanim: json['cariTanim']?.toString(),
+      taseronPersonelAdSoyad: json['taseronPersonelAdSoyad']?.toString(),
+      gorevId: json['gorevId'] as int?,
+      gorevTanim: json['gorevTanim']?.toString(),
+      gorevDetay: json['gorevDetay']?.toString(),
+      tarih: json['tarih']?.toString(),
     );
   }
 
   Map<String, dynamic> toJson() {
     return {
-      'taseronAdi': taseronAdi,
-      'adSoyad': adSoyad,
-      'gorev': gorev,
+      'taseronPersonelCariBaglantiId': taseronPersonelCariBaglantiId,
+      'taseronPersonelId': taseronPersonelId,
+      'cariId': cariId,
+      'aktif': aktif,
+      'cariKod': cariKod,
+      'cariTanim': cariTanim,
+      'taseronPersonelAdSoyad': taseronPersonelAdSoyad,
+      'gorevId': gorevId,
+      'gorevTanim': gorevTanim,
+      'gorevDetay': gorevDetay,
+      'tarih': tarih,
     };
   }
 }

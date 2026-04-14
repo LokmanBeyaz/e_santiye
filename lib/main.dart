@@ -15,9 +15,9 @@ class MyApp extends StatelessWidget {
     return MaterialApp(
       title: 'e-Şantiye',
       debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme, // Aydınlık Tema
-      darkTheme: AppTheme.darkTheme, // Karanlık Tema
-      themeMode: ThemeMode.system, // Sistem tercihine göre otomatik geçiş
+      theme: AppTheme.lightTheme,
+      darkTheme: AppTheme.darkTheme,
+      themeMode: ThemeMode.system,
       localizationsDelegates: const [
         GlobalMaterialLocalizations.delegate,
         GlobalWidgetsLocalizations.delegate,

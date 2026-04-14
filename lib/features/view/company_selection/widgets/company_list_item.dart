@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:e_santiye/core/constants/app_constants.dart';
 import 'package:e_santiye/core/extensions/responsive_helper.dart';
 import 'package:e_santiye/core/models/company_model.dart';
 
@@ -32,7 +31,9 @@ class CompanyListItem extends StatelessWidget {
             : (isDark
                   ? const Color(0xFF1E293B).withValues(alpha: 0.5)
                   : Colors.white),
-        borderRadius: BorderRadius.circular(context.radiusL), // Responsive Radius (L)
+        borderRadius: BorderRadius.circular(
+          context.radiusL,
+        ), // Responsive Radius (L)
         border: Border.all(
           color: isSelected
               ? context.colors.primary
@@ -87,7 +88,9 @@ class CompanyListItem extends StatelessWidget {
             : (isDark
                   ? Colors.white.withValues(alpha: 0.1)
                   : Colors.grey.shade200),
-        borderRadius: BorderRadius.circular(context.radiusM), // Responsive Radius (M)
+        borderRadius: BorderRadius.circular(
+          context.radiusM,
+        ), // Responsive Radius (M)
         border: !isSelected
             ? Border.all(
                 color: context.colors.onSurface.withValues(alpha: 0.2),

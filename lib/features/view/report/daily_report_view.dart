@@ -79,10 +79,10 @@ class _DailyReportViewState extends State<DailyReportView> {
                 children: [
                   ReportFilterSection(viewModel: _viewModel),
                   _buildCombinedWeatherSection(report),
+                  ReportWorksSection(viewModel: _viewModel),
                   ReportPersonnelSection(viewModel: _viewModel),
                   ReportSubcontractorSection(viewModel: _viewModel),
                   ReportEquipmentSection(viewModel: _viewModel),
-                  ReportWorksSection(viewModel: _viewModel),
                   _buildImageSection(report),
                   const SizedBox(height: 16),
                   ReportSubmitButton(

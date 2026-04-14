@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
-import 'package:e_santiye/core/constants/app_constants.dart';
 import 'package:e_santiye/core/extensions/responsive_helper.dart';
 
 /// [ProjectListItem] - Listedeki her bir proje kartı.
@@ -37,7 +36,9 @@ class ProjectListItem extends StatelessWidget {
             : (isDark
                   ? const Color(0xFF1E293B).withValues(alpha: 0.5)
                   : Colors.white),
-        borderRadius: BorderRadius.circular(context.radiusL), // Responsive Radius (L)
+        borderRadius: BorderRadius.circular(
+          context.radiusL,
+        ), // Responsive Radius (L)
         border: Border.all(
           color: isSelected
               ? context.colors.primary
@@ -82,7 +83,9 @@ class ProjectListItem extends StatelessWidget {
         color: isSelected
             ? context.colors.primary
             : (isDark ? Colors.black26 : Colors.grey.shade100),
-        borderRadius: BorderRadius.circular(context.radiusM), // Responsive Radius (M)
+        borderRadius: BorderRadius.circular(
+          context.radiusM,
+        ), // Responsive Radius (M)
         border: Border.all(
           color: isSelected
               ? context.colors.primary

@@ -9,12 +9,18 @@ import 'package:e_santiye/core/models/report/daily_report_model.dart';
 import 'package:e_santiye/core/services/project_service.dart';
 import 'package:e_santiye/core/services/weather_service.dart';
 import 'package:e_santiye/core/services/personnel_service.dart';
+import 'package:e_santiye/core/services/machine_service.dart';
+import 'package:e_santiye/core/services/subcontractor_service.dart';
+import 'package:e_santiye/core/services/work_service.dart';
 import 'package:e_santiye/features/view_model/report/mixins/daily_report_pool_mixin.dart';
 
 class DailyReportViewModel extends ChangeNotifier with DailyReportPoolMixin {
   final ProjectService _projectService = ProjectService();
   final WeatherService _weatherService = WeatherService();
   final PersonnelService _personnelService = PersonnelService();
+  final MachineService _machineService = MachineService();
+  final SubcontractorService _subcontractorService = SubcontractorService();
+  final WorkService _workService = WorkService();
   final String username;
   final int projectId;
   final int anaFirmaId;
@@ -25,6 +31,10 @@ class DailyReportViewModel extends ChangeNotifier with DailyReportPoolMixin {
   String? _projectName;
   List<WeatherModel> _apiWeather = [];
   List<PersonnelModel> _apiPersonnel = [];
+  List<EquipmentModel> _apiEquipment = [];
+  List<SubcontractorModel> _apiSubcontractors = [];
+  List<WorkModel> _apiWorks = [];
+  String? _projeGuid;
 
   // Filtreleme Tarihleri
   DateTime _startDate = DateTime.now();
@@ -45,6 +55,9 @@ class DailyReportViewModel extends ChangeNotifier with DailyReportPoolMixin {
   DateTime get endDate => _endDate;
   List<WeatherModel> get apiWeather => _apiWeather;
   List<PersonnelModel> get apiPersonnel => _apiPersonnel;
+  List<EquipmentModel> get apiEquipment => _apiEquipment;
+  List<SubcontractorModel> get apiSubcontractors => _apiSubcontractors;
+  List<WorkModel> get apiWorks => _apiWorks;
 
   /// Raporu servisten çeker ve havuzları doldurur.
   Future<void> fetchReport() async {
@@ -53,15 +66,19 @@ class DailyReportViewModel extends ChangeNotifier with DailyReportPoolMixin {
       final projects = await _projectService.getProjects(anaFirmaId);
       final project = projects.firstWhere((p) => p.projeId == projectId);
       _projectName = project.projeTanim;
+      _projeGuid = project.projeGuid;
       _report =
           project.gunlukRapor ??
           DailyReportModel(date: DateTime.now().toString());
 
-      // API'den verileri çek
-      await fetchWeatherFromApi();
-      await fetchPersonnelFromApi();
-
-      await fetchPools(_report?.personnel.length ?? 0);
+      // API'den verileri çek (Canlı veri kaynağı)
+      await Future.wait([
+        fetchWeatherFromApi(),
+        fetchPersonnelFromApi(),
+        fetchEquipmentFromApi(),
+        fetchSubcontractorsFromApi(),
+        fetchWorksFromApi(),
+      ]);
     } catch (e) {
       _report = null;
     } finally {
@@ -83,12 +100,55 @@ class DailyReportViewModel extends ChangeNotifier with DailyReportPoolMixin {
   /// API'den personel verilerini çeker.
   Future<void> fetchPersonnelFromApi() async {
     try {
-      _apiPersonnel =
-          await _personnelService.getPersonnel(_startDate, _endDate);
+      _apiPersonnel = await _personnelService.getPersonnel(
+        _startDate,
+        _endDate,
+      );
       notifyListeners();
     } catch (e) {
       debugPrint('PERSONNEL_VM ERROR: $e');
       _apiPersonnel = [];
+    }
+  }
+
+  /// API'den iş makine çalışma (ekipman) verilerini çeker.
+  Future<void> fetchEquipmentFromApi() async {
+    try {
+      _apiEquipment = await _machineService.getMachines(_startDate, _endDate);
+      notifyListeners();
+    } catch (e) {
+      debugPrint('EQUIPMENT_VM ERROR: $e');
+      _apiEquipment = [];
+    }
+  }
+
+  /// API'den taşeron personel verilerini çeker.
+  Future<void> fetchSubcontractorsFromApi() async {
+    try {
+      _apiSubcontractors = await _subcontractorService.getSubcontractors(
+        _startDate,
+        _endDate,
+      );
+      notifyListeners();
+    } catch (e) {
+      debugPrint('SUBCONTRACTOR_VM ERROR: $e');
+      _apiSubcontractors = [];
+    }
+  }
+
+  /// API'den yapılan işler (metraj) verilerini çeker.
+  Future<void> fetchWorksFromApi() async {
+    if (_projeGuid == null) return;
+    try {
+      _apiWorks = await _workService.getWorks(
+        _startDate,
+        _endDate,
+        _projeGuid!,
+      );
+      notifyListeners();
+    } catch (e) {
+      debugPrint('WORKS_VM ERROR: $e');
+      _apiWorks = [];
     }
   }
 
@@ -97,8 +157,14 @@ class DailyReportViewModel extends ChangeNotifier with DailyReportPoolMixin {
     _setLoading(true);
     try {
       await fetchReport();
-      await fetchWeatherFromApi();
-      await fetchPersonnelFromApi();
+      // fetchReport içinde zaten handle ediliyor ama garanti olsun
+      await Future.wait([
+        fetchWeatherFromApi(),
+        fetchPersonnelFromApi(),
+        fetchEquipmentFromApi(),
+        fetchSubcontractorsFromApi(),
+        fetchWorksFromApi(),
+      ]);
       debugPrint(
         'FILTRELEME: ${_startDate.toString()} - ${_endDate.toString()}',
       );

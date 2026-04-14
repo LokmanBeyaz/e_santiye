@@ -17,39 +17,48 @@ class ReportTableHeader extends StatelessWidget {
           final i = entry.key;
           final label = entry.value;
 
+          final flex = (flexValues != null && i < flexValues!.length)
+              ? flexValues![i]
+              : 1;
+
+          final isActionColumn = label == '' || label.toLowerCase() == 'işlem';
+          final nextLabel = i + 1 < labels.length ? labels[i + 1] : null;
+          final isNextActionColumn =
+              nextLabel == '' || nextLabel?.toLowerCase() == 'işlem';
+
           Widget item;
           if (label == '') {
-            final isLast = i == labels.length - 1;
-            // Boş etiket (buton alanı) sonda değilse 32+4=36px yer kaplamalı
-            // Sondaysa sadece 32px kaplamalı (arkasında başka veri yok)
-            item = SizedBox(width: isLast ? 32.0 : 36.0);
+            // Boş etiket (Genellikle Sil butonu karşılığı)
+            item = Expanded(
+              flex: flex,
+              child: const Align(
+                alignment: Alignment.centerRight,
+                child: SizedBox(),
+              ),
+            );
           } else {
-            final flex = (flexValues != null && i < flexValues!.length)
-                ? flexValues![i]
-                : 1;
-
             item = Expanded(
               flex: flex,
               child: Align(
-                alignment: Alignment.centerLeft,
+                alignment:
+                    isActionColumn ? Alignment.centerRight : Alignment.centerLeft,
                 child: Text(
-                  label.toUpperCase(), // Daha kurumsal bir görünüm
+                  label.toUpperCase(),
                   style: context.textTheme.labelSmall?.copyWith(
-                    color: context.colors.onSurface.withValues(alpha: 0.5),
-                    fontWeight: FontWeight.w600,
+                    color: context.colors.onSurface.withValues(alpha: 0.8),
+                    fontWeight: FontWeight.w900,
                     fontSize: 10,
-                    letterSpacing: 0.5,
+                    letterSpacing: 0.8,
                   ),
                 ),
               ),
             );
           }
 
-          final nextLabel = i + 1 < labels.length ? labels[i + 1] : null;
           return [
             item,
-            if (i < labels.length - 1 && label != '')
-              SizedBox(width: nextLabel == '' ? 4.0 : 24.0),
+            if (i < labels.length - 1)
+              SizedBox(width: isNextActionColumn ? 4.0 : 24.0),
           ];
         }).toList(),
       ),

@@ -7,6 +7,7 @@ import 'package:e_santiye/features/view_model/company_selection/company_selectio
 import 'package:e_santiye/features/view/project_selection/project_selection_view.dart';
 import 'package:e_santiye/features/view_model/project_selection/project_selection_view_model.dart';
 import 'package:e_santiye/features/widget/common/confirm_dialog.dart';
+import 'package:e_santiye/features/view/login/login_view.dart';
 
 class CompanySelectionView extends StatelessWidget {
   const CompanySelectionView({super.key});
@@ -29,7 +30,7 @@ class CompanySelectionView extends StatelessWidget {
           backgroundColor: Colors.transparent,
           elevation: 0,
           leading: IconButton(
-            icon: const Icon(Icons.arrow_back_rounded),
+            icon: const Icon(Icons.arrow_back_ios_new_rounded),
             onPressed: () => _handleExit(context),
           ),
           title: Text(
@@ -205,9 +206,13 @@ class CompanySelectionView extends StatelessWidget {
     ConfirmDialog.show(
       context,
       title: 'Oturumu Kapat',
-      message: 'Giriş ekranına dönmek istediğinize emin misiniz? ',
+      message: 'Giriş ekranına dönmek istediğinize emin misiniz?',
       onConfirm: () {
-        Navigator.pop(context);
+        Navigator.pushAndRemoveUntil(
+          context,
+          FadeRoute(page: const LoginView()),
+          (route) => false,
+        );
       },
     );
   }

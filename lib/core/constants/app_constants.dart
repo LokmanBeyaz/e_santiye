@@ -28,13 +28,19 @@ class AppConstants {
   // API Constants
   static const String apiBaseUrl = 'https://api.example.com/api';
   static const String loginEndpoint = '$apiBaseUrl/Authentication/login';
-  static const String getProjectsByAnaFirmaIdEndpoint =
-      '$apiBaseUrl/Proje/GetAllByAnaFirmaId';
   static const String generateNewTokenEndpoint =
       '$apiBaseUrl/Authentication/GenereteNewToken';
+  static const String getProjectsByAnaFirmaIdEndpoint =
+      '$apiBaseUrl/Proje/GetAllByAnaFirmaId';
   static const String weatherSelectEndpoint = '$apiBaseUrl/HavaDurumTbl/Select';
   static const String personnelSelectEndpoint =
       '$apiBaseUrl/PersonelBaglantiTbl/Select';
+  static const String machineSelectEndpoint =
+      '$apiBaseUrl/IsMakineCalismaTbl/Select';
+  static const String subcontractorSelectEndpoint =
+      '$apiBaseUrl/TaseronPersonelCariBaglantiTbl/Select';
+  static const String metrajRaporEndpoint =
+      '$apiBaseUrl/MetrajGirisBaslikTbl/Rapor';
 }
 
 class AppColors {

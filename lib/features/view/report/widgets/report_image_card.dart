@@ -1,133 +1,74 @@
-import 'package:e_santiye/core/extensions/responsive_helper.dart';
-import 'package:e_santiye/core/models/report/report_image_model.dart';
-import 'package:e_santiye/features/view/report/widgets/image_viewer_dialog.dart';
 import 'package:flutter/material.dart';
+import 'package:e_santiye/core/models/report/report_image_model.dart';
+import 'package:e_santiye/features/view/report/widgets/report_section_card.dart';
+import 'package:e_santiye/core/constants/app_constants.dart';
 
-class ReportImageCard extends StatefulWidget {
-  final ReportImageModel model;
+class ReportImageCard extends StatelessWidget {
+  final ReportImageModel item;
   final VoidCallback? onDelete;
+  final VoidCallback? onEdit;
+  final VoidCallback? onTap;
 
-  const ReportImageCard({super.key, required this.model, this.onDelete});
-
-  @override
-  State<ReportImageCard> createState() => _ReportImageCardState();
-}
-
-class _ReportImageCardState extends State<ReportImageCard> {
-  int _currentPage = 0;
+  const ReportImageCard({
+    super.key,
+    required this.item,
+    this.onDelete,
+    this.onEdit,
+    this.onTap,
+  });
 
   @override
   Widget build(BuildContext context) {
-    final urls = widget.model.gorselUrlleri ?? [];
+    // Liste boş değilse ilk görseli al
+    final String? firstImageUrl = item.gorselUrlleri.isNotEmpty
+        ? item.gorselUrlleri.first
+        : null;
+    final hasImage = firstImageUrl != null && firstImageUrl.isNotEmpty;
 
-    return Container(
-      width: 150,
-      margin: const EdgeInsets.only(right: 12),
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(context.radiusM),
-        color: context.colors.surface,
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.1),
-            blurRadius: 8,
-            offset: const Offset(0, 4),
+    return ReportSectionCard(
+      title: 'Görsel Ekle',
+      onAddPressed: onEdit,
+      content: InkWell(
+        onTap: onTap,
+        borderRadius: BorderRadius.circular(AppConstants.radiusM),
+        child: Container(
+          width: double.infinity,
+          height: 200,
+          decoration: BoxDecoration(
+            color: Theme.of(context).colorScheme.surfaceContainerHighest,
+            borderRadius: BorderRadius.circular(AppConstants.radiusM),
+            image: hasImage
+                ? DecorationImage(
+                    image: AssetImage(firstImageUrl),
+                    fit: BoxFit.cover,
+                  )
+                : null,
           ),
-        ],
-      ),
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(context.radiusM),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            Expanded(
-              flex: 3,
-              child: Stack(
-                children: [
-                  GestureDetector(
-                    onTap: () {
-                      showDialog(
-                        context: context,
-                        builder: (context) => ImageViewerDialog(
-                          urls: urls,
-                          initialPage: _currentPage,
-                          description: widget.model.aciklama,
-                        ),
-                      );
-                    },
-                    child: PageView.builder(
-                      itemCount: urls.length,
-                      onPageChanged: (index) =>
-                          setState(() => _currentPage = index),
-                      itemBuilder: (context, index) {
-                        return Image.network(
-                          urls[index],
-                          fit: BoxFit.cover,
-                          errorBuilder: (_, __, ___) => Container(
-                            color: Colors.grey[200],
-                            child: const Icon(Icons.broken_image),
-                          ),
-                        );
-                      },
-                    ),
-                  ),
-                  if (widget.onDelete != null)
-                    Positioned(
-                      top: 4,
-                      right: 4,
-                      child: GestureDetector(
-                        onTap: widget.onDelete,
-                        child: Container(
-                          padding: const EdgeInsets.all(4),
-                          decoration: const BoxDecoration(
-                            color: Colors.black54,
-                            shape: BoxShape.circle,
-                          ),
-                          child: const Icon(
-                            Icons.close,
-                            size: 16,
-                            color: Colors.white,
-                          ),
-                        ),
-                      ),
-                    ),
-                  if (urls.length > 1)
-                    Positioned(
-                      bottom: 8,
-                      right: 8,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: Colors.black54,
-                          borderRadius: BorderRadius.circular(10),
-                        ),
-                        child: Text(
-                          '${_currentPage + 1}/${urls.length}',
-                          style: const TextStyle(
-                            color: Colors.white,
-                            fontSize: 10,
-                          ),
-                        ),
-                      ),
-                    ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(10, 4, 10, 8),
-              child: Text(
-                widget.model.aciklama ?? 'Açıklama yok',
-                style: Theme.of(context).textTheme.bodySmall?.copyWith(
-                  fontSize: 11,
-                  fontStyle: FontStyle.italic,
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              if (!hasImage) ...[
+                Icon(
+                  Icons.add_a_photo_outlined,
+                  size: 40,
+                  color: Theme.of(context).colorScheme.primary,
                 ),
-                maxLines: 2,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ),
-          ],
+                const SizedBox(height: 8),
+                Text(
+                  'Fotoğraf Seç',
+                  style: Theme.of(context).textTheme.labelLarge,
+                ),
+              ],
+              if (hasImage)
+                Align(
+                  alignment: Alignment.topRight,
+                  child: IconButton(
+                    icon: const Icon(Icons.close),
+                    onPressed: onDelete,
+                  ),
+                ),
+            ],
+          ),
         ),
       ),
     );

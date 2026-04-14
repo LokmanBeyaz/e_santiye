@@ -24,124 +24,118 @@ class WeatherSection extends StatelessWidget {
       return const ReportEmptyState(message: 'Hava durumu verisi bulunamadı.');
     }
 
-    return Column(
-      children: [
-        // API Verileri (Salt Okunur)
-        if (apiItems.isNotEmpty)
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: apiItems.length,
-            separatorBuilder: (context, index) => const Divider(height: 1),
-            itemBuilder: (context, index) =>
-                _WeatherItemTile(item: apiItems[index], isApi: true),
-          ),
-        if (apiItems.isNotEmpty && manualItems.isNotEmpty)
-          const Divider(thickness: 2),
-        // Manuel Veriler
-        if (manualItems.isNotEmpty)
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: manualItems.length,
-            separatorBuilder: (context, index) => const Divider(height: 1),
-            itemBuilder: (context, index) => _WeatherItemTile(
-              item: manualItems[index],
-              onDelete: () => onDelete(index),
-              onEdit: () => onEdit(index, manualItems[index]),
-              isApi: false,
-            ),
-          ),
-      ],
+    final allItems = [...apiItems, ...manualItems];
+
+    return ListView.separated(
+      shrinkWrap: true,
+      physics: const NeverScrollableScrollPhysics(),
+      itemCount: allItems.length,
+      separatorBuilder: (context, index) => const Divider(height: 1),
+      itemBuilder: (context, index) {
+        final item = allItems[index];
+        return _WeatherItemTile(
+          item: item,
+          onDelete: () => onDelete(index),
+          onEdit: () => onEdit(index, item),
+        );
+      },
     );
   }
 }
 
 class _WeatherItemTile extends StatelessWidget {
   final WeatherModel item;
-  final VoidCallback? onDelete;
-  final VoidCallback? onEdit;
-  final bool isApi;
+  final VoidCallback onDelete;
+  final VoidCallback onEdit;
 
   const _WeatherItemTile({
     required this.item,
-    this.onDelete,
-    this.onEdit,
-    required this.isApi,
+    required this.onDelete,
+    required this.onEdit,
   });
 
   @override
   Widget build(BuildContext context) {
     return InkWell(
-      onTap: isApi ? null : onEdit,
+      onTap: onEdit,
       child: Container(
         padding: const EdgeInsets.symmetric(vertical: 12),
-        // Arka plan rengi kaldırıldı
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
+            // 1. Tarih (Flex 2)
             Expanded(
               flex: 2,
-              child: Text(
-                _formatDate(item.tarih),
-                style: context.textTheme.bodySmall,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  _formatDate(item.tarih),
+                  style: context.textTheme.bodySmall,
+                ),
               ),
             ),
             const SizedBox(width: 24),
+
+            // 2. Hava Durumu (Flex 6)
             Expanded(
-              flex: 6, // 4 -> 6 yapıldı
-              child: Row(
-                children: [
-                  if (isApi)
-                    Padding(
-                      padding: const EdgeInsets.only(right: 4.0),
-                      child: Icon(
-                        Icons.cloud_sync_rounded,
-                        size: 14,
-                        color: context.colors.primary,
-                      ),
-                    ),
-                  Expanded(
-                    child: Text(
-                      item.havaDurumTanim ?? '--',
-                      style: context.textTheme.bodySmall?.copyWith(
-                        fontWeight: FontWeight.w500,
-                      ),
-                      overflow: TextOverflow.ellipsis,
-                    ),
+              flex: 6,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  item.havaDurumTanim ?? '--',
+                  style: context.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.w500,
                   ),
-                ],
+                ),
               ),
             ),
             const SizedBox(width: 24),
+
+            // 3. Derece (Flex 2)
             Expanded(
               flex: 2,
-              child: Text(
-                '${item.derece?.toString() ?? '--'}°C',
-                style: context.textTheme.bodySmall,
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  '${item.derece?.toString() ?? '--'}°C',
+                  style: context.textTheme.bodySmall,
+                ),
               ),
             ),
             const SizedBox(width: 24),
+
+            // 4. Açıklama (Flex 4)
             Expanded(
               flex: 4,
-              child: Text(
-                item.aciklama ?? '',
-                style: context.textTheme.bodySmall?.copyWith(
-                  color: context.colors.onSurface.withOpacity(0.6),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  item.aciklama ?? '',
+                  style: context.textTheme.bodySmall?.copyWith(
+                    color: context.colors.onSurface.withValues(alpha: 0.6),
+                  ),
                 ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
               ),
             ),
-            if (!isApi)
-              IconButton(
-                icon: Icon(
-                  Icons.delete_outline,
-                  color: context.colors.error,
-                  size: 20,
+            const SizedBox(width: 4),
+
+            // 5. İşlem (Flex 1)
+            Expanded(
+              flex: 1,
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: IconButton(
+                  padding: EdgeInsets.zero,
+                  constraints: const BoxConstraints(),
+                  icon: Icon(
+                    Icons.delete_outline,
+                    color: context.colors.error,
+                    size: 20,
+                  ),
+                  onPressed: () => ReportDeleteDialog.show(context, onDelete),
                 ),
-                onPressed: () => ReportDeleteDialog.show(context, onDelete!),
               ),
+            ),
           ],
         ),
       ),

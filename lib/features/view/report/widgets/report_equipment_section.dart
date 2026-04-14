@@ -17,27 +17,34 @@ class ReportEquipmentSection extends StatelessWidget {
       title: 'İş Makinesi Çalışması',
       onAddPressed: () => _showSelection(context),
       tableHeader: const ReportTableHeader(
-        labels: ['PLAKA', 'TİPİ', 'SÜRE/SAAT', 'TARİH', ''],
-        flexValues: [2, 2, 1, 1],
+        labels: ['TARİH', 'PLAKA', 'TİPİ', 'SÜRE/SAAT', ''],
+        flexValues: [2, 4, 3, 2, 1],
       ),
       content: EquipmentTable(
-        items: viewModel.report?.equipment ?? [],
+        manualItems: viewModel.report?.equipment ?? [],
+        apiItems: viewModel.apiEquipment,
         onDelete: viewModel.removeEquipment,
       ),
     );
   }
 
   void _showSelection(BuildContext context) {
+    // Havuzdaki (mock) ve API'den gelen ekipmanları birleştir
+    final allEquipment = [
+      ...viewModel.apiEquipment,
+      ...viewModel.equipmentPool,
+    ];
+
     DataSelectionBottomSheet.show<EquipmentModel>(
       context: context,
       title: 'Ekipman Seçimi',
-      items: viewModel.equipmentPool,
+      items: allEquipment,
       initialSelectedItems: viewModel.report?.equipment ?? [],
       headers: const ['PLAKA', 'TİPİ', 'SÜRE/SAAT', 'TARİH'],
       itemMapper: (item) => [
         item.plaka ?? '',
-        item.tipi ?? '',
-        item.sureSaat ?? '',
+        item.tipTanim ?? '',
+        item.sureSaat?.toString() ?? '',
         item.tarih ?? '',
       ],
       onConfirm: (selected) => viewModel.addAllEquipment(selected),
