@@ -18,5 +18,8 @@ Bu dizin, `DailyReportView` ekranında kullanılan tüm atomik (Atoms, Molecules
 - `equipment_table.dart`: Ekipman listesi tablosu.
 - `works_table.dart`: Yapılan işler tablosu.
 
-## Responsive Standartları
-Tüm bileşenler `ResponsiveHelper` ve `MediaQuery` kullanılarak farklı ekran boyutlarına (Mobil, Tablet, Web) uyumlu hale getirilmiştir.
+## Değişiklik Günlüğü (16.04.2026)
+- **Yeni:** Tüm tablolara "İşlem" kolonu ve modern silme butonu eklendi (İşlev şimdilik yorum satırında).
+- **Güncelleme:** `ReportSectionCard` tablet ve web modunda ekranı tam kaplayacak şekilde responsive hale getirildi.
+- **Standardizasyon:** Tüm tablolar `flex` yapısı üzerinden "İşlem" kolonuyla (Flex 1) uyumlu hale getirildi.
+

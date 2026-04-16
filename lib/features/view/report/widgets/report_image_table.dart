@@ -1,3 +1,4 @@
+import 'package:e_santiye/core/extensions/responsive_helper.dart';
 import 'package:e_santiye/core/models/report/report_image_model.dart';
 import 'package:e_santiye/features/view/report/widgets/report_shared_widgets.dart';
 import 'package:flutter/material.dart';
@@ -39,13 +40,13 @@ class ReportImageTable extends StatelessWidget {
     return InkWell(
       onTap: onEdit != null ? () => onEdit!(index, image) : null,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12.0),
+        padding: EdgeInsets.symmetric(vertical: context.lowValue * 1.5),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Container(
-              width: 32,
-              height: 32,
+              width: context.isMobile ? 32 : 40,
+              height: context.isMobile ? 32 : 40,
               decoration: BoxDecoration(
                 color: context.colors.primary.withValues(alpha: 0.1),
                 shape: BoxShape.circle,
@@ -56,36 +57,39 @@ class ReportImageTable extends StatelessWidget {
                   style: context.textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: context.colors.primary,
+                    fontSize: context.dynamicFontSize(12),
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 24),
+            context.horizontalSpaceNormal,
             Expanded(
               child: Text(
                 image.aciklama ?? 'Açıklama yok',
                 style: context.textTheme.bodySmall?.copyWith(
                   fontWeight: FontWeight.w500,
+                  fontSize: context.dynamicFontSize(13),
                 ),
               ),
             ),
-            const SizedBox(width: 24),
+            context.horizontalSpaceNormal,
             Text(
               '${image.gorselUrlleri.length} Görsel',
               style: context.textTheme.bodySmall?.copyWith(
                 fontStyle: FontStyle.italic,
                 color: context.colors.onSurface.withValues(alpha: 0.5),
                 fontWeight: FontWeight.w500,
+                fontSize: context.dynamicFontSize(12),
               ),
             ),
-            const SizedBox(width: 24),
+            context.horizontalSpaceNormal,
             if (onEdit != null)
               IconButton(
                 padding: EdgeInsets.zero,
                 constraints: const BoxConstraints(),
                 icon: Icon(
                   Icons.edit_outlined,
-                  size: 20,
+                  size: context.isMobile ? 18 : 22,
                   color: context.colors.primary,
                 ),
                 onPressed: () => onEdit!(index, image),
@@ -96,7 +100,7 @@ class ReportImageTable extends StatelessWidget {
               constraints: const BoxConstraints(),
               icon: Icon(
                 Icons.delete_outline,
-                size: 20,
+                size: context.isMobile ? 18 : 22,
                 color: context.colors.error.withValues(alpha: 0.4),
               ),
               onPressed: null, // Şimdilik pasif
@@ -108,7 +112,3 @@ class ReportImageTable extends StatelessWidget {
   }
 }
 
-extension on BuildContext {
-  TextTheme get textTheme => Theme.of(this).textTheme;
-  ColorScheme get colors => Theme.of(this).colorScheme;
-}

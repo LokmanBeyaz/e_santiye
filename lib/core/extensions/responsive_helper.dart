@@ -10,20 +10,35 @@ extension ResponsiveHelper on BuildContext {
   double dynamicWidth(double val) => width * val;
   double dynamicHeight(double val) => height * val;
 
-  // Padding Değerleri
-  double get lowValue => height * 0.01;
-  double get normalValue => height * 0.02;
-  double get mediumValue => height * 0.04;
-  double get highValue => height * 0.1;
-
-  // Responsive Radius (Cihaza göre ölçeklenen köşeler)
-  double get radiusS =>
-      isMobile ? AppConstants.radiusS : AppConstants.radiusS * 1.5;
-  double get radiusM =>
-      isMobile ? AppConstants.radiusM : AppConstants.radiusM * 1.5;
-  double get radiusL =>
-      isMobile ? AppConstants.radiusL : AppConstants.radiusL * 1.5;
+  // --- Responsive Radius (Cihaza göre dengeli köşeler) ---
+  // Tablette mobilden biraz daha büyük ama ekran genişliğine göre kontrolsüz büyümeyen yapı.
+  double get radiusS => AppConstants.radiusS * (isMobile ? 1.0 : 1.25);
+  double get radiusM => AppConstants.radiusM * (isMobile ? 1.0 : 1.25);
+  double get radiusL => AppConstants.radiusL * (isMobile ? 1.0 : 1.25);
   double get radiusPill => AppConstants.radiusPill;
+
+  // --- Dynamic Spacing (Padding/Margin Values) ---
+  double get lowValue => isMobile ? height * 0.010 : height * 0.012;
+  double get xLowValue => lowValue * 0.25;
+  double get normalValue => isMobile ? height * 0.02 : height * 0.025;
+  double get mediumValue => isMobile ? height * 0.04 : height * 0.045;
+  double get highValue => isMobile ? height * 0.1 : height * 0.08;
+
+  // --- Dynamic SizedBox Helpers ---
+  Widget get verticalSpaceXLow => SizedBox(height: xLowValue);
+  Widget get verticalSpaceLow => SizedBox(height: lowValue);
+  Widget get verticalSpaceNormal => SizedBox(height: normalValue);
+  Widget get verticalSpaceMedium => SizedBox(height: mediumValue);
+
+  Widget get horizontalSpaceLow => SizedBox(width: lowValue);
+  Widget get horizontalSpaceNormal => SizedBox(width: normalValue);
+
+  // --- Dynamic Text Scaling ---
+  double dynamicFontSize(double baseSize) {
+    if (isDesktop) return baseSize * 1.3;
+    if (isTablet) return baseSize * 1.2;
+    return baseSize;
+  }
 
   // Breakpoints
   bool get isMobile => width < 600;

@@ -3,6 +3,7 @@ import 'package:e_santiye/core/models/project_model.dart';
 import 'package:e_santiye/core/models/user_model.dart';
 import 'package:e_santiye/core/models/report/daily_report_model.dart';
 import 'package:e_santiye/features/view_model/report/daily_report_view_model.dart';
+import 'package:e_santiye/core/extensions/responsive_helper.dart';
 
 // Modüler Bileşenler (Organisms)
 import 'package:e_santiye/features/view/report/widgets/report_shared_widgets.dart';
@@ -70,9 +71,9 @@ class _DailyReportViewState extends State<DailyReportView> {
           return SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
             child: Padding(
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16.0,
-                vertical: 8.0,
+              padding: EdgeInsets.symmetric(
+                horizontal: context.normalValue,
+                vertical: context.lowValue,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -84,12 +85,12 @@ class _DailyReportViewState extends State<DailyReportView> {
                   ReportSubcontractorSection(viewModel: _viewModel),
                   ReportEquipmentSection(viewModel: _viewModel),
                   _buildImageSection(report),
-                  const SizedBox(height: 16),
+                  context.verticalSpaceNormal,
                   ReportSubmitButton(
                     onPressed: () => _handleSubmit(context),
                     isLoading: _viewModel.isLoading,
                   ),
-                  const SizedBox(height: 32),
+                  context.verticalSpaceMedium,
                 ],
               ),
             ),
@@ -118,6 +119,7 @@ class _DailyReportViewState extends State<DailyReportView> {
           style: theme.textTheme.titleLarge?.copyWith(
             fontWeight: FontWeight.bold,
             color: theme.colorScheme.onSurface,
+            fontSize: context.dynamicFontSize(20),
           ),
         ),
       ),
@@ -130,9 +132,10 @@ class _DailyReportViewState extends State<DailyReportView> {
       isScrollable: true,
       width: 800,
       tableHeader: const ReportTableHeader(
-        labels: ['Tarih', 'Hava Durumu', 'Derece', 'Açıklama'],
-        flexValues: [2, 6, 2, 4],
+        labels: ['Tarih', 'Hava Durumu', 'Derece', 'Açıklama', 'İşlem'],
+        flexValues: [2, 6, 2, 4, 1],
       ),
+
       onAddPressed: () => _showWeatherBottomSheet(context),
       content: WeatherSection(
         manualItems: report.weather,
@@ -167,14 +170,15 @@ class _DailyReportViewState extends State<DailyReportView> {
         children: [
           Icon(
             Icons.domain_disabled_rounded,
-            size: 80,
+            size: context.isMobile ? 80 : 120,
             color: theme.colorScheme.onSurface.withValues(alpha: 0.2),
           ),
-          const SizedBox(height: 16),
+          context.verticalSpaceNormal,
           Text(
             'Rapor verisi bulunamadı.',
             style: theme.textTheme.titleMedium?.copyWith(
               color: theme.colorScheme.onSurface.withValues(alpha: 0.5),
+              fontSize: context.dynamicFontSize(16),
             ),
           ),
         ],
@@ -234,3 +238,4 @@ class _DailyReportViewState extends State<DailyReportView> {
     }
   }
 }
+

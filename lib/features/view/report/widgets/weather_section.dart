@@ -59,7 +59,7 @@ class _WeatherItemTile extends StatelessWidget {
     return InkWell(
       onTap: onEdit,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: EdgeInsets.symmetric(vertical: context.lowValue * 1.5),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -70,11 +70,13 @@ class _WeatherItemTile extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   _formatDate(item.tarih),
-                  style: context.textTheme.bodySmall,
+                  style: context.textTheme.bodySmall?.copyWith(
+                    fontSize: context.dynamicFontSize(12),
+                  ),
                 ),
               ),
             ),
-            const SizedBox(width: 24),
+            context.horizontalSpaceNormal,
 
             // 2. Hava Durumu (Flex 6)
             Expanded(
@@ -85,11 +87,12 @@ class _WeatherItemTile extends StatelessWidget {
                   item.havaDurumTanim ?? '--',
                   style: context.textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.w500,
+                    fontSize: context.dynamicFontSize(13),
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 24),
+            context.horizontalSpaceNormal,
 
             // 3. Derece (Flex 2)
             Expanded(
@@ -98,11 +101,13 @@ class _WeatherItemTile extends StatelessWidget {
                 alignment: Alignment.centerLeft,
                 child: Text(
                   '${item.derece?.toString() ?? '--'}°C',
-                  style: context.textTheme.bodySmall,
+                  style: context.textTheme.bodySmall?.copyWith(
+                    fontSize: context.dynamicFontSize(12),
+                  ),
                 ),
               ),
             ),
-            const SizedBox(width: 24),
+            context.horizontalSpaceNormal,
 
             // 4. Açıklama (Flex 4)
             Expanded(
@@ -113,6 +118,7 @@ class _WeatherItemTile extends StatelessWidget {
                   item.aciklama ?? '',
                   style: context.textTheme.bodySmall?.copyWith(
                     color: context.colors.onSurface.withValues(alpha: 0.6),
+                    fontSize: context.dynamicFontSize(12),
                   ),
                 ),
               ),
@@ -129,8 +135,8 @@ class _WeatherItemTile extends StatelessWidget {
                   constraints: const BoxConstraints(),
                   icon: Icon(
                     Icons.delete_outline,
-                    color: context.colors.error,
-                    size: 20,
+                    color: context.colors.error.withValues(alpha: 0.5),
+                    size: context.isMobile ? 18 : 22,
                   ),
                   onPressed: () => ReportDeleteDialog.show(context, onDelete),
                 ),
@@ -140,6 +146,7 @@ class _WeatherItemTile extends StatelessWidget {
         ),
       ),
     );
+
   }
 
   String _formatDate(String? isoDate) {

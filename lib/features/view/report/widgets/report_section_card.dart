@@ -13,10 +13,12 @@ class SectionHeader extends StatelessWidget {
       style: Theme.of(context).textTheme.titleMedium?.copyWith(
         fontWeight: FontWeight.bold,
         color: Theme.of(context).colorScheme.onSurface,
+        fontSize: context.dynamicFontSize(16),
       ),
     );
   }
 }
+
 
 /// Tablo Görünümlü Kart Yapısı
 class ReportSectionCard extends StatefulWidget {
@@ -34,7 +36,7 @@ class ReportSectionCard extends StatefulWidget {
     this.tableHeader,
     this.onAddPressed,
     this.isScrollable = true,
-    this.width = 600.0,
+    this.width = 1200.0,
   });
 
   @override
@@ -59,19 +61,15 @@ class _ReportSectionCardState extends State<ReportSectionCard> {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
+      padding: EdgeInsets.only(bottom: context.normalValue),
       child: Container(
         width: double.infinity,
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(context.normalValue),
         decoration: BoxDecoration(
           color: Theme.of(context).colorScheme.surface,
-          borderRadius: BorderRadius.circular(
-            context.radiusM,
-          ), // Responsive Radius (M)
+          borderRadius: BorderRadius.circular(context.radiusM),
           border: Border.all(
-            color: Theme.of(
-              context,
-            ).colorScheme.onSurface.withValues(alpha: 0.1),
+            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1),
           ),
           boxShadow: [
             BoxShadow(
@@ -85,7 +83,7 @@ class _ReportSectionCardState extends State<ReportSectionCard> {
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             _buildHeader(context),
-            const SizedBox(height: 16),
+            context.verticalSpaceNormal,
             _buildScrollableContent(context),
           ],
         ),
@@ -99,7 +97,7 @@ class _ReportSectionCardState extends State<ReportSectionCard> {
       children: [
         Expanded(child: SectionHeader(title: widget.title)),
         if (widget.onAddPressed != null) ...[
-          const SizedBox(width: 8),
+          context.horizontalSpaceLow,
           _buildAddButton(context),
         ],
       ],
@@ -114,7 +112,10 @@ class _ReportSectionCardState extends State<ReportSectionCard> {
         onTap: widget.onAddPressed,
         borderRadius: BorderRadius.circular(context.radiusS),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          padding: EdgeInsets.symmetric(
+            horizontal: context.isMobile ? 12 : 16,
+            vertical: context.isMobile ? 6 : 10,
+          ),
           decoration: BoxDecoration(
             color: theme.colorScheme.primary.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(context.radiusS),
@@ -127,16 +128,16 @@ class _ReportSectionCardState extends State<ReportSectionCard> {
             children: [
               Icon(
                 Icons.add_rounded,
-                size: 18,
+                size: context.isMobile ? 18 : 22,
                 color: theme.colorScheme.primary,
               ),
-              const SizedBox(width: 6),
+              const SizedBox(width: 4),
               Text(
                 'EKLE',
                 style: theme.textTheme.labelLarge?.copyWith(
                   color: theme.colorScheme.primary,
                   fontWeight: FontWeight.bold,
-                  fontSize: 12,
+                  fontSize: context.dynamicFontSize(12),
                   letterSpacing: 0.5,
                 ),
               ),
@@ -147,6 +148,7 @@ class _ReportSectionCardState extends State<ReportSectionCard> {
     );
   }
 
+
   Widget _buildScrollableContent(BuildContext context) {
     if (!widget.isScrollable) {
       return widget.content;
@@ -156,13 +158,19 @@ class _ReportSectionCardState extends State<ReportSectionCard> {
       builder: (context, constraints) {
         // Kartın içindeki net genişlik
         final double availableWidth = constraints.maxWidth;
-        // Eğer özel bir genişlik verilmemişse, ekran genişliğini baz al
-        final double targetWidth = widget.width > 0
-            ? widget.width
-            : (availableWidth > 0 ? availableWidth : 600.0);
+        
+        // Cihaz tipine göre hedef genişlik (Master Responsive)
+        double targetWidth;
+        if (context.isDesktop) {
+          targetWidth = availableWidth; // Masaüstünde tam yayıl
+        } else if (context.isTablet) {
+          targetWidth = availableWidth; // Tablette tam yayıl
+        } else {
+          targetWidth = widget.width; // Mobilde belirlenen genişliği koru (yatay kaydırma için)
+        }
 
         return SizedBox(
-          height: 300, // Sabit yükseklik
+          height: context.dynamicHeight(0.38).clamp(300.0, 550.0), // Responsive yükseklik sınırı
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
@@ -171,12 +179,13 @@ class _ReportSectionCardState extends State<ReportSectionCard> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  // --- Başlıklar: Yatay kaydırmaya dahil, Dikeyde sabit (Sticky) ---
+                  // --- Başlıklar ---
                   if (widget.tableHeader != null) ...[
                     widget.tableHeader!,
-                    const Divider(height: 1, thickness: 0.5),
-                    const SizedBox(height: 4),
+                    Divider(height: 1, thickness: 0.5, color: context.colors.outlineVariant),
+                    context.verticalSpaceLow,
                   ],
+
 
                   // --- İçerik: Hem yatay hem dikey kaydırmaya dahil ---
                   Expanded(

@@ -19,20 +19,23 @@ class ReportWorksSection extends StatelessWidget {
       tableHeader: const ReportTableHeader(
         labels: [
           'TARİH',
-          'MAHAL TANIM',
-          'AKTİVİTE KODU',
-          'AKTİVİTE TANIMI',
+          'MAHAL',
+          'KOD',
+          'AKTİVİTE',
           'BİRİM',
           'METRAJ',
-          'GİRİŞ YAPAN',
-          '',
+          'PERSONEL',
+          'İŞLEM',
         ],
-        flexValues: [3, 3, 3, 5, 2, 2, 3, 1],
+        flexValues: [3, 3, 2, 5, 2, 2, 3, 1],
       ),
+
       content: WorksTable(
         manualItems: viewModel.report?.works ?? [],
         apiItems: viewModel.apiWorks,
-        onDelete: viewModel.removeWork,
+        onDelete: (index) {
+          // viewModel.removeWork(index); // Şimdilik işlevi yorum satırına alındı
+        },
       ),
     );
   }
@@ -41,8 +44,9 @@ class ReportWorksSection extends StatelessWidget {
     DataSelectionBottomSheet.show<WorkModel>(
       context: context,
       title: 'İş Seçimi',
-      items: viewModel.workPool,
+      items: viewModel.apiWorks,
       initialSelectedItems: viewModel.report?.works ?? [],
+
       headers: const [
         'TARİH',
         'MAHAL TANIM',

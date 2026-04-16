@@ -22,8 +22,8 @@ class CompanyListItem extends StatelessWidget {
 
     return Container(
       margin: EdgeInsets.symmetric(
-        horizontal: context.normalValue,
-        vertical: context.lowValue,
+        horizontal: context.isTablet ? context.lowValue : context.normalValue,
+        vertical: context.lowValue / 2,
       ),
       decoration: BoxDecoration(
         color: isSelected
@@ -37,10 +37,8 @@ class CompanyListItem extends StatelessWidget {
         border: Border.all(
           color: isSelected
               ? context.colors.primary
-              : context.colors.onSurface.withValues(
-                  alpha: 0.30,
-                ), // Daha belirgin kenarlık
-          width: isSelected ? 2.2 : 1.5, // Biraz daha kalın kenarlıklar
+              : context.colors.onSurface.withValues(alpha: 0.30),
+          width: isSelected ? 2.2 : 1.2,
         ),
         boxShadow: isSelected
             ? [
@@ -63,8 +61,13 @@ class CompanyListItem extends StatelessWidget {
         borderRadius: BorderRadius.circular(context.radiusL),
         splashColor: context.colors.primary.withValues(alpha: 0.1),
         child: Padding(
-          padding: EdgeInsets.all(context.lowValue),
+          padding: EdgeInsets.symmetric(
+            horizontal: context.normalValue,
+            vertical: context.lowValue,
+          ),
+
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               _buildCompanyIndex(context),
               SizedBox(width: context.normalValue),
@@ -78,9 +81,11 @@ class CompanyListItem extends StatelessWidget {
 
   Widget _buildCompanyIndex(BuildContext context) {
     final isDark = context.theme.brightness == Brightness.dark;
+    final size = context.dynamicHeight(0.07).clamp(45.0, 52.0);
+
     return Container(
-      width: 60,
-      height: 60,
+      width: size,
+      height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: isSelected
@@ -88,23 +93,20 @@ class CompanyListItem extends StatelessWidget {
             : (isDark
                   ? Colors.white.withValues(alpha: 0.1)
                   : Colors.grey.shade200),
-        borderRadius: BorderRadius.circular(
-          context.radiusM,
-        ), // Responsive Radius (M)
-        border: !isSelected
-            ? Border.all(
-                color: context.colors.onSurface.withValues(alpha: 0.2),
-                width: 1,
-              )
-            : null,
+        borderRadius: BorderRadius.circular(context.radiusM),
+        border: Border.all(
+          color: context.colors.onSurface.withValues(alpha: 0.2),
+          width: isSelected ? 2.2 : 1.2,
+        ),
       ),
       child: isSelected
-          ? const Icon(Icons.check_rounded, color: Colors.white)
+          ? Icon(Icons.check_rounded, color: Colors.white, size: size * 0.4)
           : Text(
               index,
               style: context.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w900,
                 color: context.colors.onSurface.withValues(alpha: 0.6),
+                fontSize: context.dynamicFontSize(20),
               ),
             ),
     );
@@ -112,25 +114,28 @@ class CompanyListItem extends StatelessWidget {
 
   Widget _buildCompanyDetails(BuildContext context) {
     return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           company.kisaUnvan ?? 'Firma Adı Yok',
-          maxLines: 1,
+          maxLines: 2,
           overflow: TextOverflow.ellipsis,
           style: context.textTheme.bodyLarge?.copyWith(
             fontWeight: FontWeight.bold,
             color: context.colors.onSurface.withValues(alpha: 0.8),
+            fontSize: context.dynamicFontSize(16),
           ),
         ),
-        const SizedBox(height: 4),
+        context.verticalSpaceXLow,
         Text(
           company.anaFirmaTanim ?? '',
-          maxLines: 2,
+          maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: context.textTheme.labelSmall?.copyWith(
             color: context.colors.onSurface.withOpacity(0.5),
             fontWeight: FontWeight.w500,
+            fontSize: context.dynamicFontSize(12),
           ),
         ),
       ],

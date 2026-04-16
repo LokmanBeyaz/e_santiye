@@ -1,3 +1,4 @@
+import 'package:e_santiye/core/extensions/responsive_helper.dart';
 import 'package:e_santiye/core/models/report/personnel_model.dart';
 import 'package:e_santiye/features/view/report/widgets/report_shared_widgets.dart';
 import 'package:flutter/material.dart';
@@ -55,7 +56,7 @@ class PersonnelTable extends StatelessWidget {
     return InkWell(
       onTap: null,
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 12.0),
+        padding: EdgeInsets.symmetric(vertical: context.lowValue * 1.5),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
@@ -68,11 +69,12 @@ class PersonnelTable extends StatelessWidget {
                   formattedDate,
                   style: context.textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.w500,
+                    fontSize: context.dynamicFontSize(12),
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 24),
+            context.horizontalSpaceNormal,
 
             // 2. Personel Adı (Flex 4)
             Expanded(
@@ -83,11 +85,12 @@ class PersonnelTable extends StatelessWidget {
                   item.personelAd ?? '',
                   style: context.textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.w500,
+                    fontSize: context.dynamicFontSize(13),
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 24),
+            context.horizontalSpaceNormal,
 
             // 3. Görev (Flex 4)
             Expanded(
@@ -98,11 +101,12 @@ class PersonnelTable extends StatelessWidget {
                   item.gorevTanim ?? '--',
                   style: context.textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.w500,
+                    fontSize: context.dynamicFontSize(13),
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 4), // İŞLEM'den önce 4px (Header ile uyumlu)
+            const SizedBox(width: 4), 
 
             // 4. İşlem (Flex 1)
             Expanded(
@@ -114,7 +118,7 @@ class PersonnelTable extends StatelessWidget {
                   constraints: const BoxConstraints(),
                   icon: Icon(
                     Icons.delete_outline,
-                    size: 20,
+                    size: context.isMobile ? 18 : 22,
                     color: context.colors.error.withValues(alpha: 0.4),
                   ),
                   onPressed: () {
@@ -129,10 +133,8 @@ class PersonnelTable extends StatelessWidget {
         ),
       ),
     );
+
   }
 }
 
-extension on BuildContext {
-  TextTheme get textTheme => Theme.of(this).textTheme;
-  ColorScheme get colors => Theme.of(this).colorScheme;
-}
+

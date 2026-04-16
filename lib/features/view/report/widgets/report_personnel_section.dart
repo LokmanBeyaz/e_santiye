@@ -23,7 +23,9 @@ class ReportPersonnelSection extends StatelessWidget {
       content: PersonnelTable(
         manualItems: viewModel.report?.personnel ?? [],
         apiItems: viewModel.apiPersonnel,
-        onDelete: viewModel.removePersonnel,
+        onDelete: (index) {
+          // viewModel.removePersonnel(index); // Şimdilik işlevi yorum satırına alındı
+        },
       ),
     );
   }
@@ -32,11 +34,12 @@ class ReportPersonnelSection extends StatelessWidget {
     DataSelectionBottomSheet.show<PersonnelModel>(
       context: context,
       title: 'Personel Seçimi',
-      items: viewModel.personnelPool,
+      items: viewModel.apiPersonnel,
       initialSelectedItems: viewModel.report?.personnel ?? [],
       headers: const ['Personel Adı', 'Görev'],
       itemMapper: (item) => [item.personelAd ?? '', item.gorevTanim ?? ''],
       onConfirm: (selected) => viewModel.addAllPersonnel(selected),
     );
+
   }
 }

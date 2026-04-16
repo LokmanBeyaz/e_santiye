@@ -17,13 +17,15 @@ class ReportSubcontractorSection extends StatelessWidget {
       title: 'Taşeron Personeller',
       onAddPressed: () => _showSelection(context),
       tableHeader: const ReportTableHeader(
-        labels: ['TARİH', 'TAŞERON ADI', 'AD SOYAD', 'GÖREV', ''],
-        flexValues: [2, 3, 3, 2, 1], // Toplam 11 flex
+        labels: ['TARİH', 'TAŞERON', 'AD SOYAD', 'GÖREV', 'İŞLEM'],
+        flexValues: [2, 4, 3, 3, 1], // Toplam 13 flex (Daha hassas dağılım)
       ),
       content: SubcontractorTable(
         manualItems: viewModel.report?.subcontractors ?? [],
         apiItems: viewModel.apiSubcontractors,
-        onDelete: viewModel.removeSubcontractor,
+        onDelete: (index) {
+          // viewModel.removeSubcontractor(index); // Şimdilik işlevi yorum satırına alındı
+        },
       ),
     );
   }
@@ -32,9 +34,10 @@ class ReportSubcontractorSection extends StatelessWidget {
     DataSelectionBottomSheet.show<SubcontractorModel>(
       context: context,
       title: 'Taşeron Seçimi',
-      items: viewModel.subcontractorPool,
+      items: viewModel.apiSubcontractors,
       initialSelectedItems: viewModel.report?.subcontractors ?? [],
       headers: const ['TAŞERON ADI', 'AD SOYAD', 'GÖREV'],
+
       itemMapper: (item) => [
         item.cariTanim ?? '',
         item.taseronPersonelAdSoyad ?? '',

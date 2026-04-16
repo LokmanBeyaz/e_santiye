@@ -41,9 +41,7 @@ class LoginButton extends StatelessWidget {
                     style: context.textTheme.titleMedium?.copyWith(
                       color: context.colors.surface,
                       fontWeight: FontWeight.bold,
-                      fontSize: context
-                          .dynamicWidth(0.04)
-                          .clamp(14, 18), // Responsive Font
+                      fontSize: context.dynamicFontSize(18),
                     ),
                   ),
                 ],

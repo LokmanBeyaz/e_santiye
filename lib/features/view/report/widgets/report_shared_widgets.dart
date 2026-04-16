@@ -40,15 +40,19 @@ class ReportTableHeader extends StatelessWidget {
             item = Expanded(
               flex: flex,
               child: Align(
-                alignment:
-                    isActionColumn ? Alignment.centerRight : Alignment.centerLeft,
+                alignment: isActionColumn
+                    ? Alignment.centerRight
+                    : Alignment.centerLeft,
                 child: Text(
                   label.toUpperCase(),
+                  maxLines: 1,
+                  softWrap: false,
+                  overflow: TextOverflow.ellipsis,
                   style: context.textTheme.labelSmall?.copyWith(
                     color: context.colors.onSurface.withValues(alpha: 0.8),
                     fontWeight: FontWeight.w900,
-                    fontSize: 10,
-                    letterSpacing: 0.8,
+                    fontSize: context.dynamicFontSize(11),
+                    letterSpacing: 0.5,
                   ),
                 ),
               ),
@@ -58,7 +62,11 @@ class ReportTableHeader extends StatelessWidget {
           return [
             item,
             if (i < labels.length - 1)
-              SizedBox(width: isNextActionColumn ? 4.0 : 24.0),
+              isNextActionColumn
+                  ? const SizedBox(width: 4.0)
+                  : (context.isMobile
+                        ? context.horizontalSpaceNormal
+                        : SizedBox(width: context.lowValue)),
           ];
         }).toList(),
       ),
@@ -74,13 +82,14 @@ class ReportEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 32),
+      padding: EdgeInsets.symmetric(vertical: context.mediumValue),
       child: Center(
         child: Text(
           message,
           style: context.textTheme.labelSmall?.copyWith(
             fontStyle: FontStyle.italic,
             color: context.colors.onSurface.withValues(alpha: 0.4),
+            fontSize: context.dynamicFontSize(12),
           ),
         ),
       ),

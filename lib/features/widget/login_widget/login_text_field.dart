@@ -36,18 +36,16 @@ class LoginTextField extends StatelessWidget {
           child: Text(
             label,
             style: context.textTheme.labelSmall?.copyWith(
-              color: context.colors.onSurface.withOpacity(
-                AppConstants.opacityHigh,
+              color: context.colors.onSurface.withValues(
+                alpha: AppConstants.opacityHigh,
               ),
               fontWeight: FontWeight.bold,
               letterSpacing: 1.5,
-              fontSize: context
-                  .dynamicWidth(0.03)
-                  .clamp(10, 13), // Responsive Font
+              fontSize: context.dynamicFontSize(12),
             ),
           ),
         ),
-        SizedBox(height: context.lowValue),
+        context.verticalSpaceLow,
         TextField(
           controller: controller,
           obscureText: isPassword && !isPasswordVisible,
@@ -55,15 +53,15 @@ class LoginTextField extends StatelessWidget {
           onSubmitted: onSubmitted,
           style: context.textTheme.bodyMedium?.copyWith(
             color: context.colors.onSurface,
-            fontSize: context.dynamicWidth(0.04).clamp(14, 16),
+            fontSize: context.dynamicFontSize(16),
           ),
           decoration: InputDecoration(
             hintText: hint,
             hintStyle: context.textTheme.bodyMedium?.copyWith(
-              color: context.colors.onSurface.withOpacity(
-                AppConstants.opacityHint,
+              color: context.colors.onSurface.withValues(
+                alpha: AppConstants.opacityHint,
               ),
-              fontSize: context.dynamicWidth(0.035).clamp(12, 14),
+              fontSize: context.dynamicFontSize(14),
             ),
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(context.radiusM),
@@ -91,10 +89,10 @@ class LoginTextField extends StatelessWidget {
             ),
             prefixIcon: Icon(
               icon,
-              color: context.colors.onSurface.withOpacity(
-                AppConstants.opacityMedium,
+              color: context.colors.onSurface.withValues(
+                alpha: AppConstants.opacityMedium,
               ),
-              size: context.dynamicHeight(0.025), // Responsive Icon
+              size: context.dynamicHeight(0.025),
             ),
             suffixIcon: isPassword
                 ? IconButton(
@@ -102,17 +100,17 @@ class LoginTextField extends StatelessWidget {
                       isPasswordVisible
                           ? Icons.visibility_off_outlined
                           : Icons.visibility_outlined,
-                      color: context.colors.onSurface.withOpacity(
-                        AppConstants.opacityMedium,
+                      color: context.colors.onSurface.withValues(
+                        alpha: AppConstants.opacityMedium,
                       ),
-                      size: context.dynamicHeight(0.025), // Responsive Icon
+                      size: context.dynamicHeight(0.025),
                     ),
                     onPressed: onSuffixIconTap,
                   )
                 : null,
             contentPadding: EdgeInsets.symmetric(
               horizontal: context.normalValue,
-              vertical: context.dynamicHeight(0.015),
+              vertical: context.dynamicHeight(0.018),
             ),
           ),
         ),

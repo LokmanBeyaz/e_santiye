@@ -35,8 +35,7 @@ class LoginCard extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               const LoginHeader(),
-              SizedBox(height: context.mediumValue),
-              SizedBox(height: context.normalValue),
+              context.verticalSpaceMedium,
               LoginTextField(
                 label: 'KULLANICI ADI',
                 hint: 'Kullanıcı adınızı girin',
@@ -44,7 +43,7 @@ class LoginCard extends StatelessWidget {
                 controller: usernameController,
                 textInputAction: TextInputAction.next,
               ),
-              SizedBox(height: context.normalValue),
+              context.verticalSpaceNormal,
               LoginTextField(
                 label: 'ŞİFRE',
                 hint: 'Şifrenizi girin',
@@ -63,16 +62,18 @@ class LoginCard extends StatelessWidget {
                     viewModel.errorMessage!,
                     style: context.textTheme.labelSmall?.copyWith(
                       color: context.colors.error,
+                      fontSize: context.dynamicFontSize(12),
                     ),
                   ),
                 ),
-              SizedBox(height: context.mediumValue),
+              context.verticalSpaceMedium,
               LoginButton(
                 isLoading: viewModel.isLoading,
                 onPressed: onLoginPressed,
               ),
             ],
           );
+
         },
       ),
     );

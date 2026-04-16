@@ -11,12 +11,9 @@ class LoginHeader extends StatelessWidget {
     return Column(
       children: [
         // Logo (Boyut Master UI standartlarına göre artırıldı)
-        Container(
-          height: context.dynamicHeight(0.12), // Ekran yüksekliğinin %12'si
+        SizedBox(
+          height: context.dynamicHeight(0.12),
           width: context.dynamicHeight(0.12),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(context.radiusM), // Responsive Radius (M)
-          ),
           child: ClipRRect(
             borderRadius: BorderRadius.circular(context.radiusM),
             child: Image.asset(
@@ -25,28 +22,28 @@ class LoginHeader extends StatelessWidget {
               errorBuilder: (context, error, stackTrace) => Icon(
                 Icons.handyman_rounded,
                 color: context.colors.onPrimary,
-                size: 40,
+                size: context.dynamicHeight(0.05),
               ),
             ),
           ),
         ),
-        SizedBox(height: context.normalValue),
+        context.verticalSpaceNormal,
         Text(
           'e-Şantiye',
           style: context.textTheme.headlineMedium?.copyWith(
             color: context.colors.onSurface,
             fontWeight: FontWeight.bold,
             letterSpacing: 1.2,
-            fontSize: context.dynamicWidth(0.07).clamp(24, 32), // Responsive Font
+            fontSize: context.dynamicFontSize(context.isTablet ? 32 : 28),
           ),
         ),
         Text(
           'Dijital Şantiye Yönetimi',
           style: context.textTheme.bodyMedium?.copyWith(
-            color: context.colors.onSurface.withOpacity(
-              AppConstants.opacityMedium,
+            color: context.colors.onSurface.withValues(
+              alpha: AppConstants.opacityMedium,
             ),
-            fontSize: context.dynamicWidth(0.035).clamp(12, 16), // Responsive Font
+            fontSize: context.dynamicFontSize(context.isTablet ? 18 : 16),
           ),
         ),
       ],

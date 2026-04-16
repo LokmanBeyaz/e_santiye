@@ -27,8 +27,8 @@ class ProjectListItem extends StatelessWidget {
 
     return Container(
       margin: EdgeInsets.symmetric(
-        horizontal: context.normalValue,
-        vertical: context.lowValue,
+        horizontal: context.isTablet ? context.lowValue : context.normalValue,
+        vertical: context.lowValue / 2,
       ),
       decoration: BoxDecoration(
         color: isSelected
@@ -43,7 +43,7 @@ class ProjectListItem extends StatelessWidget {
           color: isSelected
               ? context.colors.primary
               : context.colors.onSurface.withValues(alpha: 0.3),
-          width: isSelected ? 2.0 : 1.2,
+          width: isSelected ? 2.2 : 1.2,
         ),
         boxShadow: isSelected
             ? [
@@ -60,11 +60,16 @@ class ProjectListItem extends StatelessWidget {
         borderRadius: BorderRadius.circular(context.radiusL),
         splashColor: context.colors.primary.withValues(alpha: 0.1),
         child: Padding(
-          padding: EdgeInsets.all(context.lowValue),
+          padding: EdgeInsets.symmetric(
+            horizontal: context.normalValue,
+            vertical: context.lowValue,
+          ),
+
           child: Row(
+            crossAxisAlignment: CrossAxisAlignment.center,
             children: [
               _buildProjectIndex(context),
-              SizedBox(width: context.normalValue),
+              context.horizontalSpaceNormal,
               Expanded(child: _buildProjectDetails(context)),
             ],
           ),
@@ -75,31 +80,33 @@ class ProjectListItem extends StatelessWidget {
 
   Widget _buildProjectIndex(BuildContext context) {
     final isDark = context.theme.brightness == Brightness.dark;
+    final size = context.dynamicHeight(0.07).clamp(45.0, 52.0);
+
     return Container(
-      width: 60,
-      height: 60,
+      width: size,
+      height: size,
       alignment: Alignment.center,
       decoration: BoxDecoration(
         color: isSelected
             ? context.colors.primary
             : (isDark ? Colors.black26 : Colors.grey.shade100),
-        borderRadius: BorderRadius.circular(
-          context.radiusM,
-        ), // Responsive Radius (M)
+        borderRadius: BorderRadius.circular(context.radiusM),
         border: Border.all(
           color: isSelected
               ? context.colors.primary
               : context.colors.onSurface.withValues(alpha: 0.15),
-          width: isSelected ? 2.0 : 1.2,
+          width: isSelected ? 2.2 : 1.2,
         ),
       ),
+
       child: isSelected
-          ? const Icon(Icons.check_rounded, color: Colors.white)
+          ? Icon(Icons.check_rounded, color: Colors.white, size: size * 0.4)
           : Text(
               index,
               style: context.textTheme.titleLarge?.copyWith(
                 fontWeight: FontWeight.w900,
                 color: context.colors.onSurface.withValues(alpha: 0.2),
+                fontSize: context.dynamicFontSize(20),
               ),
             ),
     );
@@ -107,21 +114,30 @@ class ProjectListItem extends StatelessWidget {
 
   Widget _buildProjectDetails(BuildContext context) {
     return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
           name,
+          maxLines: 2,
+          overflow: TextOverflow.ellipsis,
           style: context.textTheme.bodyLarge?.copyWith(
             fontWeight: FontWeight.bold,
             color: context.colors.onSurface.withValues(alpha: 0.8),
+            fontSize: context.dynamicFontSize(16),
           ),
         ),
-        const SizedBox(height: 4),
+
+        context.verticalSpaceXLow,
+
         Text(
           '${_formatDateFromIso(startDate)} - ${_formatDateFromIso(endDate)}',
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
           style: context.textTheme.labelSmall?.copyWith(
             color: context.colors.onSurface.withOpacity(0.5),
             fontWeight: FontWeight.w500,
+            fontSize: context.dynamicFontSize(12),
           ),
         ),
       ],

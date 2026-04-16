@@ -10,79 +10,109 @@ class ReportFilterSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(
-        color: context.colors.surface,
-        borderRadius: BorderRadius.circular(context.radiusM),
-        border: Border.all(
-          color: context.colors.onSurface.withValues(alpha: 0.1),
-        ),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.05),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Row(
-            children: [
-              Expanded(
-                child: _buildDateButton(
-                  context,
-                  label: 'Başlangıç',
-                  date: viewModel.startDate,
-                  onTap: () => _selectDate(context, isStart: true),
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: _buildDateButton(
-                  context,
-                  label: 'Bitiş',
-                  date: viewModel.endDate,
-                  onTap: () => _selectDate(context, isStart: false),
-                ),
+    return Center(
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(maxWidth: 1200), // Yatayda aşırı genişlemeyi önle
+        child: Container(
+          margin: const EdgeInsets.only(bottom: 16),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            color: context.colors.surface,
+            borderRadius: BorderRadius.circular(context.radiusM),
+            border: Border.all(
+              color: context.colors.onSurface.withValues(alpha: 0.1),
+            ),
+            boxShadow: [
+              BoxShadow(
+                color: Colors.black.withValues(alpha: 0.05),
+                blurRadius: 10,
+                offset: const Offset(0, 4),
               ),
             ],
           ),
-          const SizedBox(height: 16),
-          ElevatedButton.icon(
-            onPressed: viewModel.isLoading
-                ? null
-                : () => viewModel.fetchReportWithFilter(),
-            icon: viewModel.isLoading
-                ? const SizedBox(
-                    width: 20,
-                    height: 20,
-                    child: CircularProgressIndicator(
-                      strokeWidth: 2,
-                      color: Colors.white,
-                    ),
-                  )
-                : const Icon(Icons.search_rounded),
-            label: const Text(
-              'LİSTELE',
-              style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.1),
-            ),
-            style: ElevatedButton.styleFrom(
-              backgroundColor: context.colors.primary,
-              foregroundColor: Colors.white,
-              minimumSize: const Size(double.infinity, 48),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(context.radiusS),
-              ),
-            ),
-          ),
-        ],
+          child: context.isMobile 
+              ? Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _buildDateRow(context),
+                    const SizedBox(height: 16),
+                    _buildSubmitButton(context),
+                  ],
+                )
+              : IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(flex: 3, child: _buildDateRow(context)),
+                      const SizedBox(width: 24),
+                      _buildSubmitButton(context),
+                    ],
+                  ),
+                ),
+
+        ),
       ),
     );
   }
+
+  Widget _buildDateRow(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: _buildDateButton(
+            context,
+            label: 'Başlangıç',
+            date: viewModel.startDate,
+            onTap: () => _selectDate(context, isStart: true),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _buildDateButton(
+            context,
+            label: 'Bitiş',
+            date: viewModel.endDate,
+            onTap: () => _selectDate(context, isStart: false),
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _buildSubmitButton(BuildContext context) {
+    return ElevatedButton.icon(
+      onPressed: viewModel.isLoading
+          ? null
+          : () => viewModel.fetchReportWithFilter(),
+      icon: viewModel.isLoading
+          ? const SizedBox(
+              width: 20,
+              height: 20,
+              child: CircularProgressIndicator(
+                strokeWidth: 2,
+                color: Colors.white,
+              ),
+            )
+          : const Icon(Icons.search_rounded),
+      label: const Text(
+        'LİSTELE',
+        style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.1),
+      ),
+      style: ElevatedButton.styleFrom(
+        backgroundColor: context.colors.primary,
+        foregroundColor: Colors.white,
+        padding: const EdgeInsets.symmetric(horizontal: 24),
+        minimumSize: context.isMobile 
+            ? const Size(double.infinity, 52) 
+            : const Size(160, 0), // IntrinsicHeight ile stretch olması için 0 verildi
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(context.radiusS),
+        ),
+      ),
+
+    );
+  }
+
 
   Widget _buildDateButton(
     BuildContext context, {
