@@ -14,20 +14,21 @@ class ReportWorksSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ReportSectionCard(
-      title: 'Yapılan İşler',
+      title: 'YAPILAN İŞLER',
+      columnWidths: const [110, 140, 140, 320, 80, 80, 130, 100],
       onAddPressed: () => _showSelection(context),
       tableHeader: const ReportTableHeader(
         labels: [
           'TARİH',
           'MAHAL',
-          'KOD',
-          'AKTİVİTE',
+          'AKTİVİTE KOD',
+          'AKTİVİTE TANIM',
           'BİRİM',
           'METRAJ',
           'PERSONEL',
           'İŞLEM',
         ],
-        flexValues: [3, 3, 2, 5, 2, 2, 3, 1],
+        columnWidths: [110, 140, 140, 320, 80, 80, 130, 100],
       ),
 
       content: WorksTable(

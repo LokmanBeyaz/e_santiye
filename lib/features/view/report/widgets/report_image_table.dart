@@ -45,41 +45,66 @@ class ReportImageTable extends StatelessWidget {
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
             Container(
-              width: context.isMobile ? 32 : 40,
-              height: context.isMobile ? 32 : 40,
+              width: context.isMobile ? 36 : 44,
+              height: context.isMobile ? 36 : 44,
               decoration: BoxDecoration(
-                color: context.colors.primary.withValues(alpha: 0.1),
+                color: context.colors.primary.withValues(alpha: 0.12),
                 shape: BoxShape.circle,
+                border: Border.all(
+                  color: context.colors.primary.withValues(alpha: 0.2),
+                  width: 1,
+                ),
               ),
               child: Center(
                 child: Text(
-                  image.kategori ?? 'A',
-                  style: context.textTheme.bodySmall?.copyWith(
+                  (image.kategori?.isNotEmpty ?? false) ? image.kategori!.substring(0, 1).toUpperCase() : 'G',
+                  style: context.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: context.colors.primary,
-                    fontSize: context.dynamicFontSize(12),
+                    fontSize: context.dynamicFontSize(14),
                   ),
                 ),
               ),
             ),
             context.horizontalSpaceNormal,
             Expanded(
-              child: Text(
-                image.aciklama ?? 'Açıklama yok',
-                style: context.textTheme.bodySmall?.copyWith(
-                  fontWeight: FontWeight.w500,
-                  fontSize: context.dynamicFontSize(13),
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    image.kategori ?? 'Genel Görsel',
+                    style: context.textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.bold,
+                      fontSize: context.dynamicFontSize(13),
+                      color: context.colors.onSurface,
+                    ),
+                  ),
+                  Text(
+                    image.aciklama ?? '-',
+                    style: context.textTheme.bodySmall?.copyWith(
+                      fontWeight: FontWeight.w500,
+                      fontSize: context.dynamicFontSize(12),
+                      color: context.colors.onSurface.withValues(alpha: 0.6),
+                    ),
+                  ),
+                ],
               ),
             ),
             context.horizontalSpaceNormal,
-            Text(
-              '${image.gorselUrlleri.length} Görsel',
-              style: context.textTheme.bodySmall?.copyWith(
-                fontStyle: FontStyle.italic,
-                color: context.colors.onSurface.withValues(alpha: 0.5),
-                fontWeight: FontWeight.w500,
-                fontSize: context.dynamicFontSize(12),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                color: context.colors.secondaryContainer.withValues(alpha: 0.5),
+                borderRadius: BorderRadius.circular(context.radiusS),
+              ),
+              child: Text(
+                '${image.gorselUrlleri.length} Görsel',
+                style: context.textTheme.labelSmall?.copyWith(
+                  fontWeight: FontWeight.bold,
+                  color: context.colors.onSecondaryContainer,
+                  fontSize: context.dynamicFontSize(11),
+                ),
               ),
             ),
             context.horizontalSpaceNormal,
@@ -101,9 +126,9 @@ class ReportImageTable extends StatelessWidget {
               icon: Icon(
                 Icons.delete_outline,
                 size: context.isMobile ? 18 : 22,
-                color: context.colors.error.withValues(alpha: 0.4),
+                color: context.colors.error.withValues(alpha: 0.6),
               ),
-              onPressed: null, // Şimdilik pasif
+              onPressed: onDelete != null ? () => onDelete!(index) : null,
             ),
           ],
         ),

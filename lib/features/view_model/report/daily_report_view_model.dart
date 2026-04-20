@@ -1,18 +1,16 @@
 import 'package:flutter/material.dart';
+import 'package:e_santiye/core/models/project_model.dart';
 import 'package:e_santiye/core/models/report/daily_report_model.dart';
-import 'package:e_santiye/core/services/project_service.dart';
 import 'package:e_santiye/features/view_model/report/mixins/daily_report_api_mixin.dart';
 import 'package:e_santiye/features/view_model/report/mixins/daily_report_data_mixin.dart';
 
 /// [DailyReportViewModel] - Rapor ekranının ana koordinatörü.
 /// SOLID prensiplerine uygun olarak iş mantığı Mixin'lere bölünmüştür.
 class DailyReportViewModel extends ChangeNotifier with DailyReportApiMixin, DailyReportDataMixin {
-  final ProjectService _projectService = ProjectService();
-  
   final String username;
   final int projectId;
   final int anaFirmaId;
-  final String _initialProjectName;
+  final ProjectModel project;
 
   bool _isLoading = false;
   String? _projectName;
@@ -26,12 +24,22 @@ class DailyReportViewModel extends ChangeNotifier with DailyReportApiMixin, Dail
     required this.username,
     required this.projectId,
     required this.anaFirmaId,
-    required String projectName,
-  }) : _initialProjectName = projectName;
+    required this.project,
+  }) {
+    _projectName = project.projeTanim;
+    _projeGuid = project.projeGuid;
+    
+    // Rapor verisini DataMixin üzerinden başlangıçta güncelle
+    if (project.gunlukRapor != null) {
+      updateReport(project.gunlukRapor!);
+    } else {
+      updateReport(DailyReportModel(date: DateTime.now().toString()));
+    }
+  }
 
   // Getters
   bool get isLoading => _isLoading;
-  String get projectName => _projectName ?? _initialProjectName;
+  String get projectName => _projectName ?? project.projeTanim ?? 'İsimsiz Proje';
   DateTime get startDate => _startDate;
   DateTime get endDate => _endDate;
 
@@ -39,17 +47,14 @@ class DailyReportViewModel extends ChangeNotifier with DailyReportApiMixin, Dail
   Future<void> fetchReport() async {
     _setLoading(true);
     try {
-      final projects = await _projectService.getProjects(anaFirmaId);
-      final project = projects.firstWhere((p) => p.projeId == projectId);
+      // PROJE_NOT_FOUND: Eğer proje bilgileri başlangıçta eksik gelirse buradan tamamlanabilir.
+      // Ancak şu anki yapıda redundancy (gereksiz tekrar) vardı.
       
-      _projectName = project.projeTanim;
-      _projeGuid = project.projeGuid;
-      
-      // Rapor verisini DataMixin üzerinden güncelle
-      updateReport(project.gunlukRapor ?? DailyReportModel(date: DateTime.now().toString()));
-
       // API'den canlı verileri çek (ApiMixin metodları)
       await _fetchAllApiData();
+      
+      // Tüm veriler yüklendikten sonra tek bir bildirim gönder
+      notifyListeners();
     } catch (e) {
       debugPrint('FETCH_REPORT_ERROR: $e');
       updateReport(DailyReportModel(date: DateTime.now().toString())); 

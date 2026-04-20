@@ -14,11 +14,12 @@ class ReportSubcontractorSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ReportSectionCard(
-      title: 'Taşeron Personeller',
+      title: 'TAŞERON PERSONELLER',
+      columnWidths: const [110, 280, 220, 220, 100],
       onAddPressed: () => _showSelection(context),
       tableHeader: const ReportTableHeader(
         labels: ['TARİH', 'TAŞERON', 'AD SOYAD', 'GÖREV', 'İŞLEM'],
-        flexValues: [2, 4, 3, 3, 1], // Toplam 13 flex (Daha hassas dağılım)
+        columnWidths: [110, 280, 220, 220, 100], // Toplam ~930 base width
       ),
       content: SubcontractorTable(
         manualItems: viewModel.report?.subcontractors ?? [],

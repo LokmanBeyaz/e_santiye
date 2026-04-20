@@ -28,7 +28,6 @@ mixin DailyReportApiMixin on ChangeNotifier {
   Future<void> fetchWeatherFromApi(DateTime start, DateTime end) async {
     try {
       apiWeather = await _weatherService.getWeather(start, end);
-      notifyListeners();
     } catch (e) {
       debugPrint('WEATHER_API_ERROR: $e');
       apiWeather = [];
@@ -39,7 +38,6 @@ mixin DailyReportApiMixin on ChangeNotifier {
   Future<void> fetchPersonnelFromApi(DateTime start, DateTime end) async {
     try {
       apiPersonnel = await _personnelService.getPersonnel(start, end);
-      notifyListeners();
     } catch (e) {
       debugPrint('PERSONNEL_API_ERROR: $e');
       apiPersonnel = [];
@@ -50,7 +48,6 @@ mixin DailyReportApiMixin on ChangeNotifier {
   Future<void> fetchEquipmentFromApi(DateTime start, DateTime end) async {
     try {
       apiEquipment = await _machineService.getMachines(start, end);
-      notifyListeners();
     } catch (e) {
       debugPrint('EQUIPMENT_API_ERROR: $e');
       apiEquipment = [];
@@ -61,7 +58,6 @@ mixin DailyReportApiMixin on ChangeNotifier {
   Future<void> fetchSubcontractorsFromApi(DateTime start, DateTime end) async {
     try {
       apiSubcontractors = await _subcontractorService.getSubcontractors(start, end);
-      notifyListeners();
     } catch (e) {
       debugPrint('SUBCONTRACTOR_API_ERROR: $e');
       apiSubcontractors = [];
@@ -73,7 +69,6 @@ mixin DailyReportApiMixin on ChangeNotifier {
     if (guid == null) return;
     try {
       apiWorks = await _workService.getWorks(start, end, guid);
-      notifyListeners();
     } catch (e) {
       debugPrint('WORKS_API_ERROR: $e');
       apiWorks = [];

@@ -38,26 +38,8 @@ class ProjectService {
       debugPrint('PROJECT_SERVICE BODY: ${response.body}');
 
       if (response.statusCode == 200) {
-        final dynamic decodedBody = json.decode(response.body);
-        List<dynamic> projectsList = [];
-
-        if (decodedBody is List) {
-          projectsList = decodedBody;
-        } else if (decodedBody is Map && decodedBody.containsKey('data')) {
-          projectsList = decodedBody['data'] as List<dynamic>;
-        } else if (decodedBody is Map) {
-          // Eğer tek bir obje gelirse veya farklı bir sarmalayıcı varsa
-          debugPrint(
-            'PROJECT_SERVICE: Beklenmeyen JSON yapısı, liste aranıyor...',
-          );
-        }
-
-        debugPrint(
-          'PROJECT_SERVICE: ${projectsList.length} proje işleniyor...',
-        );
-        return projectsList
-            .map((e) => ProjectModel.fromJson(e as Map<String, dynamic>))
-            .toList();
+        // Ağır JSON ayrıştırma ve modelleme işlemini Isolate (compute) ile yap
+        return await compute(_parseProjects, response.body);
       }
       return [];
     } catch (e, stackTrace) {
@@ -65,5 +47,21 @@ class ProjectService {
       debugPrint('PROJECT_SERVICE STACKTRACE: $stackTrace');
       return [];
     }
+  }
+
+  /// JSON verisini Isolate içinde ayrıştırır. (Performans Optimasyonu)
+  static List<ProjectModel> _parseProjects(String responseBody) {
+    final dynamic decodedBody = json.decode(responseBody);
+    List<dynamic> projectsList = [];
+
+    if (decodedBody is List) {
+      projectsList = decodedBody;
+    } else if (decodedBody is Map && decodedBody.containsKey('data')) {
+      projectsList = decodedBody['data'] as List<dynamic>;
+    }
+
+    return projectsList
+        .map((e) => ProjectModel.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 }

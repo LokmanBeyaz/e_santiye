@@ -15,20 +15,7 @@ class CompanySelectionViewModel extends ChangeNotifier {
   List<CompanyModel> get companies {
     final realCompanies = user.anaFirmalar ?? [];
 
-    // Test amaçlı 15 adet uzun isimli firma ekliyoruz
-    final mockCompanies = List.generate(
-      15,
-      (index) => CompanyModel(
-        anaFirmaId: 999 + index,
-        kisaUnvan: index % 2 == 0
-            ? "Mega Dev Konsorsiyum Uluslararası İnşaat ve Yapı Malzemeleri Lojistik Daire Başkanlığı"
-            : "Anadolu Global Altyapı Yatırımları Geliştirme ve Koordinasyon Merkezi Müdürlüğü - $index",
-        anaFirmaTanim:
-            "Mock Test Firması - Bu veri test bittikten sonra sililecektir.",
-      ),
-    );
-
-    return [...realCompanies, ...mockCompanies];
+    return [...realCompanies];
   }
 
   CompanySelectionViewModel({required this.user});

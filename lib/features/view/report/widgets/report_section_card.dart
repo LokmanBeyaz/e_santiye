@@ -1,4 +1,5 @@
 import 'package:e_santiye/core/extensions/responsive_helper.dart';
+import 'package:e_santiye/features/view/report/widgets/report_shared_widgets.dart';
 import 'package:flutter/material.dart';
 
 /// Genel Liste Bölümü Başlığı
@@ -19,7 +20,6 @@ class SectionHeader extends StatelessWidget {
   }
 }
 
-
 /// Tablo Görünümlü Kart Yapısı
 class ReportSectionCard extends StatefulWidget {
   final String title;
@@ -28,6 +28,7 @@ class ReportSectionCard extends StatefulWidget {
   final VoidCallback? onAddPressed;
   final bool isScrollable;
   final double width;
+  final List<double>? columnWidths;
 
   const ReportSectionCard({
     super.key,
@@ -37,6 +38,7 @@ class ReportSectionCard extends StatefulWidget {
     this.onAddPressed,
     this.isScrollable = true,
     this.width = 1200.0,
+    this.columnWidths,
   });
 
   @override
@@ -69,7 +71,9 @@ class _ReportSectionCardState extends State<ReportSectionCard> {
           color: Theme.of(context).colorScheme.surface,
           borderRadius: BorderRadius.circular(context.radiusM),
           border: Border.all(
-            color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1),
+            color: Theme.of(
+              context,
+            ).colorScheme.onSurface.withValues(alpha: 0.1),
           ),
           boxShadow: [
             BoxShadow(
@@ -148,6 +152,23 @@ class _ReportSectionCardState extends State<ReportSectionCard> {
     );
   }
 
+  double _calculateRequiredWidth(BuildContext context) {
+    if (widget.columnWidths == null || widget.columnWidths!.isEmpty) {
+      return 1000.0; // Default fallback
+    }
+
+    double total = context.lowValue; // Sol padding
+    for (int i = 0; i < widget.columnWidths!.length; i++) {
+      total += ReportTableHeader.getResponsiveWidth(context, widget.columnWidths![i]);
+      
+      // Boşluk (Gap) hesaplama
+      if (i < widget.columnWidths!.length - 1) {
+        bool isNextAction = i == widget.columnWidths!.length - 2;
+        total += ReportTableHeader.getColumnGapWidth(context, isNextAction);
+      }
+    }
+    return total + 10.0; // 2px safety buffer + 8px right padding
+  }
 
   Widget _buildScrollableContent(BuildContext context) {
     if (!widget.isScrollable) {
@@ -158,19 +179,29 @@ class _ReportSectionCardState extends State<ReportSectionCard> {
       builder: (context, constraints) {
         // Kartın içindeki net genişlik
         final double availableWidth = constraints.maxWidth;
-        
+
         // Cihaz tipine göre hedef genişlik (Master Responsive)
         double targetWidth;
+        final double requiredWidth = _calculateRequiredWidth(context);
+
         if (context.isDesktop) {
-          targetWidth = availableWidth; // Masaüstünde tam yayıl
+          targetWidth = availableWidth > requiredWidth ? availableWidth : requiredWidth;
         } else if (context.isTablet) {
-          targetWidth = availableWidth; // Tablette tam yayıl
+          // Tablette dikey modda sıkışmayı önlemek için hesaplanan genişliği koru
+          targetWidth = availableWidth < requiredWidth
+              ? requiredWidth
+              : availableWidth;
         } else {
-          targetWidth = widget.width; // Mobilde belirlenen genişliği koru (yatay kaydırma için)
+          // Mobilde hesaplanan genişliği koru
+          targetWidth = availableWidth < requiredWidth
+              ? requiredWidth
+              : availableWidth;
         }
 
         return SizedBox(
-          height: context.dynamicHeight(0.38).clamp(300.0, 550.0), // Responsive yükseklik sınırı
+          height: context
+              .dynamicHeight(0.38)
+              .clamp(300.0, 550.0), // Responsive yükseklik sınırı
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
@@ -182,10 +213,13 @@ class _ReportSectionCardState extends State<ReportSectionCard> {
                   // --- Başlıklar ---
                   if (widget.tableHeader != null) ...[
                     widget.tableHeader!,
-                    Divider(height: 1, thickness: 0.5, color: context.colors.outlineVariant),
+                    Divider(
+                      height: 1,
+                      thickness: 0.5,
+                      color: context.colors.outlineVariant,
+                    ),
                     context.verticalSpaceLow,
                   ],
-
 
                   // --- İçerik: Hem yatay hem dikey kaydırmaya dahil ---
                   Expanded(

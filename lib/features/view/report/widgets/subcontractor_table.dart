@@ -55,99 +55,144 @@ class SubcontractorTable extends StatelessWidget {
     return InkWell(
       onTap: null,
       child: Container(
-        padding: EdgeInsets.symmetric(vertical: context.lowValue * 1.5),
+        padding: EdgeInsets.only(
+          left: context.lowValue,
+          top: context.lowValue * 1.5,
+          bottom: context.lowValue * 1.5,
+        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // 1. Tarih (Flex 2)
-            Expanded(
-              flex: 2,
+            // 1. Tarih (Base: 110)
+            SizedBox(
+              width: ReportTableHeader.getResponsiveWidth(context, 110),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   formattedDate,
                   style: context.textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w500,
-                    fontSize: context.dynamicFontSize(12),
+                    fontWeight: FontWeight.w600,
+                    fontSize: context.dynamicFontSize(13),
+                    color: context.colors.onSurface,
                   ),
                 ),
               ),
             ),
-            context.horizontalSpaceNormal,
+            _buildGap(context),
 
-            // 2. Taşeron Adı (Flex 3)
-            Expanded(
-              flex: 3,
+            // 2. Taşeron Adı (Base: 280)
+            SizedBox(
+              width: ReportTableHeader.getResponsiveWidth(context, 280),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  item.cariTanim ?? '',
+                  item.cariTanim ?? '-',
                   style: context.textTheme.bodySmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     fontSize: context.dynamicFontSize(13),
+                    color: context.colors.onSurface,
                   ),
                 ),
               ),
             ),
-            context.horizontalSpaceNormal,
+            _buildGap(context),
 
-            // 3. Ad Soyad (Flex 3)
-            Expanded(
-              flex: 3,
+            // 3. Ad Soyad (Base: 220)
+            SizedBox(
+              width: ReportTableHeader.getResponsiveWidth(context, 220),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  item.taseronPersonelAdSoyad ?? '',
+                  item.taseronPersonelAdSoyad ?? '-',
                   style: context.textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w600,
                     fontSize: context.dynamicFontSize(13),
+                    color: context.colors.onSurface,
                   ),
                 ),
               ),
             ),
-            context.horizontalSpaceNormal,
+            _buildGap(context),
 
-            // 4. Görev (Flex 2)
-            Expanded(
-              flex: 2,
+            // 4. Görev (Base: 220)
+            SizedBox(
+              width: ReportTableHeader.getResponsiveWidth(context, 220),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  item.gorevTanim ?? '--',
+                  item.gorevTanim ?? '-',
                   style: context.textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w600,
                     fontSize: context.dynamicFontSize(13),
+                    color: context.colors.onSurface,
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 4),
+            SizedBox(width: ReportTableHeader.getColumnGapWidth(context, true)),
 
-            // 5. İşlem (Flex 1)
-            Expanded(
-              flex: 1,
+            // 5. İşlem (Base: 100)
+            SizedBox(
+              width: ReportTableHeader.getResponsiveWidth(context, 100),
               child: Align(
                 alignment: Alignment.centerRight,
-                child: IconButton(
+                child: PopupMenuButton<String>(
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
                   icon: Icon(
-                    Icons.delete_outline,
-                    size: context.isMobile ? 18 : 22,
-                    color: context.colors.error.withValues(alpha: 0.4),
+                    Icons.more_vert,
+                    size: context.isMobile ? 20 : 24,
+                    color: context.colors.onSurface.withValues(alpha: 0.6),
                   ),
-                  onPressed: () {
-                    if (onDelete != null) {
-                      onDelete!(index);
-                    }
-                  },
+                  onSelected: null,
+                  itemBuilder: (BuildContext context) => [
+                    PopupMenuItem<String>(
+                      value: 'edit',
+                      enabled: false,
+                      child: Row(
+                        children: [
+                          Icon(Icons.edit_outlined,
+                              size: 18, color: context.colors.onSurface),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Düzenle',
+                            style: context.textTheme.bodySmall?.copyWith(
+                              fontSize: context.dynamicFontSize(13),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem<String>(
+                      value: 'delete',
+                      enabled: false,
+                      child: Row(
+                        children: [
+                          Icon(Icons.delete_outline,
+                              size: 18, color: context.colors.error),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Sil',
+                            style: context.textTheme.bodySmall?.copyWith(
+                              fontSize: context.dynamicFontSize(13),
+                              color: context.colors.error,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
+            const SizedBox(width: 8.0), // En sağ boşluk
           ],
         ),
       ),
     );
+  }
+
+  Widget _buildGap(BuildContext context) {
+    return SizedBox(width: ReportTableHeader.getColumnGapWidth(context, false));
   }
 }
 

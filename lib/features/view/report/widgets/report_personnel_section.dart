@@ -14,11 +14,12 @@ class ReportPersonnelSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ReportSectionCard(
-      title: 'Çalışan Personeller',
+      title: 'ÇALIŞAN PERSONELLER',
+      columnWidths: const [110, 300, 250, 100],
       onAddPressed: () => _showSelection(context),
       tableHeader: const ReportTableHeader(
         labels: ['Tarih', 'Personel Adı', 'Görev', 'İşlem'],
-        flexValues: [2, 4, 4, 1],
+        columnWidths: [110, 300, 250, 100],
       ),
       content: PersonnelTable(
         manualItems: viewModel.report?.personnel ?? [],

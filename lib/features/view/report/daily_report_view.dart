@@ -46,7 +46,7 @@ class _DailyReportViewState extends State<DailyReportView> {
       username: widget.user.kullaniciAdi ?? '',
       projectId: widget.project.projeId,
       anaFirmaId: widget.anaFirmaId,
-      projectName: widget.project.projeTanim ?? 'İsimsiz Proje',
+      project: widget.project,
     );
 
     WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -128,14 +128,14 @@ class _DailyReportViewState extends State<DailyReportView> {
 
   Widget _buildCombinedWeatherSection(DailyReportModel report) {
     return ReportSectionCard(
-      title: 'Hava Durumu',
+      title: 'HAVA DURUMU',
+      columnWidths: const [110, 280, 120, 300, 100],
       isScrollable: true,
       width: 800,
       tableHeader: const ReportTableHeader(
         labels: ['Tarih', 'Hava Durumu', 'Derece', 'Açıklama', 'İşlem'],
-        flexValues: [2, 6, 2, 4, 1],
+        columnWidths: [110, 280, 120, 300, 100],
       ),
-
       onAddPressed: () => _showWeatherBottomSheet(context),
       content: WeatherSection(
         manualItems: report.weather,

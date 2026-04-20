@@ -62,25 +62,6 @@ class ProjectSelectionViewModel extends ChangeNotifier {
     try {
       _projects = await _projectService.getProjects(selectedCompanyId);
 
-      // Test amaçlı 15 adet uzun isimli proje ekliyoruz
-      final mockProjects = List.generate(
-        15,
-        (index) => ProjectModel(
-          projeId: 888 + index,
-          anaFirmaId: selectedCompanyId,
-          projeTanim: index % 2 == 0
-              ? "Kuzey Marmara Otoyolu Viyadük ve Tünel İnşaatı Güçlendirme Çalışmaları Genişletme Projesi Etap-2"
-              : "Yeni Havalimanı Terminal Binası Akustik ve Ses Yalıtımı Sistemleri Entegrasyonu - $index",
-          basTarih: DateTime.now().toIso8601String(),
-          bitTarih: DateTime.now()
-              .add(const Duration(days: 365))
-              .toIso8601String(),
-          aktif: 1,
-        ),
-      );
-
-      _projects.addAll(mockProjects);
-
       debugPrint(
         'PROJECT_VM: ${_projects.length} adet proje başarıyla yüklendi (Mock dahil).',
       );

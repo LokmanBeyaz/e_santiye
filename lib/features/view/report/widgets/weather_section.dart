@@ -59,94 +59,144 @@ class _WeatherItemTile extends StatelessWidget {
     return InkWell(
       onTap: onEdit,
       child: Container(
-        padding: EdgeInsets.symmetric(vertical: context.lowValue * 1.5),
+        padding: EdgeInsets.only(
+          left: context.lowValue,
+          top: context.lowValue * 1.5,
+          bottom: context.lowValue * 1.5,
+        ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            // 1. Tarih (Flex 2)
-            Expanded(
-              flex: 2,
+            // 1. Tarih (Base: 110)
+            SizedBox(
+              width: ReportTableHeader.getResponsiveWidth(context, 110),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
                   _formatDate(item.tarih),
                   style: context.textTheme.bodySmall?.copyWith(
-                    fontSize: context.dynamicFontSize(12),
-                  ),
-                ),
-              ),
-            ),
-            context.horizontalSpaceNormal,
-
-            // 2. Hava Durumu (Flex 6)
-            Expanded(
-              flex: 6,
-              child: Align(
-                alignment: Alignment.centerLeft,
-                child: Text(
-                  item.havaDurumTanim ?? '--',
-                  style: context.textTheme.bodySmall?.copyWith(
-                    fontWeight: FontWeight.w500,
+                    fontWeight: FontWeight.w600,
                     fontSize: context.dynamicFontSize(13),
+                    color: context.colors.onSurface,
                   ),
                 ),
               ),
             ),
-            context.horizontalSpaceNormal,
+            _buildGap(context),
 
-            // 3. Derece (Flex 2)
-            Expanded(
-              flex: 2,
+            // 2. Sabah (Base: 280)
+            SizedBox(
+              width: ReportTableHeader.getResponsiveWidth(context, 280),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  '${item.derece?.toString() ?? '--'}°C',
+                  item.havaDurumTanim ?? '-',
                   style: context.textTheme.bodySmall?.copyWith(
-                    fontSize: context.dynamicFontSize(12),
+                    fontWeight: FontWeight.w600,
+                    fontSize: context.dynamicFontSize(13),
+                    color: context.colors.onSurface,
                   ),
                 ),
               ),
             ),
-            context.horizontalSpaceNormal,
+            _buildGap(context),
 
-            // 4. Açıklama (Flex 4)
-            Expanded(
-              flex: 4,
+            // 3. Sıcaklık (Base: 120)
+            SizedBox(
+              width: ReportTableHeader.getResponsiveWidth(context, 120),
               child: Align(
                 alignment: Alignment.centerLeft,
                 child: Text(
-                  item.aciklama ?? '',
+                  '${item.derece?.toString() ?? '-'}°C',
                   style: context.textTheme.bodySmall?.copyWith(
-                    color: context.colors.onSurface.withValues(alpha: 0.6),
-                    fontSize: context.dynamicFontSize(12),
+                    fontWeight: FontWeight.w600,
+                    fontSize: context.dynamicFontSize(13),
+                    color: context.colors.onSurface,
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 4),
+            _buildGap(context),
 
-            // 5. İşlem (Flex 1)
-            Expanded(
-              flex: 1,
+            // 4. Hava Olayı (Base: 300)
+            SizedBox(
+              width: ReportTableHeader.getResponsiveWidth(context, 300),
+              child: Align(
+                alignment: Alignment.centerLeft,
+                child: Text(
+                  item.aciklama ?? '-',
+                  style: context.textTheme.bodySmall?.copyWith(
+                    fontWeight: FontWeight.bold,
+                    fontSize: context.dynamicFontSize(13),
+                    color: context.colors.onSurface,
+                  ),
+                ),
+              ),
+            ),
+            SizedBox(width: ReportTableHeader.getColumnGapWidth(context, true)),
+
+            // 5. İşlem (Base: 100)
+            SizedBox(
+              width: ReportTableHeader.getResponsiveWidth(context, 100),
               child: Align(
                 alignment: Alignment.centerRight,
-                child: IconButton(
+                child: PopupMenuButton<String>(
                   padding: EdgeInsets.zero,
-                  constraints: const BoxConstraints(),
                   icon: Icon(
-                    Icons.delete_outline,
-                    color: context.colors.error.withValues(alpha: 0.5),
-                    size: context.isMobile ? 18 : 22,
+                    Icons.more_vert,
+                    size: context.isMobile ? 20 : 24,
+                    color: context.colors.onSurface.withValues(alpha: 0.6),
                   ),
-                  onPressed: () => ReportDeleteDialog.show(context, onDelete),
+                  onSelected: null,
+                  itemBuilder: (BuildContext context) => [
+                    PopupMenuItem<String>(
+                      value: 'edit',
+                      enabled: false,
+                      child: Row(
+                        children: [
+                          Icon(Icons.edit_outlined,
+                              size: 18, color: context.colors.onSurface),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Düzenle',
+                            style: context.textTheme.bodySmall?.copyWith(
+                              fontSize: context.dynamicFontSize(13),
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    PopupMenuItem<String>(
+                      value: 'delete',
+                      enabled: false,
+                      child: Row(
+                        children: [
+                          Icon(Icons.delete_outline,
+                              size: 18, color: context.colors.error),
+                          const SizedBox(width: 8),
+                          Text(
+                            'Sil',
+                            style: context.textTheme.bodySmall?.copyWith(
+                              fontSize: context.dynamicFontSize(13),
+                              color: context.colors.error,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                  ],
                 ),
               ),
             ),
+            const SizedBox(width: 8.0), // En sağ boşluk
           ],
         ),
       ),
     );
+  }
 
+  Widget _buildGap(BuildContext context) {
+    return SizedBox(width: ReportTableHeader.getColumnGapWidth(context, false));
   }
 
   String _formatDate(String? isoDate) {

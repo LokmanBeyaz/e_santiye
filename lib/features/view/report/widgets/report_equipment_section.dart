@@ -14,11 +14,12 @@ class ReportEquipmentSection extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return ReportSectionCard(
-      title: 'İş Makinesi Çalışması',
+      title: 'İŞ MAKİNESİ ÇALIŞMASI',
+      columnWidths: const [110, 250, 250, 150, 100],
       onAddPressed: () => _showSelection(context),
       tableHeader: const ReportTableHeader(
         labels: ['TARİH', 'PLAKA', 'TİPİ', 'SÜRE/SAAT', 'İŞLEM'],
-        flexValues: [2, 4, 3, 2, 1],
+        columnWidths: [110, 250, 250, 150, 100],
       ),
       content: EquipmentTable(
         manualItems: viewModel.report?.equipment ?? [],
