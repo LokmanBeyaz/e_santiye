@@ -81,8 +81,7 @@ class ReportTableHeader extends StatelessWidget {
             if (i < labels.length - 1)
               SizedBox(width: getColumnGapWidth(context, isNextActionColumn)),
           ];
-        }).toList()
-          ..add(const SizedBox(width: 8.0)), // En sağ boşluk payı
+        }).toList()..add(const SizedBox(width: 8.0)), // En sağ boşluk payı
       ),
     );
   }

@@ -40,10 +40,7 @@ class _ImageViewerDialogState extends State<ImageViewerDialog> {
             onPageChanged: (index) => setState(() => _currentPage = index),
             itemBuilder: (context, index) {
               return InteractiveViewer(
-                child: Image.network(
-                  widget.urls[index],
-                  fit: BoxFit.contain,
-                ),
+                child: Image.network(widget.urls[index], fit: BoxFit.contain),
               );
             },
           ),

@@ -10,8 +10,9 @@ Bu dizin, uygulamanın dış dünya (API, Firebase, Veritabanı) ile olan tüm i
 ## Klasör Yapısı
 - **`project_service.dart`**: Proje listeleme ve raporlama işlemleri.
 - **`weather_service.dart`**: (10.04.2026) Merkezi API üzerinden hava durumu verilerini çeker.
+- **`personnel_service.dart`**: (27.04.2026) Personel ekleme, güncelleme ve liste (procedure) çekme yetenekleri eklendi.
 - **`api_service.dart`**: Genel HTTP isteklerini yöneten merkezi servis.
 
-## Geliştirme Kuralları
-1. Asenkron işlemler `async/await` ile yapılmalıdır.
-2. Firebase entegrasyonlarında hata mesajları merkezi bir yerden yönetilmelidir.
+## Değişiklik Günlüğü (27.04.2026)
+- **Güncelleme:** `PersonnelService` sınıfına `getRoles`, `getPersonnelListProcedure` ve `insertOrUpdatePersonnel` metodları eklendi.
+- **Entegrasyon:** `PersonnelModel` ve `RoleModel` yapıları yeni API JSON formatlarına göre güncellendi/oluşturuldu.

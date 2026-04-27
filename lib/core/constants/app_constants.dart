@@ -41,6 +41,13 @@ class AppConstants {
       '$apiBaseUrl/TaseronPersonelCariBaglantiTbl/Select';
   static const String metrajRaporEndpoint =
       '$apiBaseUrl/MetrajGirisBaslikTbl/Rapor';
+
+  // New Personnel & Role Endpoints
+  static const String rolesGetAllEndpoint = '$apiBaseUrl/GorevTbl/GetAll';
+  static const String personnelListProcedureEndpoint =
+      '$apiBaseUrl/PersonelTbl/GetListProcedure';
+  static const String personnelInsertOrUpdateEndpoint =
+      '$apiBaseUrl/PersonelTbl/InsertOrUpdate';
 }
 
 class AppColors {

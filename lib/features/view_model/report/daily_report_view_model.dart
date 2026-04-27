@@ -71,6 +71,8 @@ class DailyReportViewModel extends ChangeNotifier with DailyReportApiMixin, Dail
       fetchEquipmentFromApi(_startDate, _endDate),
       fetchSubcontractorsFromApi(_startDate, _endDate),
       fetchWorksFromApi(_startDate, _endDate, _projeGuid),
+      fetchRolesFromApi(),
+      fetchAllPersonnelProcedure(),
     ]);
   }
 

@@ -44,7 +44,9 @@ class _WeatherBottomSheetState extends State<WeatherBottomSheet> {
     _tempController = TextEditingController(
       text: widget.initialModel?.derece?.toString(),
     );
-    _statusController = TextEditingController(text: widget.initialModel?.havaDurumTanim);
+    _statusController = TextEditingController(
+      text: widget.initialModel?.havaDurumTanim,
+    );
     _descriptionController = TextEditingController(
       text: widget.initialModel?.aciklama,
     );

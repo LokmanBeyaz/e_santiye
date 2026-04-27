@@ -4,6 +4,7 @@ import 'package:e_santiye/core/models/report/personnel_model.dart';
 import 'package:e_santiye/core/models/report/subcontractor_model.dart';
 import 'package:e_santiye/core/models/report/work_model.dart';
 import 'package:e_santiye/core/models/report/weather_model.dart';
+import 'package:e_santiye/core/models/report/role_model.dart';
 import 'package:e_santiye/core/services/weather_service.dart';
 import 'package:e_santiye/core/services/personnel_service.dart';
 import 'package:e_santiye/core/services/machine_service.dart';
@@ -24,6 +25,10 @@ mixin DailyReportApiMixin on ChangeNotifier {
   List<SubcontractorModel> apiSubcontractors = [];
   List<WorkModel> apiWorks = [];
 
+  // New Data Pools
+  List<RoleModel> apiRoles = [];
+  List<PersonnelModel> allPersonnelList = [];
+
   /// API'den hava durumu verilerini çeker.
   Future<void> fetchWeatherFromApi(DateTime start, DateTime end) async {
     try {
@@ -41,6 +46,36 @@ mixin DailyReportApiMixin on ChangeNotifier {
     } catch (e) {
       debugPrint('PERSONNEL_API_ERROR: $e');
       apiPersonnel = [];
+    }
+  }
+
+  /// Tüm görev tiplerini çeker.
+  Future<void> fetchRolesFromApi() async {
+    try {
+      apiRoles = await _personnelService.getRoles();
+    } catch (e) {
+      debugPrint('ROLES_API_ERROR: $e');
+      apiRoles = [];
+    }
+  }
+
+  /// Tüm personelleri (procedure üzerinden) çeker.
+  Future<void> fetchAllPersonnelProcedure() async {
+    try {
+      allPersonnelList = await _personnelService.getPersonnelListProcedure();
+    } catch (e) {
+      debugPrint('ALL_PERSONNEL_API_ERROR: $e');
+      allPersonnelList = [];
+    }
+  }
+
+  /// Sisteme yeni personel ekler.
+  Future<bool> addPersonnelToSystem(PersonnelModel personnel) async {
+    try {
+      return await _personnelService.insertOrUpdatePersonnel(personnel);
+    } catch (e) {
+      debugPrint('ADD_PERSONNEL_API_ERROR: $e');
+      return false;
     }
   }
 

@@ -34,47 +34,51 @@ class _LoginViewState extends State<LoginView> {
   Widget build(BuildContext context) {
     return Scaffold(
       resizeToAvoidBottomInset: false,
-      body: Stack(
-        children: [
-          // 1. Arka Plan Resmi (Sabit kalır)
-          Positioned.fill(
-            child: Image.asset(
-              AssetsConstants.backgroundImage,
-              fit: BoxFit.cover,
-              errorBuilder: (context, error, stackTrace) =>
-                  Container(color: context.theme.scaffoldBackgroundColor),
-            ),
-          ),
-
-          // 2. Koyu Overlay
-          Positioned.fill(
-            child: Container(
-              color: AppColors.overlayColor.withValues(
-                alpha: AppConstants.opacityLow,
+      body: GestureDetector(
+        onTap: () => FocusScope.of(context).unfocus(),
+        behavior: HitTestBehavior.opaque,
+        child: Stack(
+          children: [
+            // 1. Arka Plan Resmi (Sabit kalır)
+            Positioned.fill(
+              child: Image.asset(
+                AssetsConstants.backgroundImage,
+                fit: BoxFit.cover,
+                errorBuilder: (context, error, stackTrace) =>
+                    Container(color: context.theme.scaffoldBackgroundColor),
               ),
             ),
-          ),
 
-          // 3. Login İçeriği (Klavye geldiğinde içeriği iter ama arkadaki resmi bozmaz)
-          Positioned.fill(
-            child: Padding(
-              padding: EdgeInsets.only(
-                bottom: MediaQuery.of(context).viewInsets.bottom,
+            // 2. Koyu Overlay
+            Positioned.fill(
+              child: Container(
+                color: AppColors.overlayColor.withValues(
+                  alpha: AppConstants.opacityLow,
+                ),
               ),
-              child: Center(
-                child: SingleChildScrollView(
-                  padding: EdgeInsets.all(context.lowValue * 2),
-                  child: LoginCard(
-                    viewModel: _viewModel,
-                    usernameController: _usernameController,
-                    passwordController: _passwordController,
-                    onLoginPressed: () => _handleLogin(context),
+            ),
+
+            // 3. Login İçeriği (Klavye geldiğinde içeriği iter ama arkadaki resmi bozmaz)
+            Positioned.fill(
+              child: Padding(
+                padding: EdgeInsets.only(
+                  bottom: MediaQuery.of(context).viewInsets.bottom,
+                ),
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: EdgeInsets.all(context.lowValue * 2),
+                    child: LoginCard(
+                      viewModel: _viewModel,
+                      usernameController: _usernameController,
+                      passwordController: _passwordController,
+                      onLoginPressed: () => _handleLogin(context),
+                    ),
                   ),
                 ),
               ),
             ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

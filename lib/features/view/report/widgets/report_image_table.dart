@@ -57,7 +57,9 @@ class ReportImageTable extends StatelessWidget {
               ),
               child: Center(
                 child: Text(
-                  (image.kategori?.isNotEmpty ?? false) ? image.kategori!.substring(0, 1).toUpperCase() : 'G',
+                  (image.kategori?.isNotEmpty ?? false)
+                      ? image.kategori!.substring(0, 1).toUpperCase()
+                      : 'G',
                   style: context.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.bold,
                     color: context.colors.primary,
@@ -136,4 +138,3 @@ class ReportImageTable extends StatelessWidget {
     );
   }
 }
-

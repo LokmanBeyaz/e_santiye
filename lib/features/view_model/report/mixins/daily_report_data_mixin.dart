@@ -52,7 +52,15 @@ mixin DailyReportDataMixin on ChangeNotifier {
   // --- Personel İşlemleri ---
   void addAllPersonnel(List<PersonnelModel> items) {
     if (report == null) return;
-    updateReport(report!.copyWith(personnel: List.from(report!.personnel)..addAll(items)));
+    
+    final currentList = List<PersonnelModel>.from(report!.personnel);
+    for (var newItem in items) {
+      if (!currentList.any((p) => p.personelId == newItem.personelId)) {
+        currentList.add(newItem);
+      }
+    }
+    
+    updateReport(report!.copyWith(personnel: currentList));
   }
 
   void removePersonnel(int index) => removeListItem(

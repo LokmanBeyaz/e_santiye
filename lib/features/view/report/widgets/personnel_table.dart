@@ -30,11 +30,8 @@ class PersonnelTable extends StatelessWidget {
       itemCount: allItems.length,
       separatorBuilder: (context, index) =>
           const Divider(height: 1, thickness: 1),
-      itemBuilder: (context, index) => _buildItemTile(
-        context,
-        allItems[index],
-        index: index,
-      ),
+      itemBuilder: (context, index) =>
+          _buildItemTile(context, allItems[index], index: index),
     );
   }
 
@@ -134,8 +131,11 @@ class PersonnelTable extends StatelessWidget {
                       enabled: false,
                       child: Row(
                         children: [
-                          Icon(Icons.edit_outlined,
-                              size: 18, color: context.colors.onSurface),
+                          Icon(
+                            Icons.edit_outlined,
+                            size: 18,
+                            color: context.colors.onSurface,
+                          ),
                           const SizedBox(width: 8),
                           Text(
                             'Düzenle',
@@ -151,8 +151,11 @@ class PersonnelTable extends StatelessWidget {
                       enabled: false,
                       child: Row(
                         children: [
-                          Icon(Icons.delete_outline,
-                              size: 18, color: context.colors.error),
+                          Icon(
+                            Icons.delete_outline,
+                            size: 18,
+                            color: context.colors.error,
+                          ),
                           const SizedBox(width: 8),
                           Text(
                             'Sil',
@@ -179,5 +182,3 @@ class PersonnelTable extends StatelessWidget {
     return SizedBox(width: ReportTableHeader.getColumnGapWidth(context, false));
   }
 }
-
-

@@ -14,7 +14,9 @@ class SelectionCounter extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
         color: Theme.of(context).colorScheme.primary.withOpacity(0.1),
-        borderRadius: BorderRadius.circular(context.radiusL), // Responsive Pill style
+        borderRadius: BorderRadius.circular(
+          context.radiusL,
+        ), // Responsive Pill style
       ),
       child: Text(
         '$count Seçildi',
@@ -103,12 +105,7 @@ class ImagePreviewItem extends StatelessWidget {
       onTap: onSetCover,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(context.radiusM),
-        child: Image.file(
-          file,
-          width: 120,
-          height: 120,
-          fit: BoxFit.cover,
-        ),
+        child: Image.file(file, width: 120, height: 120, fit: BoxFit.cover),
       ),
     );
   }

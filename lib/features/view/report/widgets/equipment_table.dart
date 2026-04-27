@@ -148,8 +148,11 @@ class EquipmentTable extends StatelessWidget {
                       enabled: false,
                       child: Row(
                         children: [
-                          Icon(Icons.edit_outlined,
-                              size: 18, color: context.colors.onSurface),
+                          Icon(
+                            Icons.edit_outlined,
+                            size: 18,
+                            color: context.colors.onSurface,
+                          ),
                           const SizedBox(width: 8),
                           Text(
                             'Düzenle',
@@ -165,8 +168,11 @@ class EquipmentTable extends StatelessWidget {
                       enabled: false,
                       child: Row(
                         children: [
-                          Icon(Icons.delete_outline,
-                              size: 18, color: context.colors.error),
+                          Icon(
+                            Icons.delete_outline,
+                            size: 18,
+                            color: context.colors.error,
+                          ),
                           const SizedBox(width: 8),
                           Text(
                             'Sil',
@@ -193,4 +199,3 @@ class EquipmentTable extends StatelessWidget {
     return SizedBox(width: ReportTableHeader.getColumnGapWidth(context, false));
   }
 }
-
