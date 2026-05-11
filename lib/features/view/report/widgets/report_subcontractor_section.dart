@@ -6,6 +6,8 @@ import 'package:e_santiye/features/view/report/widgets/subcontractor_table.dart'
 import 'package:e_santiye/features/view/report/widgets/data_selection_bottom_sheet.dart';
 import 'package:e_santiye/features/view/report/widgets/report_shared_widgets.dart';
 
+import 'package:e_santiye/features/view/report/widgets/subcontractor/subcontractor_cari_selection_view.dart';
+
 class ReportSubcontractorSection extends StatelessWidget {
   final DailyReportViewModel viewModel;
 
@@ -25,26 +27,13 @@ class ReportSubcontractorSection extends StatelessWidget {
         manualItems: viewModel.report?.subcontractors ?? [],
         apiItems: viewModel.apiSubcontractors,
         onDelete: (index) {
-          // viewModel.removeSubcontractor(index); // Şimdilik işlevi yorum satırına alındı
+          viewModel.removeSubcontractor(index);
         },
       ),
     );
   }
 
   void _showSelection(BuildContext context) {
-    DataSelectionBottomSheet.show<SubcontractorModel>(
-      context: context,
-      title: 'Taşeron Seçimi',
-      items: viewModel.apiSubcontractors,
-      initialSelectedItems: viewModel.report?.subcontractors ?? [],
-      headers: const ['TAŞERON ADI', 'AD SOYAD', 'GÖREV'],
-
-      itemMapper: (item) => [
-        item.cariTanim ?? '',
-        item.taseronPersonelAdSoyad ?? '',
-        item.gorevTanim ?? '',
-      ],
-      onConfirm: (selected) => viewModel.addAllSubcontractors(selected),
-    );
+    SubcontractorCariSelectionView.show(context, viewModel);
   }
 }

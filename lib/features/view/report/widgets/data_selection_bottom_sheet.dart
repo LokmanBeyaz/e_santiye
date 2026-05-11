@@ -1,4 +1,6 @@
 import 'package:e_santiye/core/utils/ui_helpers.dart';
+import 'package:e_santiye/features/view/report/widgets/selection/selection_action_buttons.dart';
+import 'package:e_santiye/features/view/report/widgets/selection/selection_list_view.dart';
 import 'package:flutter/material.dart';
 import 'package:e_santiye/core/extensions/responsive_helper.dart';
 import 'package:e_santiye/features/view/report/widgets/report_shared_widgets.dart';
@@ -76,10 +78,9 @@ class _DataSelectionBottomSheetState<T>
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
     return Container(
       decoration: BoxDecoration(
-        color: theme.colorScheme.surface,
+        color: context.colors.surface,
         borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
       ),
       padding: EdgeInsets.only(
@@ -93,22 +94,7 @@ class _DataSelectionBottomSheetState<T>
         children: [
           _buildDragHandle(context),
           const SizedBox(height: 16),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                SelectionTitle(
-                  title: widget.title,
-                  count: _filteredItems.length,
-                ),
-                IconButton(
-                  onPressed: () => Navigator.pop(context),
-                  icon: const Icon(Icons.close_rounded),
-                ),
-              ],
-            ),
-          ),
+          _buildHeader(context),
           SelectionSearchBar(
             onChanged: (v) => setState(() => _searchQuery = v),
           ),
@@ -116,10 +102,24 @@ class _DataSelectionBottomSheetState<T>
           Flexible(
             child: _filteredItems.isEmpty
                 ? _buildEmptyState()
-                : _buildListSection(),
+                : SelectionListView<T>(
+                    items: _filteredItems,
+                    headers: widget.headers,
+                    itemMapper: widget.itemMapper,
+                    selectedItems: _selectedItems,
+                    onToggle: _toggleSelection,
+                    isMultiSelect: widget.isMultiSelect,
+                  ),
           ),
           const SizedBox(height: 24),
-          _buildActionButtons(context),
+          SelectionActionButtons(
+            onCancel: () => Navigator.pop(context),
+            onConfirm: () {
+              widget.onConfirm(_selectedItems);
+              Navigator.pop(context);
+            },
+            isConfirmEnabled: _selectedItems.isNotEmpty,
+          ),
         ],
       ),
     );
@@ -131,43 +131,29 @@ class _DataSelectionBottomSheetState<T>
         width: 40,
         height: 4,
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.outlineVariant,
+          color: context.colors.outlineVariant,
           borderRadius: BorderRadius.circular(2),
         ),
       ),
     );
   }
 
-  Widget _buildActionButtons(BuildContext context) {
-    return Row(
-      children: [
-        Expanded(
-          child: TextButton(
+  Widget _buildHeader(BuildContext context) {
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          SelectionTitle(
+            title: widget.title,
+            count: _filteredItems.length,
+          ),
+          IconButton(
             onPressed: () => Navigator.pop(context),
-            child: const Text('İPTAL'),
+            icon: const Icon(Icons.close_rounded),
           ),
-        ),
-        const SizedBox(width: 16),
-        Expanded(
-          child: ElevatedButton(
-            onPressed: _selectedItems.isEmpty
-                ? null
-                : () {
-                    widget.onConfirm(_selectedItems);
-                    Navigator.pop(context);
-                  },
-            style: ElevatedButton.styleFrom(
-              backgroundColor: Theme.of(context).colorScheme.primary,
-              foregroundColor: Theme.of(context).colorScheme.onPrimary,
-              padding: const EdgeInsets.symmetric(vertical: 16),
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(context.radiusM),
-              ),
-            ),
-            child: const Text('KAYDET'),
-          ),
-        ),
-      ],
+        ],
+      ),
     );
   }
 
@@ -177,81 +163,6 @@ class _DataSelectionBottomSheetState<T>
         padding: EdgeInsets.all(32),
         child: ReportEmptyState(
           message: 'Arama kriterlerinize uygun sonuç bulunamadı.',
-        ),
-      ),
-    );
-  }
-
-  Widget _buildListSection() {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        return SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          physics: const BouncingScrollPhysics(),
-          child: SizedBox(
-            width: constraints.maxWidth > 500 ? constraints.maxWidth : 500,
-            child: Column(
-              children: [
-                const SizedBox(height: 8),
-                ReportTableHeader(
-                  labels: [if (widget.isMultiSelect) '', ...widget.headers],
-                ),
-                const SizedBox(height: 4),
-                Expanded(
-                  child: ListView.builder(
-                    shrinkWrap: true,
-                    physics: const BouncingScrollPhysics(),
-                    itemCount: _filteredItems.length,
-                    itemBuilder: (context, index) =>
-                        _buildItemRow(_filteredItems[index]),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        );
-      },
-    );
-  }
-
-  Widget _buildItemRow(T item) {
-    final values = widget.itemMapper(item);
-    final isSelected = _selectedItems.contains(item);
-
-    return InkWell(
-      onTap: () => _toggleSelection(item),
-      child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 8),
-        decoration: BoxDecoration(
-          border: Border(
-            bottom: BorderSide(
-              color: Theme.of(context).dividerColor.withOpacity(0.5),
-            ),
-          ),
-          color: isSelected
-              ? Theme.of(context).primaryColor.withOpacity(0.05)
-              : null,
-        ),
-        child: Row(
-          children: [
-            if (widget.isMultiSelect)
-              SizedBox(
-                width: 48,
-                child: Checkbox(
-                  value: isSelected,
-                  onChanged: (_) => _toggleSelection(item),
-                  activeColor: Theme.of(context).primaryColor,
-                ),
-              ),
-            ...values.map(
-              (v) => Expanded(
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(horizontal: 8),
-                  child: Text(v, style: const TextStyle(fontSize: 13)),
-                ),
-              ),
-            ),
-          ],
         ),
       ),
     );

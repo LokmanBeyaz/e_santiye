@@ -1,9 +1,11 @@
+import 'package:e_santiye/features/view/report/widgets/report_shared_widgets.dart';
 import 'package:flutter/material.dart';
 import 'package:e_santiye/features/view_model/report/daily_report_view_model.dart';
 import 'package:e_santiye/features/view/report/widgets/report_section_card.dart';
 import 'package:e_santiye/features/view/report/widgets/personnel_table.dart';
 import 'package:e_santiye/features/view/report/widgets/personnel_selection_view.dart';
-import 'package:e_santiye/features/view/report/widgets/report_shared_widgets.dart';
+import 'package:e_santiye/core/widgets/master_confirm_dialog.dart';
+import 'package:e_santiye/core/widgets/master_toast.dart';
 
 class ReportPersonnelSection extends StatelessWidget {
   final DailyReportViewModel viewModel;
@@ -25,6 +27,31 @@ class ReportPersonnelSection extends StatelessWidget {
         apiItems: viewModel.apiPersonnel,
         onDelete: (index) {
           viewModel.removePersonnel(index);
+        },
+        onDeleteApi: (item) async {
+          if (item.personelBaglantiId != null) {
+            MasterConfirmDialog.show(
+              context,
+              title: 'Personeli Sil',
+              message:
+                  '${item.personelAd} isimli personeli bu rapordan silmek istediğinize emin misiniz?',
+              onConfirm: () async {
+                final date = item.tarih != null
+                    ? DateTime.parse(item.tarih!)
+                    : DateTime.now();
+                final success = await viewModel.deletePersonnelFromApi(
+                  item.personelBaglantiId!,
+                  date,
+                );
+                if (success && context.mounted) {
+                  MasterToast.show(
+                    context,
+                    message: 'Personel Başarıyla Silindi',
+                  );
+                }
+              },
+            );
+          }
         },
       ),
     );

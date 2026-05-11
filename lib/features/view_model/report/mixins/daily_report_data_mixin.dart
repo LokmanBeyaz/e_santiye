@@ -6,6 +6,7 @@ import 'package:e_santiye/core/models/report/subcontractor_model.dart';
 import 'package:e_santiye/core/models/report/equipment_model.dart';
 import 'package:e_santiye/core/models/report/work_model.dart';
 import 'package:e_santiye/core/models/report/report_image_model.dart';
+import 'package:e_santiye/core/models/report/subcontractor_personnel_model.dart';
 
 /// [DailyReportDataMixin] - Rapor verilerinin (CRUD) yönetiminden sorumludur.
 mixin DailyReportDataMixin on ChangeNotifier {
@@ -75,11 +76,36 @@ mixin DailyReportDataMixin on ChangeNotifier {
     updateReport(report!.copyWith(subcontractors: List.from(items)));
   }
 
+  void addAllSubcontractorPersonnel(List<SubcontractorPersonnelModel> items) {
+    if (report == null) return;
+
+    final currentList = List<SubcontractorModel>.from(report!.subcontractors);
+    for (var newItem in items) {
+      if (!currentList
+          .any((p) => p.taseronPersonelId == newItem.taseronPersonelId)) {
+        currentList.add(SubcontractorModel(
+          taseronPersonelId: newItem.taseronPersonelId,
+          cariId: newItem.cariId,
+          cariKod: newItem.cariKod,
+          cariTanim: newItem.cariTanim,
+          taseronPersonelAdSoyad: newItem.taseronPersonelAdSoyad,
+          gorevId: newItem.gorevId,
+          gorevTanim: newItem.gorevTanim,
+          gorevDetay: newItem.gorevDetay,
+          tarih: newItem.tarih,
+          aktif: newItem.aktif,
+        ));
+      }
+    }
+
+    updateReport(report!.copyWith(subcontractors: currentList));
+  }
+
   void removeSubcontractor(int index) => removeListItem(
-    () => report?.subcontractors,
-    (list) => report!.copyWith(subcontractors: list),
-    index,
-  );
+        () => report?.subcontractors,
+        (list) => report!.copyWith(subcontractors: list),
+        index,
+      );
 
   // --- Ekipman İşlemleri ---
   void addAllEquipment(List<EquipmentModel> items) {

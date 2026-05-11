@@ -43,29 +43,30 @@ class WorkService {
       debugPrint('WORK_SERVICE STATUS: ${response.statusCode}');
 
       if (response.statusCode == 200) {
-        final dynamic decodedBody = json.decode(response.body);
-        List<dynamic> dataList = [];
-
-        if (decodedBody is List) {
-          dataList = decodedBody;
-        } else if (decodedBody is Map) {
-          if (decodedBody.containsKey('data') && decodedBody['data'] is List) {
-            dataList = decodedBody['data'] as List<dynamic>;
-          } else if (decodedBody.containsKey('value') &&
-              decodedBody['value'] is List) {
-            dataList = decodedBody['value'] as List<dynamic>;
-          }
-        }
-
-        debugPrint('WORK_SERVICE: ${dataList.length} adet veri çekildi.');
-        return dataList
-            .map((e) => WorkModel.fromJson(e as Map<String, dynamic>))
-            .toList();
+        return await compute(_parseWorkList, response.body);
       }
       return [];
     } catch (e) {
       debugPrint('WORK_SERVICE ERROR: $e');
       return [];
     }
+  }
+
+  /// Arka planda iş listesini (metraj) parse eder.
+  static List<WorkModel> _parseWorkList(String responseBody) {
+    final dynamic decodedBody = json.decode(responseBody);
+    List<dynamic> dataList = [];
+
+    if (decodedBody is List) {
+      dataList = decodedBody;
+    } else if (decodedBody is Map) {
+      if (decodedBody.containsKey('data') && decodedBody['data'] is List) {
+        dataList = decodedBody['data'] as List<dynamic>;
+      } else if (decodedBody.containsKey('value') && decodedBody['value'] is List) {
+        dataList = decodedBody['value'] as List<dynamic>;
+      }
+    }
+
+    return dataList.map((e) => WorkModel.fromJson(e as Map<String, dynamic>)).toList();
   }
 }

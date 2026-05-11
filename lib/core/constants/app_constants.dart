@@ -48,6 +48,19 @@ class AppConstants {
       '$apiBaseUrl/PersonelTbl/GetListProcedure';
   static const String personnelInsertOrUpdateEndpoint =
       '$apiBaseUrl/PersonelTbl/InsertOrUpdate';
+  static const String personnelBaglantiInsertEndpoint =
+      '$apiBaseUrl/PersonelBaglantiTbl/InsertOrUpdate';
+  static const String personnelBaglantiDeleteEndpoint =
+      '$apiBaseUrl/PersonelBaglantiTbl/SoftDelete';
+  static const String subcontractorCariListEndpoint =
+      '$apiBaseUrl/CariKartTbl/GetAll?potansiyel=0';
+  static const String subcontractorTasksEndpoint = '$apiBaseUrl/GorevTbl/GetAll';
+  static const String subcontractorPersonnelSelectEndpoint =
+      '$apiBaseUrl/TaseronPersonelTbl/Select';
+  static const String subcontractorPersonnelInsertEndpoint =
+      '$apiBaseUrl/TaseronPersonelTbl/InsertOrUpdate';
+  static const String subcontractorPersonnelDeleteEndpoint =
+      '$apiBaseUrl/TaseronPersonelTbl/SoftDelete';
 }
 
 class AppColors {

@@ -38,29 +38,30 @@ class MachineService {
       debugPrint('MACHINE_SERVICE STATUS: ${response.statusCode}');
 
       if (response.statusCode == 200) {
-        final dynamic decodedBody = json.decode(response.body);
-        List<dynamic> dataList = [];
-
-        if (decodedBody is List) {
-          dataList = decodedBody;
-        } else if (decodedBody is Map) {
-          if (decodedBody.containsKey('data') && decodedBody['data'] is List) {
-            dataList = decodedBody['data'] as List<dynamic>;
-          } else if (decodedBody.containsKey('value') &&
-              decodedBody['value'] is List) {
-            dataList = decodedBody['value'] as List<dynamic>;
-          }
-        }
-
-        debugPrint('MACHINE_SERVICE: ${dataList.length} adet veri çekildi.');
-        return dataList
-            .map((e) => EquipmentModel.fromJson(e as Map<String, dynamic>))
-            .toList();
+        return await compute(_parseEquipmentList, response.body);
       }
       return [];
     } catch (e) {
       debugPrint('MACHINE_SERVICE ERROR: $e');
       return [];
     }
+  }
+
+  /// Arka planda ekipman listesini parse eder.
+  static List<EquipmentModel> _parseEquipmentList(String responseBody) {
+    final dynamic decodedBody = json.decode(responseBody);
+    List<dynamic> dataList = [];
+
+    if (decodedBody is List) {
+      dataList = decodedBody;
+    } else if (decodedBody is Map) {
+      if (decodedBody.containsKey('data') && decodedBody['data'] is List) {
+        dataList = decodedBody['data'] as List<dynamic>;
+      } else if (decodedBody.containsKey('value') && decodedBody['value'] is List) {
+        dataList = decodedBody['value'] as List<dynamic>;
+      }
+    }
+
+    return dataList.map((e) => EquipmentModel.fromJson(e as Map<String, dynamic>)).toList();
   }
 }

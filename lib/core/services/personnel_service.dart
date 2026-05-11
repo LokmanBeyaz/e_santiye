@@ -38,18 +38,7 @@ class PersonnelService {
       );
 
       if (response.statusCode == 200) {
-        final dynamic decodedBody = json.decode(response.body);
-        List<dynamic> dataList = [];
-
-        if (decodedBody is List) {
-          dataList = decodedBody;
-        } else if (decodedBody is Map && decodedBody.containsKey('data')) {
-          dataList = decodedBody['data'] as List<dynamic>;
-        }
-
-        return dataList
-            .map((e) => PersonnelModel.fromJson(e as Map<String, dynamic>))
-            .toList();
+        return await compute(_parsePersonnelList, response.body);
       }
       return [];
     } catch (e) {
@@ -76,21 +65,7 @@ class PersonnelService {
       debugPrint('PERSONNEL_SERVICE GET_ROLES STATUS: ${response.statusCode}');
 
       if (response.statusCode == 200) {
-        final dynamic decodedBody = json.decode(response.body);
-        List<dynamic> dataList = [];
-
-        if (decodedBody is List) {
-          dataList = decodedBody;
-        } else if (decodedBody is Map && decodedBody.containsKey('data')) {
-          dataList = decodedBody['data'] as List<dynamic>;
-        } else if (decodedBody is Map) {
-          // Bazı API'ler doğrudan tekil nesne dönerse listeye çevir
-          dataList = [decodedBody];
-        }
-
-        return dataList
-            .map((e) => RoleModel.fromJson(e as Map<String, dynamic>))
-            .toList();
+        return await compute(_parseRoleList, response.body);
       }
       return [];
     } catch (e) {
@@ -119,20 +94,7 @@ class PersonnelService {
       );
 
       if (response.statusCode == 200) {
-        final dynamic decodedBody = json.decode(response.body);
-        List<dynamic> dataList = [];
-
-        if (decodedBody is List) {
-          dataList = decodedBody;
-        } else if (decodedBody is Map && decodedBody.containsKey('data')) {
-          dataList = decodedBody['data'] as List<dynamic>;
-        } else if (decodedBody is Map) {
-          dataList = [decodedBody];
-        }
-
-        return dataList
-            .map((e) => PersonnelModel.fromJson(e as Map<String, dynamic>))
-            .toList();
+        return await compute(_parsePersonnelList, response.body);
       }
       return [];
     } catch (e) {
@@ -162,5 +124,110 @@ class PersonnelService {
       debugPrint('PERSONNEL_SERVICE INSERT ERROR: $e');
       return false;
     }
+  }
+
+  /// Personeli projeye atar (Aktarır).
+  Future<bool> assignPersonnelToProject({
+    required int personelId,
+    required int projeId,
+    required int anaFirmaId,
+    required String tarih,
+  }) async {
+    try {
+      final token = await _storageService.getToken();
+      if (token == null) {
+        debugPrint('PERSONNEL_SERVICE: TOKEN IS NULL');
+        return false;
+      }
+
+      final url = Uri.parse(AppConstants.personnelBaglantiInsertEndpoint);
+      final body = {
+        'personelId': personelId,
+        'projeId': projeId,
+        'anaFirmaId': anaFirmaId,
+        'tarih': tarih,
+        'aktif': 1,
+      };
+
+      final response = await http.post(
+        url,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+        body: json.encode([body]), // API Liste bekliyor
+      );
+
+      return response.statusCode == 200 || response.statusCode == 201;
+    } catch (e) {
+      debugPrint('PERSONNEL_SERVICE ASSIGN ERROR: $e');
+      return false;
+    }
+  }
+
+  /// Personeli projeden siler (Bağlantısını koparır).
+  Future<bool> deletePersonnelAssignment(int id) async {
+    try {
+      final token = await _storageService.getToken();
+      if (token == null) return false;
+
+      final url = Uri.parse(AppConstants.personnelBaglantiDeleteEndpoint).replace(
+        queryParameters: {'id': id.toString()},
+      );
+
+      debugPrint('PERSONNEL_SERVICE DELETE REQ: $url');
+
+      final response = await http.delete(
+        url,
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer $token',
+        },
+      );
+
+      debugPrint('PERSONNEL_SERVICE DELETE STATUS: ${response.statusCode}');
+      debugPrint('PERSONNEL_SERVICE DELETE RESPONSE: ${response.body}');
+
+      return response.statusCode == 200 || response.statusCode == 201;
+    } catch (e) {
+      debugPrint('PERSONNEL_SERVICE DELETE ERROR: $e');
+      return false;
+    }
+  }
+
+  /// Arka planda personel listesini parse eder.
+  static List<PersonnelModel> _parsePersonnelList(String responseBody) {
+    final dynamic decodedBody = json.decode(responseBody);
+    List<dynamic> dataList = [];
+
+    if (decodedBody is List) {
+      dataList = decodedBody;
+    } else if (decodedBody is Map && decodedBody.containsKey('data')) {
+      dataList = decodedBody['data'] as List<dynamic>;
+    } else if (decodedBody is Map) {
+      dataList = [decodedBody];
+    }
+
+    return dataList
+        .map((e) => PersonnelModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+  }
+
+  /// Arka planda görev listesini parse eder.
+  static List<RoleModel> _parseRoleList(String responseBody) {
+    final dynamic decodedBody = json.decode(responseBody);
+    List<dynamic> dataList = [];
+
+    if (decodedBody is List) {
+      dataList = decodedBody;
+    } else if (decodedBody is Map && decodedBody.containsKey('data')) {
+      dataList = decodedBody['data'] as List<dynamic>;
+    } else if (decodedBody is Map) {
+      dataList = [decodedBody];
+    }
+
+    return dataList
+        .map((e) => RoleModel.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 }

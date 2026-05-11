@@ -8,12 +8,14 @@ class PersonnelTable extends StatelessWidget {
   final List<PersonnelModel> manualItems;
   final List<PersonnelModel> apiItems;
   final Function(int)? onDelete;
+  final Function(PersonnelModel)? onDeleteApi;
 
   const PersonnelTable({
     super.key,
     required this.manualItems,
     required this.apiItems,
     this.onDelete,
+    this.onDeleteApi,
   });
 
   @override
@@ -124,31 +126,18 @@ class PersonnelTable extends StatelessWidget {
                     size: context.isMobile ? 20 : 24,
                     color: context.colors.onSurface.withValues(alpha: 0.6),
                   ),
-                  onSelected: null,
+                  onSelected: (value) {
+                    if (value == 'delete') {
+                      if (item.personelBaglantiId != null) {
+                        onDeleteApi?.call(item);
+                      } else {
+                        onDelete?.call(index);
+                      }
+                    }
+                  },
                   itemBuilder: (BuildContext context) => [
                     PopupMenuItem<String>(
-                      value: 'edit',
-                      enabled: false,
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.edit_outlined,
-                            size: 18,
-                            color: context.colors.onSurface,
-                          ),
-                          const SizedBox(width: 8),
-                          Text(
-                            'Düzenle',
-                            style: context.textTheme.bodySmall?.copyWith(
-                              fontSize: context.dynamicFontSize(13),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                    PopupMenuItem<String>(
                       value: 'delete',
-                      enabled: false,
                       child: Row(
                         children: [
                           Icon(

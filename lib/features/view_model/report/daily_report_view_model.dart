@@ -38,7 +38,7 @@ class DailyReportViewModel extends ChangeNotifier with DailyReportApiMixin, Dail
   }
 
   // Getters
-  bool get isLoading => _isLoading;
+  bool get isLoading => _isLoading || isApiLoading;
   String get projectName => _projectName ?? project.projeTanim ?? 'İsimsiz Proje';
   DateTime get startDate => _startDate;
   DateTime get endDate => _endDate;

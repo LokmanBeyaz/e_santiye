@@ -143,7 +143,15 @@ class SubcontractorTable extends StatelessWidget {
                     size: context.isMobile ? 20 : 24,
                     color: context.colors.onSurface.withValues(alpha: 0.6),
                   ),
-                  onSelected: null,
+                  onSelected: (value) {
+                    if (value == 'delete' && onDelete != null) {
+                      // Eğer apiItems varsa index kaymasını hesapla
+                      final manualIndex = index - apiItems.length;
+                      if (manualIndex >= 0) {
+                        onDelete!(manualIndex);
+                      }
+                    }
+                  },
                   itemBuilder: (BuildContext context) => [
                     PopupMenuItem<String>(
                       value: 'edit',
@@ -167,7 +175,7 @@ class SubcontractorTable extends StatelessWidget {
                     ),
                     PopupMenuItem<String>(
                       value: 'delete',
-                      enabled: false,
+                      enabled: true,
                       child: Row(
                         children: [
                           Icon(
