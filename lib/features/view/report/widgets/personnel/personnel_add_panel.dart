@@ -92,7 +92,7 @@ class _PersonnelAddPanelState extends State<PersonnelAddPanel> {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: context.colors.surfaceVariant.withOpacity(0.3),
+        color: context.colors.surfaceContainerHighest.withValues(alpha: 0.3),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: context.colors.outlineVariant),
       ),
@@ -115,8 +115,8 @@ class _PersonnelAddPanelState extends State<PersonnelAddPanel> {
               width: double.infinity,
               decoration: BoxDecoration(
                 color: _isSuccess
-                    ? Colors.green.withOpacity(0.1)
-                    : Colors.red.withOpacity(0.1),
+                    ? Colors.green.withValues(alpha: 0.1)
+                    : Colors.red.withValues(alpha: 0.1),
                 borderRadius: BorderRadius.circular(8),
               ),
               child: Text(
@@ -267,7 +267,7 @@ class _PersonnelAddPanelState extends State<PersonnelAddPanel> {
           backgroundColor: context.colors.primary,
           foregroundColor: context.colors.onPrimary,
           elevation: 6,
-          shadowColor: context.colors.primary.withOpacity(0.4),
+          shadowColor: context.colors.primary.withValues(alpha: 0.4),
           padding: const EdgeInsets.symmetric(horizontal: 16),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(16),

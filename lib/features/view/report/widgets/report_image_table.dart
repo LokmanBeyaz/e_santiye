@@ -25,12 +25,11 @@ class ReportImageTable extends StatelessWidget {
       children: [
         for (var i = 0; i < items.length; i++) ...[
           _buildRow(context, i, items[i]),
-          if (i != items.length - 1)
-            Divider(
-              height: 1,
-              thickness: 1,
-              color: context.colors.outlineVariant.withValues(alpha: 0.4),
-            ),
+          Divider(
+            height: 1,
+            thickness: 1,
+            color: context.colors.outlineVariant.withValues(alpha: 0.4),
+          ),
         ],
       ],
     );

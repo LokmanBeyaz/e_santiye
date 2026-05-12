@@ -21,7 +21,7 @@ class PersonnelTransferHeader extends StatelessWidget {
           Container(
             padding: const EdgeInsets.all(12),
             decoration: BoxDecoration(
-              color: context.colors.primary.withOpacity(0.1),
+              color: context.colors.primary.withValues(alpha: 0.1),
               borderRadius: BorderRadius.circular(16),
             ),
             child: Icon(
@@ -57,7 +57,7 @@ class PersonnelTransferHeader extends StatelessWidget {
             onPressed: onClose,
             icon: const Icon(Icons.close_rounded),
             style: IconButton.styleFrom(
-              backgroundColor: context.colors.surfaceVariant.withOpacity(0.3),
+              backgroundColor: context.colors.surfaceContainerHighest.withValues(alpha: 0.3),
               padding: const EdgeInsets.all(8),
             ),
           ),

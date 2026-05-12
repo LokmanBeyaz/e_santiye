@@ -38,7 +38,7 @@ class SubcontractorCariDataTable extends StatelessWidget {
     }
 
     return Container(
-      constraints: const BoxConstraints(maxHeight: 450),
+      constraints: const BoxConstraints(maxHeight: double.infinity),
       decoration: BoxDecoration(
         color: context.colors.surface,
         borderRadius: BorderRadius.circular(12),
@@ -52,18 +52,20 @@ class SubcontractorCariDataTable extends StatelessWidget {
               width: context.isMobile
                   ? 900
                   : constraints.maxWidth.clamp(1000, 1600),
+              height: constraints.maxHeight,
               child: Column(
-                mainAxisSize: MainAxisSize.min,
                 children: [
                   _buildTableHeader(context),
-                  Flexible(
-                    child: ListView.separated(
-                      shrinkWrap: true,
+                  Expanded(
+                    child: ListView.builder(
                       itemCount: list.length,
-                      separatorBuilder: (context, index) =>
-                          const Divider(height: 1),
                       itemBuilder: (context, index) {
-                        return _buildTableRow(context, list[index]);
+                        return Column(
+                          children: [
+                            _buildTableRow(context, list[index]),
+                            const Divider(height: 1),
+                          ],
+                        );
                       },
                     ),
                   ),
@@ -80,7 +82,7 @@ class SubcontractorCariDataTable extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
       decoration: BoxDecoration(
-        color: context.colors.surfaceVariant.withOpacity(0.5),
+        color: context.colors.surfaceContainerHighest.withValues(alpha: 0.5),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
       ),
       child: const Row(

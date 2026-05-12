@@ -37,6 +37,10 @@ class AppConstants {
       '$apiBaseUrl/PersonelBaglantiTbl/Select';
   static const String machineSelectEndpoint =
       '$apiBaseUrl/IsMakineCalismaTbl/Select';
+  static const String machineInsertOrUpdateEndpoint =
+      '$apiBaseUrl/IsMakineCalismaTbl/InsertOrUpdate';
+  static const String machineDeleteEndpoint =
+      '$apiBaseUrl/IsMakineCalismaTbl/SoftDelete';
   static const String subcontractorSelectEndpoint =
       '$apiBaseUrl/TaseronPersonelCariBaglantiTbl/Select';
   static const String metrajRaporEndpoint =
@@ -54,13 +58,18 @@ class AppConstants {
       '$apiBaseUrl/PersonelBaglantiTbl/SoftDelete';
   static const String subcontractorCariListEndpoint =
       '$apiBaseUrl/CariKartTbl/GetAll?potansiyel=0';
-  static const String subcontractorTasksEndpoint = '$apiBaseUrl/GorevTbl/GetAll';
+  static const String subcontractorTasksEndpoint =
+      '$apiBaseUrl/GorevTbl/GetAll';
   static const String subcontractorPersonnelSelectEndpoint =
       '$apiBaseUrl/TaseronPersonelTbl/Select';
   static const String subcontractorPersonnelInsertEndpoint =
       '$apiBaseUrl/TaseronPersonelTbl/InsertOrUpdate';
   static const String subcontractorPersonnelDeleteEndpoint =
       '$apiBaseUrl/TaseronPersonelTbl/SoftDelete';
+  static const String subcontractorAssignmentInsertEndpoint =
+      '$apiBaseUrl/TaseronPersonelCariBaglantiTbl/InsertOrUpdate';
+  static const String subcontractorAssignmentDeleteEndpoint =
+      '$apiBaseUrl/TaseronPersonelCariBaglantiTbl/SoftDelete';
 }
 
 class AppColors {

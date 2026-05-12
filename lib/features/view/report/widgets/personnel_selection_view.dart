@@ -98,7 +98,7 @@ class _PersonnelSelectionViewState extends State<PersonnelSelectionView> {
     borderRadius: BorderRadius.circular(24),
     boxShadow: [
       BoxShadow(
-        color: Colors.black.withOpacity(0.2),
+        color: Colors.black.withValues(alpha: 0.2),
         blurRadius: 30,
         offset: const Offset(0, 15),
       ),
@@ -168,7 +168,7 @@ class _PersonnelSelectionViewState extends State<PersonnelSelectionView> {
   Widget _headerIcon(BuildContext context) => Container(
     padding: const EdgeInsets.all(10),
     decoration: BoxDecoration(
-      color: context.colors.primary.withOpacity(0.1),
+      color: context.colors.primary.withValues(alpha: 0.1),
       borderRadius: BorderRadius.circular(12),
     ),
     child: Icon(Icons.people_alt_rounded, color: context.colors.primary),
@@ -187,7 +187,7 @@ class _PersonnelSelectionViewState extends State<PersonnelSelectionView> {
         Text(
           'Genel listeye yeni personel ekleyebilir veya aktarabilirsiniz.',
           style: context.textTheme.bodySmall?.copyWith(
-            color: context.colors.onSurface.withOpacity(0.6),
+            color: context.colors.onSurface.withValues(alpha: 0.6),
           ),
         ),
       ],
@@ -198,7 +198,7 @@ class _PersonnelSelectionViewState extends State<PersonnelSelectionView> {
     onPressed: () => Navigator.pop(context),
     icon: const Icon(Icons.close),
     style: IconButton.styleFrom(
-      backgroundColor: context.colors.surfaceVariant.withOpacity(0.5),
+      backgroundColor: context.colors.surfaceContainerHighest.withValues(alpha: 0.5),
     ),
   );
 

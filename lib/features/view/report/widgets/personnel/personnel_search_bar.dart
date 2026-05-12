@@ -81,13 +81,13 @@ class PersonnelSearchBar extends StatelessWidget {
           maxLines: 1,
         ),
         style: ElevatedButton.styleFrom(
-          backgroundColor: context.colors.primaryContainer.withOpacity(0.3),
+          backgroundColor: context.colors.primaryContainer.withValues(alpha: 0.3),
           foregroundColor: context.colors.primary,
           elevation: 0,
           minimumSize: const Size(120, 48),
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(12),
-            side: BorderSide(color: context.colors.primary.withOpacity(0.5)),
+            side: BorderSide(color: context.colors.primary.withValues(alpha: 0.5)),
           ),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
         ),

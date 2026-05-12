@@ -65,11 +65,8 @@ class PersonnelDataTable extends StatelessWidget {
                 children: [
                   _buildTableHeader(context), // Sabit Başlık
                   Flexible(
-                    child: ListView.separated(
-                      shrinkWrap: true,
+                    child: ListView.builder(
                       itemCount: list.length,
-                      separatorBuilder: (context, index) =>
-                          const Divider(height: 1),
                       itemBuilder: (context, index) {
                         final item = list[index];
                         final isSelected = selectedPersonnel.any(
@@ -78,11 +75,16 @@ class PersonnelDataTable extends StatelessWidget {
                         final isAlreadyAdded = alreadyAddedPersonnel.any(
                           (p) => p.personelId == item.personelId,
                         );
-                        return _buildTableRow(
-                          context,
-                          item,
-                          isSelected,
-                          isAlreadyAdded,
+                        return Column(
+                          children: [
+                            _buildTableRow(
+                              context,
+                              item,
+                              isSelected,
+                              isAlreadyAdded,
+                            ),
+                            const Divider(height: 1),
+                          ],
                         );
                       },
                     ),
@@ -100,7 +102,7 @@ class PersonnelDataTable extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: context.colors.surfaceVariant.withOpacity(0.5),
+        color: context.colors.surfaceContainerHighest.withValues(alpha: 0.5),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
       ),
       child: Row(
@@ -148,7 +150,7 @@ class PersonnelDataTable extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
       color: isAlreadyAdded
-          ? context.colors.surfaceVariant.withOpacity(0.2)
+          ? context.colors.surfaceContainerHighest.withValues(alpha: 0.2)
           : null,
       child: Row(
         children: [
@@ -188,10 +190,10 @@ class PersonnelDataTable extends StatelessWidget {
                       vertical: 2,
                     ),
                     decoration: BoxDecoration(
-                      color: context.colors.primary.withOpacity(0.08),
+                      color: context.colors.primary.withValues(alpha: 0.08),
                       borderRadius: BorderRadius.circular(6),
                       border: Border.all(
-                        color: context.colors.primary.withOpacity(0.2),
+                        color: context.colors.primary.withValues(alpha: 0.2),
                         width: 1,
                       ),
                     ),

@@ -47,6 +47,53 @@ class MachineService {
     }
   }
 
+  /// Yeni iş makine çalışması ekler veya günceller.
+  Future<bool> insertOrUpdateMachine(EquipmentModel model) async {
+    try {
+      final token = await _storageService.getToken();
+      final url = Uri.parse(AppConstants.machineInsertOrUpdateEndpoint);
+
+      final response = await http.post(
+        url,
+        headers: {
+          'Content-Type': 'application/json',
+          if (token != null) 'Authorization': 'Bearer $token',
+        },
+        body: json.encode(model.toJson()),
+      );
+
+      debugPrint('MACHINE_INSERT STATUS: ${response.statusCode}');
+      return response.statusCode == 200 || response.statusCode == 201;
+    } catch (e) {
+      debugPrint('MACHINE_INSERT ERROR: $e');
+      return false;
+    }
+  }
+
+  /// İş makine çalışmasını siler (SoftDelete).
+  Future<bool> deleteMachine(int id) async {
+    try {
+      final token = await _storageService.getToken();
+      final url = Uri.parse(AppConstants.machineDeleteEndpoint).replace(
+        queryParameters: {'id': id.toString()},
+      );
+
+      final response = await http.get(
+        url,
+        headers: {
+          'Content-Type': 'application/json',
+          if (token != null) 'Authorization': 'Bearer $token',
+        },
+      );
+
+      debugPrint('MACHINE_DELETE STATUS: ${response.statusCode}');
+      return response.statusCode == 200;
+    } catch (e) {
+      debugPrint('MACHINE_DELETE ERROR: $e');
+      return false;
+    }
+  }
+
   /// Arka planda ekipman listesini parse eder.
   static List<EquipmentModel> _parseEquipmentList(String responseBody) {
     final dynamic decodedBody = json.decode(responseBody);

@@ -3,12 +3,12 @@ import 'package:e_santiye/core/extensions/responsive_helper.dart';
 
 class PersonnelTransferActions extends StatelessWidget {
   final VoidCallback onCancel;
-  final VoidCallback onConfirm;
+  final VoidCallback? onConfirm;
 
   const PersonnelTransferActions({
     super.key,
     required this.onCancel,
-    required this.onConfirm,
+    this.onConfirm,
   });
 
   @override
@@ -42,7 +42,7 @@ class PersonnelTransferActions extends StatelessWidget {
                 foregroundColor: context.colors.onPrimary,
                 padding: const EdgeInsets.symmetric(vertical: 16),
                 elevation: 8,
-                shadowColor: context.colors.primary.withOpacity(0.4),
+                shadowColor: context.colors.primary.withValues(alpha: 0.4),
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                 ),

@@ -60,10 +60,10 @@ class SelectionListView<T> extends StatelessWidget {
         decoration: BoxDecoration(
           border: Border(
             bottom: BorderSide(
-              color: Theme.of(context).dividerColor.withOpacity(0.5),
+              color: Theme.of(context).dividerColor.withValues(alpha: 0.5),
             ),
           ),
-          color: isSelected ? Theme.of(context).primaryColor.withOpacity(0.05) : null,
+          color: isSelected ? Theme.of(context).primaryColor.withValues(alpha: 0.05) : null,
         ),
         child: Row(
           children: [

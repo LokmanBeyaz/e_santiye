@@ -26,14 +26,18 @@ class PersonnelTable extends StatelessWidget {
 
     final allItems = [...apiItems, ...manualItems];
 
-    return ListView.separated(
+    return ListView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: allItems.length,
-      separatorBuilder: (context, index) =>
-          const Divider(height: 1, thickness: 1),
-      itemBuilder: (context, index) =>
-          _buildItemTile(context, allItems[index], index: index),
+      itemBuilder: (context, index) {
+        return Column(
+          children: [
+            _buildItemTile(context, allItems[index], index: index),
+            const Divider(height: 1, thickness: 1),
+          ],
+        );
+      },
     );
   }
 

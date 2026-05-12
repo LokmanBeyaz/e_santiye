@@ -32,7 +32,7 @@ class PersonnelTransferDatePicker extends StatelessWidget {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
               decoration: BoxDecoration(
-                color: context.colors.surfaceVariant.withOpacity(0.2),
+                color: context.colors.surfaceContainerHighest.withValues(alpha: 0.2),
                 borderRadius: BorderRadius.circular(16),
                 border: Border.all(color: context.colors.outlineVariant),
               ),

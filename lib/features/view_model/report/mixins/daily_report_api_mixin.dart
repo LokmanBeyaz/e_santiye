@@ -145,6 +145,26 @@ mixin DailyReportApiMixin on ChangeNotifier {
     }
   }
 
+  /// Yeni iş makine çalışması ekler.
+  Future<bool> addEquipmentToApi(EquipmentModel equipment) async {
+    try {
+      return await _machineService.insertOrUpdateMachine(equipment);
+    } catch (e) {
+      debugPrint('ADD_EQUIPMENT_API_ERROR: $e');
+      return false;
+    }
+  }
+
+  /// İş makine çalışmasını siler.
+  Future<bool> deleteEquipmentFromApi(int id) async {
+    try {
+      return await _machineService.deleteMachine(id);
+    } catch (e) {
+      debugPrint('DELETE_EQUIPMENT_API_ERROR: $e');
+      return false;
+    }
+  }
+
   /// API'den taşeron görevlerini çeker.
   Future<void> fetchSubcontractorTasks() async {
     try {
@@ -159,8 +179,8 @@ mixin DailyReportApiMixin on ChangeNotifier {
   Future<void> fetchPersonnelByCari(int cariId) async {
     _setApiLoading(true);
     try {
-      apiSubcontractorPersonnel =
-          await _subcontractorService.getPersonnelByCari(cariId);
+      apiSubcontractorPersonnel = await _subcontractorService
+          .getPersonnelByCari(cariId);
     } finally {
       _setApiLoading(false);
     }
@@ -168,7 +188,8 @@ mixin DailyReportApiMixin on ChangeNotifier {
 
   /// Yeni taşeron personel ekler.
   Future<bool> addSubcontractorPersonnelToSystem(
-      SubcontractorPersonnelModel model) async {
+    SubcontractorPersonnelModel model,
+  ) async {
     try {
       return await _subcontractorService.insertOrUpdatePersonnel(model);
     } catch (e) {
@@ -178,7 +199,10 @@ mixin DailyReportApiMixin on ChangeNotifier {
   }
 
   /// Taşeron personeli sistemden siler.
-  Future<bool> deleteSubcontractorPersonnelFromSystem(int personnelId, int cariId) async {
+  Future<bool> deleteSubcontractorPersonnelFromSystem(
+    int personnelId,
+    int cariId,
+  ) async {
     try {
       final success = await _subcontractorService.deletePersonnel(personnelId);
       if (success) {
@@ -195,8 +219,8 @@ mixin DailyReportApiMixin on ChangeNotifier {
   Future<void> fetchSubcontractorCaris() async {
     _setApiLoading(true);
     try {
-      subcontractorCariList =
-          await _subcontractorService.getSubcontractorCaris();
+      subcontractorCariList = await _subcontractorService
+          .getSubcontractorCaris();
     } finally {
       _setApiLoading(false);
     }
@@ -205,7 +229,10 @@ mixin DailyReportApiMixin on ChangeNotifier {
   /// API'den taşeron personel verilerini çeker.
   Future<void> fetchSubcontractorsFromApi(DateTime start, DateTime end) async {
     try {
-      apiSubcontractors = await _subcontractorService.getSubcontractors(start, end);
+      apiSubcontractors = await _subcontractorService.getSubcontractors(
+        start,
+        end,
+      );
       notifyListeners();
     } catch (e) {
       debugPrint('SUBCONTRACTOR_API_ERROR: $e');
@@ -213,8 +240,51 @@ mixin DailyReportApiMixin on ChangeNotifier {
     }
   }
 
+  /// Taşeron personeli projeye atar.
+  Future<bool> assignSubcontractorPersonnelToProject({
+    required int personnelId,
+    required int cariId,
+    required int projeId,
+    required int anaFirmaId,
+    required String tarih,
+  }) async {
+    try {
+      return await _subcontractorService.assignPersonnelToProject(
+        personnelId: personnelId,
+        cariId: cariId,
+        projeId: projeId,
+        anaFirmaId: anaFirmaId,
+        tarih: tarih,
+      );
+    } catch (e) {
+      debugPrint('ASSIGN_SUBCONTRACTOR_PERSONNEL_ERROR: $e');
+      return false;
+    }
+  }
+
+  /// Taşeron personeli projeden (rapordan) siler.
+  Future<bool> deleteSubcontractorFromApi(int id, DateTime date) async {
+    try {
+      final success = await _subcontractorService.deleteSubcontractorAssignment(
+        id,
+      );
+      if (success) {
+        await fetchSubcontractorsFromApi(date, date);
+        return true;
+      }
+      return false;
+    } catch (e) {
+      debugPrint('DELETE_SUBCONTRACTOR_API_ERROR: $e');
+      return false;
+    }
+  }
+
   /// API'den yapılan işler verilerini çeker.
-  Future<void> fetchWorksFromApi(DateTime start, DateTime end, String? guid) async {
+  Future<void> fetchWorksFromApi(
+    DateTime start,
+    DateTime end,
+    String? guid,
+  ) async {
     if (guid == null) return;
     try {
       apiWorks = await _workService.getWorks(start, end, guid);

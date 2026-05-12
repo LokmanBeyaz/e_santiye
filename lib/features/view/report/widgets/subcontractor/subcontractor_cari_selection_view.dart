@@ -14,7 +14,8 @@ class SubcontractorCariSelectionView extends StatefulWidget {
     showDialog(
       context: context,
       barrierColor: Colors.black54,
-      builder: (context) => SubcontractorCariSelectionView(viewModel: viewModel),
+      builder: (context) =>
+          SubcontractorCariSelectionView(viewModel: viewModel),
     );
   }
 
@@ -68,36 +69,37 @@ class _SubcontractorCariSelectionViewState
       );
     }
 
-    return Dialog(
-      insetPadding: EdgeInsets.symmetric(
-        horizontal: context.isMobile ? 16 : 40,
-        vertical: context.isMobile ? 24 : 40,
-      ),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
-      child: ListenableBuilder(
-        listenable: widget.viewModel,
-        builder: (context, _) {
-          final double dialogWidth = context.isMobile
-              ? (MediaQuery.of(context).size.width - 32)
-              : 1000;
-          return Container(
-            width: dialogWidth,
-            constraints: BoxConstraints(
-              maxWidth: 1000,
-              maxHeight: context.height * 0.9,
-            ),
-            decoration: _dialogDecoration(context),
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                _buildHeader(context),
-                const Divider(height: 1),
-                _buildContent(context),
-                const SizedBox(height: 16),
-              ],
-            ),
-          );
-        },
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Dialog(
+        insetPadding: EdgeInsets.symmetric(
+          horizontal: context.isMobile ? 16 : 40,
+          vertical: context.isMobile ? 24 : 40,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        child: ListenableBuilder(
+          listenable: widget.viewModel,
+          builder: (context, _) {
+            final double dialogWidth = context.isMobile
+                ? (MediaQuery.of(context).size.width - 32)
+                : 1000;
+            return Container(
+              width: dialogWidth,
+              constraints: BoxConstraints(
+                maxWidth: 1000,
+                maxHeight: context.height * 0.9,
+              ),
+              decoration: _dialogDecoration(context),
+              child: Column(
+                children: [
+                  _buildHeader(context),
+                  _buildContent(context),
+                  const SizedBox(height: 16),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
@@ -107,7 +109,7 @@ class _SubcontractorCariSelectionViewState
     borderRadius: BorderRadius.circular(24),
     boxShadow: [
       BoxShadow(
-        color: Colors.black.withOpacity(0.2),
+        color: Colors.black.withValues(alpha: 0.2),
         blurRadius: 30,
         offset: const Offset(0, 15),
       ),
@@ -116,21 +118,35 @@ class _SubcontractorCariSelectionViewState
 
   Widget _buildHeader(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.fromLTRB(24, 24, 24, 16),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(
-            'Taşeron Firma Seçimi',
-            style: context.textTheme.titleLarge?.copyWith(
-              fontWeight: FontWeight.bold,
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  'Şantiye Cari Listesi',
+                  style: context.textTheme.titleLarge?.copyWith(
+                    fontWeight: FontWeight.bold,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  'Listeden bir taşeron / cari seçmek için satıra çift tıklayın.',
+                  style: context.textTheme.bodyMedium?.copyWith(
+                    color: context.colors.onSurface.withValues(alpha: 0.6),
+                  ),
+                ),
+              ],
             ),
           ),
-          const Spacer(),
           IconButton(
             onPressed: () => Navigator.pop(context),
             icon: const Icon(Icons.close),
             style: IconButton.styleFrom(
-              backgroundColor: context.colors.surfaceVariant.withOpacity(0.5),
+              backgroundColor: context.colors.surfaceContainerHighest.withValues(alpha: 0.5),
             ),
           ),
         ],
@@ -139,15 +155,14 @@ class _SubcontractorCariSelectionViewState
   }
 
   Widget _buildContent(BuildContext context) {
-    return Flexible(
+    return Expanded(
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 24),
         child: Column(
-          mainAxisSize: MainAxisSize.min,
           children: [
             _buildSearchBar(context),
             const SizedBox(height: 16),
-            Flexible(
+            Expanded(
               child: SubcontractorCariDataTable(
                 list: _filteredList,
                 isLoading: widget.viewModel.isLoading,
@@ -167,7 +182,7 @@ class _SubcontractorCariSelectionViewState
       decoration: InputDecoration(
         hintText: 'Firma Adı veya Kod ile ara...',
         prefixIcon: const Icon(Icons.search),
-        fillColor: context.colors.surfaceVariant.withOpacity(0.3),
+        fillColor: context.colors.surfaceContainerHighest.withValues(alpha: 0.3),
         filled: true,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),

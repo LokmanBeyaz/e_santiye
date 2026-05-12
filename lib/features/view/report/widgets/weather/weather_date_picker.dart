@@ -43,7 +43,7 @@ class WeatherDatePicker extends StatelessWidget {
                   Text(
                     'Tarih',
                     style: context.textTheme.labelSmall?.copyWith(
-                      color: context.colors.onSurface.withOpacity(0.5),
+                      color: context.colors.onSurface.withValues(alpha: 0.5),
                     ),
                   ),
                   Text(

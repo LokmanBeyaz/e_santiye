@@ -10,7 +10,6 @@ import 'package:e_santiye/features/view/report/widgets/report_shared_widgets.dar
 import 'package:e_santiye/features/view/report/widgets/weather_section.dart';
 import 'package:e_santiye/features/view/report/widgets/weather_bottom_sheet.dart';
 import 'package:e_santiye/features/view/report/widgets/report_section_card.dart';
-import 'package:e_santiye/features/view/report/widgets/report_submit_button.dart';
 import 'package:e_santiye/features/view/report/widgets/report_image_table.dart';
 import 'package:e_santiye/features/view/report/widgets/report_personnel_section.dart';
 import 'package:e_santiye/features/view/report/widgets/report_subcontractor_section.dart';
@@ -85,11 +84,6 @@ class _DailyReportViewState extends State<DailyReportView> {
                   ReportSubcontractorSection(viewModel: _viewModel),
                   ReportEquipmentSection(viewModel: _viewModel),
                   _buildImageSection(report),
-                  context.verticalSpaceNormal,
-                  ReportSubmitButton(
-                    onPressed: () => _handleSubmit(context),
-                    isLoading: _viewModel.isLoading,
-                  ),
                   context.verticalSpaceMedium,
                 ],
               ),
@@ -223,19 +217,4 @@ class _DailyReportViewState extends State<DailyReportView> {
       },
     );
   }
-
-  void _handleSubmit(BuildContext context) async {
-    final theme = Theme.of(context);
-    final success = await _viewModel.sendReport();
-    if (success && mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: const Text('Rapor başarıyla gönderildi!'),
-          backgroundColor: theme.colorScheme.primary,
-        ),
-      );
-      Navigator.pop(context);
-    }
-  }
 }
-

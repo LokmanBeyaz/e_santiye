@@ -13,7 +13,7 @@ class SelectionHandle extends StatelessWidget {
       width: 40,
       height: 4,
       decoration: BoxDecoration(
-        color: Theme.of(context).colorScheme.onSurface.withOpacity(0.1),
+        color: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.1),
         borderRadius: BorderRadius.circular(2),
       ),
     );
@@ -61,7 +61,7 @@ class SelectionSearchBar extends StatelessWidget {
           hintText: 'Ara...',
           prefixIcon: const Icon(Icons.search_rounded),
           filled: true,
-          fillColor: Theme.of(context).colorScheme.onSurface.withOpacity(0.05),
+          fillColor: Theme.of(context).colorScheme.onSurface.withValues(alpha: 0.05),
           border: OutlineInputBorder(
             borderRadius: BorderRadius.circular(context.radiusM),
             borderSide: BorderSide.none,
@@ -73,7 +73,7 @@ class SelectionSearchBar extends StatelessWidget {
           focusedBorder: OutlineInputBorder(
             borderRadius: BorderRadius.circular(context.radiusM),
             borderSide: BorderSide(
-              color: Theme.of(context).colorScheme.primary.withOpacity(0.5),
+              color: Theme.of(context).colorScheme.primary.withValues(alpha: 0.5),
               width: 1,
             ),
           ),
@@ -112,7 +112,7 @@ class SelectionBottomActions extends StatelessWidget {
         color: Theme.of(context).colorScheme.surface,
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.05),
+            color: Colors.black.withValues(alpha: 0.05),
             offset: const Offset(0, -4),
             blurRadius: 10,
           ),

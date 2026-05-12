@@ -5,6 +5,7 @@ import 'package:e_santiye/core/models/report/subcontractor_task_model.dart';
 import 'package:e_santiye/features/view_model/report/daily_report_view_model.dart';
 import 'package:e_santiye/core/extensions/responsive_helper.dart';
 import 'package:e_santiye/core/widgets/master_toast.dart';
+import 'package:e_santiye/features/view/report/widgets/subcontractor/subcontractor_personnel_transfer_dialog.dart';
 
 class SubcontractorPersonnelDialog extends StatefulWidget {
   final DailyReportViewModel viewModel;
@@ -62,6 +63,7 @@ class _SubcontractorPersonnelDialogState
     }
 
     final newPersonnel = SubcontractorPersonnelModel(
+      taseronPersonelId: 0,
       taseronPersonelAdSoyad: _nameController.text,
       gorevId: _selectedTask!.gorevId,
       cariId: widget.cari.cariId,
@@ -106,106 +108,113 @@ class _SubcontractorPersonnelDialogState
     }).toList();
   }
 
+  Future<void> _assignPersonnelWithDate(
+    List<SubcontractorPersonnelModel> items,
+  ) async {
+    if (items.isEmpty) return;
+    SubcontractorPersonnelTransferDialog.show(
+      context,
+      items,
+      widget.cari,
+      widget.viewModel,
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    // Mobil için ekran genişliğinden paddingleri çıkararak net bir genişlik veriyoruz
     final double dialogWidth = context.isMobile
         ? (MediaQuery.of(context).size.width - 32)
         : 1000;
 
-    return Dialog(
-      insetPadding: EdgeInsets.symmetric(
-        horizontal: context.isMobile ? 16 : 40,
-        vertical: context.isMobile ? 24 : 40,
-      ),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(24),
-      ),
-      child: ListenableBuilder(
-        listenable: widget.viewModel,
-        builder: (context, _) {
-          return Container(
-            width: dialogWidth,
-            constraints: BoxConstraints(
-              maxWidth: 1000,
-              maxHeight: context.height * 0.9,
-            ),
-            decoration: BoxDecoration(
-              color: context.colors.surface,
-              borderRadius: BorderRadius.circular(24),
-            ),
-            child: Column(
-              children: [
-                _buildHeader(context),
-                const Divider(height: 1),
-                Expanded(
-                  child: SingleChildScrollView(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 16,
-                    ),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        _buildAddForm(context),
-                        const SizedBox(height: 24),
-                        _buildSearchBar(context),
-                        const SizedBox(height: 16),
-                        _buildPersonnelTable(context),
-                      ],
+    return GestureDetector(
+      onTap: () => FocusScope.of(context).unfocus(),
+      child: Dialog(
+        insetPadding: EdgeInsets.symmetric(
+          horizontal: context.isMobile ? 16 : 40,
+          vertical: context.isMobile ? 24 : 40,
+        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+        child: ListenableBuilder(
+          listenable: widget.viewModel,
+          builder: (context, _) {
+            return Container(
+              width: dialogWidth,
+              constraints: BoxConstraints(
+                maxWidth: 1000,
+                maxHeight: context.height * 0.9,
+              ),
+              decoration: BoxDecoration(
+                color: context.colors.surface,
+                borderRadius: BorderRadius.circular(24),
+              ),
+              child: Column(
+                children: [
+                  _buildHeader(context),
+                  const Divider(height: 1),
+                  Expanded(
+                    child: SingleChildScrollView(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 24,
+                        vertical: 16,
+                      ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          _buildAddForm(context),
+                          const SizedBox(height: 24),
+                          _buildSearchBar(context),
+                          const SizedBox(height: 16),
+                          _buildPersonnelTable(context),
+                        ],
+                      ),
                     ),
                   ),
-                ),
-                _buildFooter(context),
-              ],
-            ),
-          );
-        },
+                  _buildFooter(context),
+                ],
+              ),
+            );
+          },
+        ),
       ),
     );
   }
 
   Widget _buildHeader(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
+    return Container(
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        color: context.colors.surface,
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+      ),
       child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
         children: [
           IconButton(
             onPressed: widget.onBack,
-            icon: const Icon(Icons.arrow_back_rounded),
+            icon: const Icon(Icons.arrow_back_ios_new_rounded),
             style: IconButton.styleFrom(
-              backgroundColor: context.colors.primaryContainer.withOpacity(0.3),
-              foregroundColor: context.colors.primary,
+              backgroundColor: context.colors.surfaceContainerHighest
+                  .withValues(alpha: 0.5),
             ),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 12),
           Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  widget.cari.cariTanim ?? 'Firma Detayı',
-                  style: context.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: context.colors.onSurface,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-                Text(
-                  'Personel Yönetimi ve Seçimi',
-                  style: context.textTheme.bodySmall?.copyWith(
-                    color: context.colors.onSurface.withOpacity(0.6),
-                  ),
-                ),
-              ],
+            child: Text(
+              '${widget.cari.cariTanim ?? 'Firma'} Personelleri',
+              style: context.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.bold,
+              ),
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
             ),
           ),
+          const SizedBox(width: 12),
           IconButton(
             onPressed: () => Navigator.pop(context),
             icon: const Icon(Icons.close),
             style: IconButton.styleFrom(
-              backgroundColor: context.colors.surfaceVariant.withOpacity(0.5),
+              backgroundColor: context.colors.surfaceContainerHighest
+                  .withValues(alpha: 0.5),
             ),
           ),
         ],
@@ -220,14 +229,16 @@ class _SubcontractorPersonnelDialogState
       decoration: BoxDecoration(
         gradient: LinearGradient(
           colors: [
-            context.colors.primary.withOpacity(0.05),
-            context.colors.primary.withOpacity(0.01),
+            context.colors.primary.withValues(alpha: 0.05),
+            context.colors.primary.withValues(alpha: 0.01),
           ],
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
         ),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: context.colors.primary.withOpacity(0.1)),
+        border: Border.all(
+          color: context.colors.primary.withValues(alpha: 0.1),
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -331,13 +342,13 @@ class _SubcontractorPersonnelDialogState
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(
-                color: context.colors.outline.withOpacity(0.2),
+                color: context.colors.outline.withValues(alpha: 0.2),
               ),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(
-                color: context.colors.outline.withOpacity(0.1),
+                color: context.colors.outline.withValues(alpha: 0.1),
               ),
             ),
             contentPadding: const EdgeInsets.symmetric(
@@ -364,7 +375,7 @@ class _SubcontractorPersonnelDialogState
           ),
         ),
         DropdownButtonFormField<SubcontractorTaskModel>(
-          value: _selectedTask,
+          initialValue: _selectedTask,
           hint: const Text('Seçiniz'),
           isExpanded: true,
           decoration: InputDecoration(
@@ -373,13 +384,13 @@ class _SubcontractorPersonnelDialogState
             border: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(
-                color: context.colors.outline.withOpacity(0.2),
+                color: context.colors.outline.withValues(alpha: 0.2),
               ),
             ),
             enabledBorder: OutlineInputBorder(
               borderRadius: BorderRadius.circular(12),
               borderSide: BorderSide(
-                color: context.colors.outline.withOpacity(0.1),
+                color: context.colors.outline.withValues(alpha: 0.1),
               ),
             ),
             contentPadding: const EdgeInsets.symmetric(
@@ -413,9 +424,11 @@ class _SubcontractorPersonnelDialogState
               hintText: 'Listede ara...',
               prefixIcon: Icon(
                 Icons.search_rounded,
-                color: context.colors.primary.withOpacity(0.5),
+                color: context.colors.primary.withValues(alpha: 0.5),
               ),
-              fillColor: context.colors.surfaceVariant.withOpacity(0.2),
+              fillColor: context.colors.surfaceContainerHighest.withValues(
+                alpha: 0.2,
+              ),
               filled: true,
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(16),
@@ -433,66 +446,71 @@ class _SubcontractorPersonnelDialogState
   }
 
   Widget _buildPersonnelTable(BuildContext context) {
-    if (widget.viewModel.isLoading) {
-      return const Center(
-        child: Padding(
-          padding: EdgeInsets.all(40.0),
-          child: CircularProgressIndicator(),
-        ),
-      );
-    }
-
     final list = _filteredList;
-    if (list.isEmpty) {
-      return Center(
-        child: Padding(
-          padding: const EdgeInsets.all(40.0),
-          child: Column(
-            children: [
-              Icon(
-                Icons.person_off_rounded,
-                size: 48,
-                color: context.colors.onSurface.withOpacity(0.2),
-              ),
-              const SizedBox(height: 12),
-              Text(
-                'Kayıtlı personel bulunamadı.',
-                style: context.textTheme.bodyMedium?.copyWith(
-                  color: context.colors.onSurface.withOpacity(0.5),
-                ),
-              ),
-            ],
-          ),
-        ),
-      );
-    }
 
     return Container(
       decoration: BoxDecoration(
         color: context.colors.surface,
         border: Border.all(color: context.colors.outlineVariant),
         borderRadius: BorderRadius.circular(16),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withOpacity(0.02),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
       ),
-      child: Column(
-        children: [
-          _buildTableHeader(context),
-          const Divider(height: 1),
-          ListView.separated(
-            shrinkWrap: true,
-            physics: const NeverScrollableScrollPhysics(),
-            itemCount: list.length,
-            separatorBuilder: (context, index) => const Divider(height: 1),
-            itemBuilder: (context, index) =>
-                _buildPersonnelRow(context, list[index]),
+      child: SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        child: SizedBox(
+          width: 800,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              _buildTableHeader(context),
+              const Divider(height: 1),
+              if (widget.viewModel.isLoading)
+                const Center(
+                  child: Padding(
+                    padding: EdgeInsets.all(40.0),
+                    child: CircularProgressIndicator(),
+                  ),
+                )
+              else if (list.isEmpty)
+                _buildEmptyState(context)
+              else
+                ListView.builder(
+                  shrinkWrap: true,
+                  physics: const NeverScrollableScrollPhysics(),
+                  itemCount: list.length,
+                  itemBuilder: (context, index) {
+                    final item = list[index];
+                    final bool isAlreadyAdded = widget
+                        .viewModel
+                        .apiSubcontractors
+                        .any(
+                          (s) => s.taseronPersonelId == item.taseronPersonelId,
+                        );
+
+                    return Column(
+                      children: [
+                        _buildPersonnelRow(context, item, isAlreadyAdded),
+                        const Divider(height: 1),
+                      ],
+                    );
+                  },
+                ),
+            ],
           ),
-        ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildEmptyState(BuildContext context) {
+    return Center(
+      child: Padding(
+        padding: const EdgeInsets.all(40.0),
+        child: Text(
+          'Kayıtlı personel bulunamadı.',
+          style: context.textTheme.bodyMedium?.copyWith(
+            color: context.colors.onSurface.withValues(alpha: 0.5),
+          ),
+        ),
       ),
     );
   }
@@ -501,7 +519,7 @@ class _SubcontractorPersonnelDialogState
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: context.colors.surfaceVariant.withOpacity(0.3),
+        color: context.colors.surfaceContainerHighest.withValues(alpha: 0.3),
         borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
       ),
       child: Row(
@@ -513,7 +531,6 @@ class _SubcontractorPersonnelDialogState
               'AD SOYAD',
               style: context.textTheme.labelLarge?.copyWith(
                 fontWeight: FontWeight.bold,
-                letterSpacing: 0.5,
               ),
             ),
           ),
@@ -523,7 +540,6 @@ class _SubcontractorPersonnelDialogState
               'GÖREV',
               style: context.textTheme.labelLarge?.copyWith(
                 fontWeight: FontWeight.bold,
-                letterSpacing: 0.5,
               ),
             ),
           ),
@@ -544,126 +560,106 @@ class _SubcontractorPersonnelDialogState
   Widget _buildPersonnelRow(
     BuildContext context,
     SubcontractorPersonnelModel item,
+    bool isAlreadyAdded,
   ) {
     final isSelected = _selectedItems.any(
       (p) => p.taseronPersonelId == item.taseronPersonelId,
     );
+
     return InkWell(
-      onDoubleTap: () {
-        widget.viewModel.addAllSubcontractorPersonnel([item]);
-        Navigator.pop(context);
-        MasterToast.show(
-          context,
-          message: '${item.taseronPersonelAdSoyad} rapora aktarıldı.',
-          isSuccess: true,
-        );
-      },
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      onDoubleTap: isAlreadyAdded
+          ? null
+          : () => _assignPersonnelWithDate([item]),
+      child: Container(
+        color: isAlreadyAdded
+            ? context.colors.surfaceContainerHighest.withValues(alpha: 0.3)
+            : null,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Row(
           children: [
             SizedBox(
               width: 40,
               child: Checkbox(
-                value: isSelected,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(4),
-                ),
-                onChanged: (val) {
-                  setState(() {
-                    if (val == true) {
-                      _selectedItems.add(item);
-                    } else {
-                      _selectedItems.removeWhere(
-                        (p) => p.taseronPersonelId == item.taseronPersonelId,
-                      );
-                    }
-                  });
-                },
+                value: isSelected || isAlreadyAdded,
+                onChanged: isAlreadyAdded
+                    ? null
+                    : (val) {
+                        setState(() {
+                          if (val == true) {
+                            _selectedItems.add(item);
+                          } else {
+                            _selectedItems.removeWhere(
+                              (p) =>
+                                  p.taseronPersonelId == item.taseronPersonelId,
+                            );
+                          }
+                        });
+                      },
               ),
             ),
             Expanded(
               flex: 3,
-              child: Text(
-                item.taseronPersonelAdSoyad ?? '-',
-                style: context.textTheme.bodyMedium?.copyWith(
-                  fontWeight: FontWeight.w600,
-                ),
+              child: Wrap(
+                crossAxisAlignment: WrapCrossAlignment.center,
+                children: [
+                  Text(
+                    item.taseronPersonelAdSoyad ?? '-',
+                    style: context.textTheme.bodyMedium?.copyWith(
+                      color: isAlreadyAdded
+                          ? context.colors.onSurface.withValues(alpha: 0.4)
+                          : null,
+                    ),
+                  ),
+                  if (isAlreadyAdded)
+                    Container(
+                      margin: const EdgeInsets.only(left: 8),
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 2,
+                      ),
+                      decoration: BoxDecoration(
+                        color: context.colors.primary.withValues(alpha: 0.1),
+                        borderRadius: BorderRadius.circular(4),
+                        border: Border.all(
+                          color: context.colors.primary.withValues(alpha: 0.5),
+                        ),
+                      ),
+                      child: Text(
+                        'Aktarıldı',
+                        style: TextStyle(
+                          color: context.colors.primary,
+                          fontSize: 10,
+                          fontWeight: FontWeight.bold,
+                        ),
+                      ),
+                    ),
+                ],
               ),
             ),
             Expanded(
               flex: 2,
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-                decoration: BoxDecoration(
-                  color: context.colors.primary.withOpacity(0.05),
-                  borderRadius: BorderRadius.circular(6),
-                ),
-                child: Text(
-                  item.gorevTanim ?? '-',
-                  style: context.textTheme.bodySmall?.copyWith(
-                    color: context.colors.primary,
-                    fontWeight: FontWeight.bold,
-                  ),
+              child: Text(
+                item.gorevTanim ?? '-',
+                style: context.textTheme.bodyMedium?.copyWith(
+                  color: isAlreadyAdded
+                      ? context.colors.onSurface.withValues(alpha: 0.4)
+                      : null,
                 ),
               ),
             ),
             SizedBox(
               width: 50,
               child: IconButton(
-                onPressed: () async {
-                  if (item.taseronPersonelId == null ||
-                      widget.cari.cariId == null) return;
-
-                  final confirm = await showDialog<bool>(
-                    context: context,
-                    builder: (ctx) => AlertDialog(
-                      shape: RoundedRectangleBorder(
-                        borderRadius: BorderRadius.circular(20),
-                      ),
-                      title: const Text('Personeli Sil'),
-                      content: Text(
-                        '${item.taseronPersonelAdSoyad} sistemden tamamen silinecektir. Emin misiniz?',
-                      ),
-                      actions: [
-                        TextButton(
-                          onPressed: () => Navigator.pop(ctx, false),
-                          child: const Text('Vazgeç'),
-                        ),
-                        ElevatedButton(
-                          onPressed: () => Navigator.pop(ctx, true),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.red,
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                          ),
-                          child: const Text('Sil'),
-                        ),
-                      ],
-                    ),
-                  );
-
-                  if (confirm == true) {
-                    final success = await widget.viewModel
-                        .deleteSubcontractorPersonnelFromSystem(
-                          item.taseronPersonelId!,
-                          widget.cari.cariId!,
-                        );
-                    if (success && mounted) {
-                      MasterToast.show(
-                        context,
-                        message: 'Personel silindi.',
-                        isSuccess: true,
-                      );
-                    }
-                  }
-                },
-                icon: const Icon(
+                onPressed: isAlreadyAdded
+                    ? null
+                    : () => _showDeleteConfirmation(context, item),
+                icon: Icon(
                   Icons.delete_outline_rounded,
-                  color: Colors.red,
                   size: 20,
+                  color: isAlreadyAdded
+                      ? context.colors.onSurface.withValues(alpha: 0.2)
+                      : Colors.red,
                 ),
-                visualDensity: VisualDensity.compact,
               ),
             ),
           ],
@@ -678,12 +674,8 @@ class _SubcontractorPersonnelDialogState
       decoration: BoxDecoration(
         color: context.colors.surface,
         borderRadius: const BorderRadius.vertical(bottom: Radius.circular(24)),
-        border: Border.all(
-          color: context.colors.outlineVariant.withOpacity(0.5),
-        ),
       ),
       child: Row(
-        mainAxisSize: MainAxisSize.max,
         children: [
           Expanded(
             child: Text(
@@ -691,7 +683,7 @@ class _SubcontractorPersonnelDialogState
                   ? 'Personelleri çift tıklayarak tekli veya seçerek toplu aktarabilirsiniz.'
                   : '${_selectedItems.length} personel seçildi.',
               style: context.textTheme.bodySmall?.copyWith(
-                color: context.colors.onSurface.withOpacity(0.5),
+                color: context.colors.onSurface.withValues(alpha: 0.5),
               ),
             ),
           ),
@@ -699,18 +691,7 @@ class _SubcontractorPersonnelDialogState
           ElevatedButton.icon(
             onPressed: _selectedItems.isEmpty
                 ? null
-                : () {
-                    widget.viewModel.addAllSubcontractorPersonnel(
-                      _selectedItems,
-                    );
-                    Navigator.pop(context);
-                    MasterToast.show(
-                      context,
-                      message:
-                          '${_selectedItems.length} personel rapora aktarıldı.',
-                      isSuccess: true,
-                    );
-                  },
+                : () => _assignPersonnelWithDate(_selectedItems),
             icon: const Icon(Icons.send_rounded, size: 18),
             label: Text('Aktar (${_selectedItems.length})'),
             style: ElevatedButton.styleFrom(
@@ -724,5 +705,115 @@ class _SubcontractorPersonnelDialogState
         ],
       ),
     );
+  }
+
+  Future<void> _showDeleteConfirmation(
+    BuildContext context,
+    SubcontractorPersonnelModel item,
+  ) async {
+    if (item.taseronPersonelId == null || widget.cari.cariId == null) return;
+
+    final confirm = await showDialog<bool>(
+      context: context,
+      builder: (ctx) => Dialog(
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        child: Container(
+          padding: const EdgeInsets.all(24),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(20),
+          ),
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                padding: const EdgeInsets.all(16),
+                decoration: BoxDecoration(
+                  color: Colors.red.withValues(alpha: 0.1),
+                  shape: BoxShape.circle,
+                ),
+                child: const Icon(
+                  Icons.person_remove_rounded,
+                  color: Colors.red,
+                  size: 40,
+                ),
+              ),
+              const SizedBox(height: 20),
+              const Text(
+                'Personeli Sil',
+                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                '${item.taseronPersonelAdSoyad} sistemden tamamen silinecektir. Bu işlem geri alınamaz. Emin misiniz?',
+                textAlign: TextAlign.center,
+                style: const TextStyle(color: Colors.grey, fontSize: 14),
+              ),
+              const SizedBox(height: 24),
+              Row(
+                children: [
+                  Expanded(
+                    child: OutlinedButton(
+                      onPressed: () => Navigator.pop(ctx, false),
+                      style: OutlinedButton.styleFrom(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        side: BorderSide(color: Colors.grey.shade300),
+                        shape: RoundedRectangleBorder(
+                          borderRadius: BorderRadius.circular(12),
+                        ),
+                      ),
+                      child: const Text(
+                        'Vazgeç',
+                        style: TextStyle(color: Colors.black87),
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: ElevatedButton(
+                      onPressed: () => Navigator.pop(ctx, true),
+                      style:
+                          ElevatedButton.styleFrom(
+                            backgroundColor: Colors.red,
+                            foregroundColor: Colors.white,
+                            padding: const EdgeInsets.symmetric(vertical: 12),
+                            elevation: 0,
+                            shape: RoundedRectangleBorder(
+                              borderRadius: BorderRadius.circular(12),
+                            ),
+                            minimumSize: const Size(0, 48),
+                          ).copyWith(
+                            minimumSize: WidgetStateProperty.all(
+                              const Size(0, 48),
+                            ),
+                          ),
+                      child: const Text(
+                        'Sil',
+                        style: TextStyle(fontWeight: FontWeight.bold),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+
+    if (confirm == true) {
+      final success = await widget.viewModel
+          .deleteSubcontractorPersonnelFromSystem(
+            item.taseronPersonelId!,
+            widget.cari.cariId!,
+          );
+      if (success && context.mounted) {
+        MasterToast.show(
+          context,
+          message: 'Personel silindi.',
+          isSuccess: true,
+        );
+      }
+    }
   }
 }

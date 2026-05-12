@@ -9,7 +9,5 @@ mixin DailyReportPoolMixin {
   List<EquipmentModel> equipmentPool = [];
   List<WorkModel> workPool = [];
 
-  Future<void> fetchPools() async {
-    // Veriler artık ilgili servisler üzerinden canlı olarak çekilmektedir.
-  }
+  Future<void> fetchPools() async {}
 }

@@ -24,20 +24,26 @@ class WorksTable extends StatelessWidget {
 
     final allItems = [...apiItems, ...manualItems];
 
-    return ListView.separated(
+    return ListView.builder(
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: allItems.length,
-      separatorBuilder: (context, index) => Divider(
-        height: 1,
-        thickness: 1,
-        color: context.colors.outlineVariant.withValues(alpha: 0.4),
-      ),
-      itemBuilder: (context, index) => WorkRowItem(
-        item: allItems[index],
-        index: index,
-        onDelete: onDelete,
-      ),
+      itemBuilder: (context, index) {
+        return Column(
+          children: [
+            WorkRowItem(
+              item: allItems[index],
+              index: index,
+              onDelete: onDelete,
+            ),
+            Divider(
+              height: 1,
+              thickness: 1,
+              color: context.colors.outlineVariant.withValues(alpha: 0.4),
+            ),
+          ],
+        );
+      },
     );
   }
 }

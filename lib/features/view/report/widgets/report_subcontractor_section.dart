@@ -24,11 +24,9 @@ class ReportSubcontractorSection extends StatelessWidget {
         columnWidths: [110, 280, 220, 220, 100], // Toplam ~930 base width
       ),
       content: SubcontractorTable(
+        viewModel: viewModel,
         manualItems: viewModel.report?.subcontractors ?? [],
         apiItems: viewModel.apiSubcontractors,
-        onDelete: (index) {
-          viewModel.removeSubcontractor(index);
-        },
       ),
     );
   }

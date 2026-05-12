@@ -68,4 +68,39 @@ class SubcontractorPersonnelModel {
       'cariTanim': cariTanim,
     };
   }
+
+  SubcontractorPersonnelModel copyWith({
+    int? taseronPersonelId,
+    String? taseronPersonelAdSoyad,
+    int? gorevId,
+    int? cariId,
+    String? tarih,
+    int? aktif,
+    int? olusturanId,
+    String? olusturmaTarihi,
+    int? duzenleyenId,
+    String? duzenlemeTarihi,
+    String? gorevTanim,
+    String? gorevDetay,
+    String? cariKod,
+    String? cariTanim,
+  }) {
+    return SubcontractorPersonnelModel(
+      taseronPersonelId: taseronPersonelId ?? this.taseronPersonelId,
+      taseronPersonelAdSoyad:
+          taseronPersonelAdSoyad ?? this.taseronPersonelAdSoyad,
+      gorevId: gorevId ?? this.gorevId,
+      cariId: cariId ?? this.cariId,
+      tarih: tarih ?? this.tarih,
+      aktif: aktif ?? this.aktif,
+      olusturanId: olusturanId ?? this.olusturanId,
+      olusturmaTarihi: olusturmaTarihi ?? this.olusturmaTarihi,
+      duzenleyenId: duzenleyenId ?? this.duzenleyenId,
+      duzenlemeTarihi: duzenlemeTarihi ?? this.duzenlemeTarihi,
+      gorevTanim: gorevTanim ?? this.gorevTanim,
+      gorevDetay: gorevDetay ?? this.gorevDetay,
+      cariKod: cariKod ?? this.cariKod,
+      cariTanim: cariTanim ?? this.cariTanim,
+    );
+  }
 }

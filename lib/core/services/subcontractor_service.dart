@@ -101,11 +101,14 @@ class SubcontractorService {
   }
 
   /// Cari ID'sine göre taşeron personellerini çeker.
-  Future<List<SubcontractorPersonnelModel>> getPersonnelByCari(int cariId) async {
+  Future<List<SubcontractorPersonnelModel>> getPersonnelByCari(
+    int cariId,
+  ) async {
     try {
       final token = await _storageService.getToken();
-      final url = Uri.parse(AppConstants.subcontractorPersonnelSelectEndpoint)
-          .replace(queryParameters: {'cariId': cariId.toString()});
+      final url = Uri.parse(
+        AppConstants.subcontractorPersonnelSelectEndpoint,
+      ).replace(queryParameters: {'cariId': cariId.toString()});
 
       final response = await http.get(
         url,
@@ -126,7 +129,9 @@ class SubcontractorService {
   }
 
   /// Yeni taşeron personel ekler veya günceller.
-  Future<bool> insertOrUpdatePersonnel(SubcontractorPersonnelModel model) async {
+  Future<bool> insertOrUpdatePersonnel(
+    SubcontractorPersonnelModel model,
+  ) async {
     try {
       final token = await _storageService.getToken();
       final url = Uri.parse(AppConstants.subcontractorPersonnelInsertEndpoint);
@@ -152,8 +157,9 @@ class SubcontractorService {
   Future<bool> deletePersonnel(int id) async {
     try {
       final token = await _storageService.getToken();
-      final url = Uri.parse(AppConstants.subcontractorPersonnelDeleteEndpoint)
-          .replace(queryParameters: {'id': id.toString()});
+      final url = Uri.parse(
+        AppConstants.subcontractorPersonnelDeleteEndpoint,
+      ).replace(queryParameters: {'id': id.toString()});
 
       final response = await http.delete(
         url,
@@ -167,6 +173,68 @@ class SubcontractorService {
       return response.statusCode == 200 || response.statusCode == 201;
     } catch (e) {
       debugPrint('SUBCONTRACTOR_DELETE ERROR: $e');
+      return false;
+    }
+  }
+
+  /// Taşeron personeli projeye atar (Rapor kaydı oluşturur).
+  Future<bool> assignPersonnelToProject({
+    required int personnelId,
+    required int cariId,
+    required int projeId,
+    required int anaFirmaId,
+    required String tarih,
+  }) async {
+    try {
+      final token = await _storageService.getToken();
+      final url = Uri.parse(AppConstants.subcontractorAssignmentInsertEndpoint);
+
+      final response = await http.post(
+        url,
+        headers: {
+          'Content-Type': 'application/json',
+          if (token != null) 'Authorization': 'Bearer $token',
+        },
+        body: json.encode([
+          {
+            'taseronPersonelId': personnelId,
+            'cariId': cariId,
+            'projeId': projeId,
+            'anaFirmaId': anaFirmaId,
+            'tarih': tarih,
+            'aktif': 1,
+          },
+        ]),
+      );
+
+      debugPrint('SUBCONTRACTOR_ASSIGN STATUS: ${response.statusCode}');
+      return response.statusCode == 200 || response.statusCode == 201;
+    } catch (e) {
+      debugPrint('SUBCONTRACTOR_ASSIGN ERROR: $e');
+      return false;
+    }
+  }
+
+  /// Taşeron personel atamasını (rapor kaydını) siler.
+  Future<bool> deleteSubcontractorAssignment(int id) async {
+    try {
+      final token = await _storageService.getToken();
+      final url = Uri.parse(
+        AppConstants.subcontractorAssignmentDeleteEndpoint,
+      ).replace(queryParameters: {'id': id.toString()});
+
+      final response = await http.delete(
+        url,
+        headers: {
+          'Content-Type': 'application/json',
+          if (token != null) 'Authorization': 'Bearer $token',
+        },
+      );
+
+      debugPrint('SUBCONTRACTOR_ASSIGN_DELETE STATUS: ${response.statusCode}');
+      return response.statusCode == 200 || response.statusCode == 201;
+    } catch (e) {
+      debugPrint('SUBCONTRACTOR_ASSIGN_DELETE ERROR: $e');
       return false;
     }
   }
@@ -236,7 +304,8 @@ class SubcontractorService {
 
   /// Arka planda personel listesini parse eder.
   static List<SubcontractorPersonnelModel> _parsePersonnelList(
-      String responseBody) {
+    String responseBody,
+  ) {
     final dynamic decodedBody = json.decode(responseBody);
     List<dynamic> dataList = [];
 
@@ -252,8 +321,10 @@ class SubcontractorService {
     }
 
     return dataList
-        .map((e) =>
-            SubcontractorPersonnelModel.fromJson(e as Map<String, dynamic>))
+        .map(
+          (e) =>
+              SubcontractorPersonnelModel.fromJson(e as Map<String, dynamic>),
+        )
         .toList();
   }
 }
