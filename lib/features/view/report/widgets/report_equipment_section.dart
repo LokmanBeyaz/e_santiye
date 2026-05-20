@@ -16,6 +16,7 @@ class ReportEquipmentSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return ReportSectionCard(
       title: 'İŞ MAKİNESİ ÇALIŞMASI',
+      isLoading: viewModel.isLoading,
       columnWidths: const [110, 250, 250, 150, 100],
       onAddPressed: () => MachineOperationDialog.show(context, viewModel),
       tableHeader: const ReportTableHeader(

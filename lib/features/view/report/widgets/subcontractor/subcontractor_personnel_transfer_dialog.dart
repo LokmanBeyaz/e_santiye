@@ -144,6 +144,12 @@ class _SubcontractorPersonnelTransferDialogState
         // ViewModel'e ekle
         widget.viewModel.addAllSubcontractorPersonnel(updatedItems);
 
+        // API listesini de arka planda güncelle ki dialog tekrar açıldığında veri taze olsun
+        widget.viewModel.fetchSubcontractorsFromApi(
+          widget.viewModel.startDate,
+          widget.viewModel.endDate,
+        );
+
         // Diyalogları kapat
         Navigator.pop(context); // Transfer diyaloğu
         Navigator.pop(context); // Liste diyaloğu

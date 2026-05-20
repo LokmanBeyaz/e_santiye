@@ -25,6 +25,7 @@ class WorksTable extends StatelessWidget {
     final allItems = [...apiItems, ...manualItems];
 
     return ListView.builder(
+      padding: EdgeInsets.zero,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: allItems.length,

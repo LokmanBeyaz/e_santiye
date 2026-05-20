@@ -81,8 +81,8 @@ class _SubcontractorCariSelectionViewState
           listenable: widget.viewModel,
           builder: (context, _) {
             final double dialogWidth = context.isMobile
-                ? (MediaQuery.of(context).size.width - 32)
-                : 1000;
+                ? (context.width - 32)
+                : (context.width - 80).clamp(600.0, 1000.0);
             return Container(
               width: dialogWidth,
               constraints: BoxConstraints(
@@ -146,7 +146,8 @@ class _SubcontractorCariSelectionViewState
             onPressed: () => Navigator.pop(context),
             icon: const Icon(Icons.close),
             style: IconButton.styleFrom(
-              backgroundColor: context.colors.surfaceContainerHighest.withValues(alpha: 0.5),
+              backgroundColor: context.colors.surfaceContainerHighest
+                  .withValues(alpha: 0.5),
             ),
           ),
         ],
@@ -182,7 +183,9 @@ class _SubcontractorCariSelectionViewState
       decoration: InputDecoration(
         hintText: 'Firma Adı veya Kod ile ara...',
         prefixIcon: const Icon(Icons.search),
-        fillColor: context.colors.surfaceContainerHighest.withValues(alpha: 0.3),
+        fillColor: context.colors.surfaceContainerHighest.withValues(
+          alpha: 0.3,
+        ),
         filled: true,
         border: OutlineInputBorder(
           borderRadius: BorderRadius.circular(12),

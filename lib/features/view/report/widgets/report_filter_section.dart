@@ -12,7 +12,9 @@ class ReportFilterSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 1200), // Yatayda aşırı genişlemeyi önle
+        constraints: const BoxConstraints(
+          maxWidth: 1200,
+        ), // Yatayda aşırı genişlemeyi önle
         child: Container(
           margin: const EdgeInsets.only(bottom: 16),
           padding: const EdgeInsets.all(16),
@@ -30,7 +32,7 @@ class ReportFilterSection extends StatelessWidget {
               ),
             ],
           ),
-          child: context.isMobile 
+          child: context.isMobile
               ? Column(
                   crossAxisAlignment: CrossAxisAlignment.stretch,
                   children: [
@@ -49,7 +51,6 @@ class ReportFilterSection extends StatelessWidget {
                     ],
                   ),
                 ),
-
         ),
       ),
     );
@@ -80,39 +81,40 @@ class ReportFilterSection extends StatelessWidget {
   }
 
   Widget _buildSubmitButton(BuildContext context) {
-    return ElevatedButton.icon(
-      onPressed: viewModel.isLoading
-          ? null
-          : () => viewModel.fetchReportWithFilter(),
-      icon: viewModel.isLoading
-          ? const SizedBox(
-              width: 20,
-              height: 20,
-              child: CircularProgressIndicator(
-                strokeWidth: 2,
-                color: Colors.white,
-              ),
-            )
-          : const Icon(Icons.search_rounded),
-      label: const Text(
-        'LİSTELE',
-        style: TextStyle(fontWeight: FontWeight.bold, letterSpacing: 1.1),
-      ),
+    final isLoading = viewModel.isLoading;
+    return ElevatedButton(
+      onPressed: isLoading ? null : () => viewModel.fetchReportWithFilter(),
       style: ElevatedButton.styleFrom(
         backgroundColor: context.colors.primary,
         foregroundColor: Colors.white,
         padding: const EdgeInsets.symmetric(horizontal: 24),
-        minimumSize: context.isMobile 
-            ? const Size(double.infinity, 52) 
-            : const Size(160, 0), // IntrinsicHeight ile stretch olması için 0 verildi
+        minimumSize: context.isMobile
+            ? const Size(double.infinity, 52)
+            : const Size(
+                160,
+                0,
+              ), // IntrinsicHeight ile stretch olması için 0 verildi
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(context.radiusS),
         ),
       ),
-
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          const Icon(Icons.search_rounded, size: 20),
+          const SizedBox(width: 8),
+          Text(
+            'LİSTELE',
+            style: TextStyle(
+              fontWeight: FontWeight.bold,
+              letterSpacing: 1.1,
+              fontSize: context.dynamicFontSize(13),
+            ),
+          ),
+        ],
+      ),
     );
   }
-
 
   Widget _buildDateButton(
     BuildContext context, {

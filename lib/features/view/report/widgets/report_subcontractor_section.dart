@@ -17,6 +17,7 @@ class ReportSubcontractorSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return ReportSectionCard(
       title: 'TAŞERON PERSONELLER',
+      isLoading: viewModel.isLoading,
       columnWidths: const [110, 280, 220, 220, 100],
       onAddPressed: () => _showSelection(context),
       tableHeader: const ReportTableHeader(

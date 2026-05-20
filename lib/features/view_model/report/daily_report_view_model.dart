@@ -6,7 +6,8 @@ import 'package:e_santiye/features/view_model/report/mixins/daily_report_data_mi
 
 /// [DailyReportViewModel] - Rapor ekranının ana koordinatörü.
 /// SOLID prensiplerine uygun olarak iş mantığı Mixin'lere bölünmüştür.
-class DailyReportViewModel extends ChangeNotifier with DailyReportApiMixin, DailyReportDataMixin {
+class DailyReportViewModel extends ChangeNotifier
+    with DailyReportApiMixin, DailyReportDataMixin {
   final String username;
   final int projectId;
   final int anaFirmaId;
@@ -28,7 +29,7 @@ class DailyReportViewModel extends ChangeNotifier with DailyReportApiMixin, Dail
   }) {
     _projectName = project.projeTanim;
     _projeGuid = project.projeGuid;
-    
+
     // Rapor verisini DataMixin üzerinden başlangıçta güncelle
     if (project.gunlukRapor != null) {
       updateReport(project.gunlukRapor!);
@@ -39,7 +40,8 @@ class DailyReportViewModel extends ChangeNotifier with DailyReportApiMixin, Dail
 
   // Getters
   bool get isLoading => _isLoading || isApiLoading;
-  String get projectName => _projectName ?? project.projeTanim ?? 'İsimsiz Proje';
+  String get projectName =>
+      _projectName ?? project.projeTanim ?? 'İsimsiz Proje';
   DateTime get startDate => _startDate;
   DateTime get endDate => _endDate;
 
@@ -49,15 +51,12 @@ class DailyReportViewModel extends ChangeNotifier with DailyReportApiMixin, Dail
     try {
       // PROJE_NOT_FOUND: Eğer proje bilgileri başlangıçta eksik gelirse buradan tamamlanabilir.
       // Ancak şu anki yapıda redundancy (gereksiz tekrar) vardı.
-      
+
       // API'den canlı verileri çek (ApiMixin metodları)
       await _fetchAllApiData();
-      
-      // Tüm veriler yüklendikten sonra tek bir bildirim gönder
-      notifyListeners();
     } catch (e) {
       debugPrint('FETCH_REPORT_ERROR: $e');
-      updateReport(DailyReportModel(date: DateTime.now().toString())); 
+      updateReport(DailyReportModel(date: DateTime.now().toString()));
     } finally {
       _setLoading(false);
     }
@@ -66,13 +65,14 @@ class DailyReportViewModel extends ChangeNotifier with DailyReportApiMixin, Dail
   /// Tüm API verilerini paralel olarak çeker.
   Future<void> _fetchAllApiData() async {
     await Future.wait([
-      fetchWeatherFromApi(_startDate, _endDate),
-      fetchPersonnelFromApi(_startDate, _endDate),
-      fetchEquipmentFromApi(_startDate, _endDate),
-      fetchSubcontractorsFromApi(_startDate, _endDate),
-      fetchWorksFromApi(_startDate, _endDate, _projeGuid),
-      fetchRolesFromApi(),
-      fetchAllPersonnelProcedure(),
+      fetchWeatherFromApi(_startDate, _endDate, notify: false),
+      fetchPersonnelFromApi(_startDate, _endDate, notify: false),
+      fetchEquipmentFromApi(_startDate, _endDate, notify: false),
+      fetchSubcontractorsFromApi(_startDate, _endDate, notify: false),
+      fetchWorksFromApi(_startDate, _endDate, _projeGuid, notify: false),
+      fetchImagesFromApi(_startDate, _endDate, _projeGuid, notify: false),
+      fetchRolesFromApi(notify: false),
+      fetchAllPersonnelProcedure(notify: false),
     ]);
   }
 
@@ -102,11 +102,36 @@ class DailyReportViewModel extends ChangeNotifier with DailyReportApiMixin, Dail
     _setLoading(true);
     try {
       // TODO: Gerçek API entegrasyonu buraya gelecek.
-      await Future.delayed(const Duration(seconds: 1)); 
+      await Future.delayed(const Duration(seconds: 1));
       return true;
     } catch (e) {
       debugPrint('SEND_REPORT_ERROR: $e');
       return false;
+    } finally {
+      _setLoading(false);
+    }
+  }
+
+  /// Seçilen görselleri sırayla API'ye yükler ve listeyi tazeler.
+  Future<bool> uploadImages({
+    required List<String> filePaths,
+    required String kategori,
+  }) async {
+    _setLoading(true);
+    try {
+      bool allSuccess = true;
+      for (final path in filePaths) {
+        final success = await uploadImageToApi(
+          filePath: path,
+          kategori: kategori,
+          projeId: projectId,
+          start: _startDate,
+          end: _endDate,
+          projeGuid: project.projeGuid,
+        );
+        if (!success) allSuccess = false;
+      }
+      return allSuccess;
     } finally {
       _setLoading(false);
     }

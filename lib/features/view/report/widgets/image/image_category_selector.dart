@@ -13,12 +13,26 @@ class ImageCategorySelector extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final List<String> categories = [
+      'Genel',
+      'Hava Durumu',
+      'Malzeme',
+      'Personel',
+      'İş Makineleri',
+      'Diğer',
+    ];
+
+    // selectedCategory listede yoksa ilk elemanı varsayılan yap
+    final String initialVal = categories.contains(selectedCategory)
+        ? selectedCategory
+        : categories.first;
+
     return DropdownButtonFormField<String>(
-      value: selectedCategory,
+      initialValue: initialVal,
       decoration: _inputDecoration(context, label: 'Kategori'),
-      items: ['A', 'B', 'C']
+      items: categories
           .map(
-            (cat) => DropdownMenuItem(value: cat, child: Text('Kategori $cat')),
+            (cat) => DropdownMenuItem(value: cat, child: Text(cat)),
           )
           .toList(),
       onChanged: (val) {

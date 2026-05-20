@@ -24,9 +24,30 @@ class PersonnelTable extends StatelessWidget {
       return const ReportEmptyState(message: 'Henüz personel eklenmemiş.');
     }
 
-    final allItems = [...apiItems, ...manualItems];
+    // Bütün verileri birleştir ve personelId bazında mükerrer kayıtları engelle
+    final Map<int, PersonnelModel> uniqueItems = {};
+
+    for (var item in apiItems) {
+      if (item.personelId != null) {
+        uniqueItems[item.personelId!] = item;
+      }
+    }
+
+    for (var item in manualItems) {
+      if (item.personelId != null) {
+        // API listesindeki kayıt her zaman daha güncel ve API bağlantılıdır
+        if (!uniqueItems.containsKey(item.personelId)) {
+          uniqueItems[item.personelId!] = item;
+        }
+      } else {
+        uniqueItems[item.hashCode] = item;
+      }
+    }
+
+    final allItems = uniqueItems.values.toList();
 
     return ListView.builder(
+      padding: EdgeInsets.zero,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: allItems.length,
@@ -61,8 +82,8 @@ class PersonnelTable extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.only(
           left: context.lowValue,
-          top: context.lowValue * 1.5,
-          bottom: context.lowValue * 1.5,
+          top: context.lowValue * 1.0,
+          bottom: context.lowValue * 1.0,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,

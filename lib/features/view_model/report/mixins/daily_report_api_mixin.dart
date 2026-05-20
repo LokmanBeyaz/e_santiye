@@ -8,11 +8,13 @@ import 'package:e_santiye/core/models/report/weather_model.dart';
 import 'package:e_santiye/core/models/report/role_model.dart';
 import 'package:e_santiye/core/models/report/subcontractor_task_model.dart';
 import 'package:e_santiye/core/models/report/subcontractor_personnel_model.dart';
+import 'package:e_santiye/core/models/report/report_image_model.dart';
 import 'package:e_santiye/core/services/weather_service.dart';
 import 'package:e_santiye/core/services/personnel_service.dart';
 import 'package:e_santiye/core/services/machine_service.dart';
 import 'package:e_santiye/core/services/subcontractor_service.dart';
 import 'package:e_santiye/core/services/work_service.dart';
+import 'package:e_santiye/core/services/report_image_service.dart';
 
 /// [DailyReportApiMixin] - Tüm asenkron veri çekme işlemlerinden sorumludur.
 mixin DailyReportApiMixin on ChangeNotifier {
@@ -21,12 +23,14 @@ mixin DailyReportApiMixin on ChangeNotifier {
   final MachineService _machineService = MachineService();
   final SubcontractorService _subcontractorService = SubcontractorService();
   final WorkService _workService = WorkService();
+  final ReportImageService _imageService = ReportImageService();
 
   List<WeatherModel> apiWeather = [];
   List<PersonnelModel> apiPersonnel = [];
   List<EquipmentModel> apiEquipment = [];
   List<SubcontractorModel> apiSubcontractors = [];
   List<WorkModel> apiWorks = [];
+  List<ReportImageModel> apiImages = [];
 
   // Data Pools
   List<RoleModel> apiRoles = [];
@@ -43,10 +47,14 @@ mixin DailyReportApiMixin on ChangeNotifier {
   }
 
   /// API'den hava durumu verilerini çeker.
-  Future<void> fetchWeatherFromApi(DateTime start, DateTime end) async {
+  Future<void> fetchWeatherFromApi(
+    DateTime start,
+    DateTime end, {
+    bool notify = true,
+  }) async {
     try {
       apiWeather = await _weatherService.getWeather(start, end);
-      notifyListeners();
+      if (notify) notifyListeners();
     } catch (e) {
       debugPrint('WEATHER_API_ERROR: $e');
       apiWeather = [];
@@ -54,10 +62,14 @@ mixin DailyReportApiMixin on ChangeNotifier {
   }
 
   /// API'den personel verilerini çeker.
-  Future<void> fetchPersonnelFromApi(DateTime start, DateTime end) async {
+  Future<void> fetchPersonnelFromApi(
+    DateTime start,
+    DateTime end, {
+    bool notify = true,
+  }) async {
     try {
       apiPersonnel = await _personnelService.getPersonnel(start, end);
-      notifyListeners();
+      if (notify) notifyListeners();
     } catch (e) {
       debugPrint('PERSONNEL_API_ERROR: $e');
       apiPersonnel = [];
@@ -65,10 +77,11 @@ mixin DailyReportApiMixin on ChangeNotifier {
   }
 
   /// Tüm görev tiplerini çeker.
-  Future<void> fetchRolesFromApi() async {
+  Future<void> fetchRolesFromApi({bool notify = true}) async {
+    if (apiRoles.isNotEmpty) return;
     try {
       apiRoles = await _personnelService.getRoles();
-      notifyListeners();
+      if (notify) notifyListeners();
     } catch (e) {
       debugPrint('ROLES_API_ERROR: $e');
       apiRoles = [];
@@ -76,10 +89,11 @@ mixin DailyReportApiMixin on ChangeNotifier {
   }
 
   /// Tüm personelleri (procedure üzerinden) çeker.
-  Future<void> fetchAllPersonnelProcedure() async {
+  Future<void> fetchAllPersonnelProcedure({bool notify = true}) async {
+    if (allPersonnelList.isNotEmpty) return;
     try {
       allPersonnelList = await _personnelService.getPersonnelListProcedure();
-      notifyListeners();
+      if (notify) notifyListeners();
     } catch (e) {
       debugPrint('ALL_PERSONNEL_API_ERROR: $e');
       allPersonnelList = [];
@@ -135,10 +149,14 @@ mixin DailyReportApiMixin on ChangeNotifier {
   }
 
   /// API'den iş makine verilerini çeker.
-  Future<void> fetchEquipmentFromApi(DateTime start, DateTime end) async {
+  Future<void> fetchEquipmentFromApi(
+    DateTime start,
+    DateTime end, {
+    bool notify = true,
+  }) async {
     try {
       apiEquipment = await _machineService.getMachines(start, end);
-      notifyListeners();
+      if (notify) notifyListeners();
     } catch (e) {
       debugPrint('EQUIPMENT_API_ERROR: $e');
       apiEquipment = [];
@@ -167,6 +185,7 @@ mixin DailyReportApiMixin on ChangeNotifier {
 
   /// API'den taşeron görevlerini çeker.
   Future<void> fetchSubcontractorTasks() async {
+    if (apiSubcontractorTasks.isNotEmpty) return;
     try {
       apiSubcontractorTasks = await _subcontractorService.getTasks();
       notifyListeners();
@@ -217,6 +236,7 @@ mixin DailyReportApiMixin on ChangeNotifier {
 
   /// Tüm cari kartları (taşeronlar için) çeker.
   Future<void> fetchSubcontractorCaris() async {
+    if (subcontractorCariList.isNotEmpty) return;
     _setApiLoading(true);
     try {
       subcontractorCariList = await _subcontractorService
@@ -227,13 +247,17 @@ mixin DailyReportApiMixin on ChangeNotifier {
   }
 
   /// API'den taşeron personel verilerini çeker.
-  Future<void> fetchSubcontractorsFromApi(DateTime start, DateTime end) async {
+  Future<void> fetchSubcontractorsFromApi(
+    DateTime start,
+    DateTime end, {
+    bool notify = true,
+  }) async {
     try {
       apiSubcontractors = await _subcontractorService.getSubcontractors(
         start,
         end,
       );
-      notifyListeners();
+      if (notify) notifyListeners();
     } catch (e) {
       debugPrint('SUBCONTRACTOR_API_ERROR: $e');
       apiSubcontractors = [];
@@ -263,13 +287,17 @@ mixin DailyReportApiMixin on ChangeNotifier {
   }
 
   /// Taşeron personeli projeden (rapordan) siler.
-  Future<bool> deleteSubcontractorFromApi(int id, DateTime date) async {
+  Future<bool> deleteSubcontractorFromApi(
+    int id,
+    DateTime start,
+    DateTime end,
+  ) async {
     try {
       final success = await _subcontractorService.deleteSubcontractorAssignment(
         id,
       );
       if (success) {
-        await fetchSubcontractorsFromApi(date, date);
+        await fetchSubcontractorsFromApi(start, end);
         return true;
       }
       return false;
@@ -283,15 +311,88 @@ mixin DailyReportApiMixin on ChangeNotifier {
   Future<void> fetchWorksFromApi(
     DateTime start,
     DateTime end,
-    String? guid,
-  ) async {
+    String? guid, {
+    bool notify = true,
+  }) async {
     if (guid == null) return;
     try {
       apiWorks = await _workService.getWorks(start, end, guid);
-      notifyListeners();
+      if (notify) notifyListeners();
     } catch (e) {
       debugPrint('WORKS_API_ERROR: $e');
       apiWorks = [];
+    }
+  }
+
+  /// API'den görselleri çeker.
+  Future<void> fetchImagesFromApi(
+    DateTime start,
+    DateTime end,
+    String? projeGuid, {
+    bool notify = true,
+  }) async {
+    if (projeGuid == null) return;
+    try {
+      apiImages = await _imageService.getImages(
+        startDate: start,
+        endDate: end,
+        projeGuid: projeGuid,
+      );
+      if (notify) notifyListeners();
+    } catch (e) {
+      debugPrint('FETCH_IMAGES_API_ERROR: $e');
+      apiImages = [];
+    }
+  }
+
+  /// Sunucuya görsel yükler ve listeyi günceller.
+  Future<bool> uploadImageToApi({
+    required String filePath,
+    required String kategori,
+    required int projeId,
+    required DateTime start,
+    required DateTime end,
+    required String? projeGuid,
+  }) async {
+    _setApiLoading(true);
+    try {
+      final success = await _imageService.uploadImage(
+        filePath: filePath,
+        kategori: kategori,
+        projeId: projeId,
+        projeGuid: projeGuid ?? '',
+      );
+      if (success && projeGuid != null) {
+        await fetchImagesFromApi(start, end, projeGuid, notify: true);
+      }
+      return success;
+    } catch (e) {
+      debugPrint('UPLOAD_IMAGE_API_ERROR: $e');
+      return false;
+    } finally {
+      _setApiLoading(false);
+    }
+  }
+
+  /// Sunucudan görsel siler ve listeyi günceller.
+  Future<bool> deleteImageFromApi({
+    required int fileId,
+    required DateTime start,
+    required DateTime end,
+    required String? projeGuid,
+  }) async {
+    _setApiLoading(true);
+    try {
+      final success = await _imageService.deleteImage(fileId);
+      if (success && projeGuid != null) {
+        await fetchImagesFromApi(start, end, projeGuid, notify: true);
+      }
+      return success;
+    } catch (e) {
+      debugPrint('DELETE_IMAGE_API_ERROR: $e');
+      return false;
+    } finally {
+      _setApiLoading(false);
     }
   }
 }

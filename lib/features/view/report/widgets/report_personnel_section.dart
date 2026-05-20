@@ -16,6 +16,7 @@ class ReportPersonnelSection extends StatelessWidget {
   Widget build(BuildContext context) {
     return ReportSectionCard(
       title: 'ÇALIŞAN PERSONELLER',
+      isLoading: viewModel.isLoading,
       columnWidths: const [110, 300, 250, 100],
       onAddPressed: () => _showSelection(context),
       tableHeader: const ReportTableHeader(
@@ -44,6 +45,14 @@ class ReportPersonnelSection extends StatelessWidget {
                   date,
                 );
                 if (success && context.mounted) {
+                  // Yerel listeden de personelId bazında temizle
+                  final personnelList = viewModel.report?.personnel ?? [];
+                  final int localIndex = personnelList.indexWhere(
+                    (element) => element.personelId == item.personelId,
+                  );
+                  if (localIndex != -1) {
+                    viewModel.removePersonnel(localIndex);
+                  }
                   MasterToast.show(
                     context,
                     message: 'Personel Başarıyla Silindi',

@@ -29,6 +29,7 @@ class ReportSectionCard extends StatefulWidget {
   final bool isScrollable;
   final double width;
   final List<double>? columnWidths;
+  final bool isLoading;
 
   const ReportSectionCard({
     super.key,
@@ -39,6 +40,7 @@ class ReportSectionCard extends StatefulWidget {
     this.isScrollable = true,
     this.width = 1200.0,
     this.columnWidths,
+    this.isLoading = false,
   });
 
   @override
@@ -159,8 +161,11 @@ class _ReportSectionCardState extends State<ReportSectionCard> {
 
     double total = context.lowValue; // Sol padding
     for (int i = 0; i < widget.columnWidths!.length; i++) {
-      total += ReportTableHeader.getResponsiveWidth(context, widget.columnWidths![i]);
-      
+      total += ReportTableHeader.getResponsiveWidth(
+        context,
+        widget.columnWidths![i],
+      );
+
       // Boşluk (Gap) hesaplama
       if (i < widget.columnWidths!.length - 1) {
         bool isNextAction = i == widget.columnWidths!.length - 2;
@@ -185,7 +190,9 @@ class _ReportSectionCardState extends State<ReportSectionCard> {
         final double requiredWidth = _calculateRequiredWidth(context);
 
         if (context.isDesktop) {
-          targetWidth = availableWidth > requiredWidth ? availableWidth : requiredWidth;
+          targetWidth = availableWidth > requiredWidth
+              ? availableWidth
+              : requiredWidth;
         } else if (context.isTablet) {
           // Tablette dikey modda sıkışmayı önlemek için hesaplanan genişliği koru
           targetWidth = availableWidth < requiredWidth
@@ -218,21 +225,73 @@ class _ReportSectionCardState extends State<ReportSectionCard> {
                       thickness: 0.5,
                       color: context.colors.outlineVariant,
                     ),
-                    context.verticalSpaceLow,
                   ],
 
                   // --- İçerik: Hem yatay hem dikey kaydırmaya dahil ---
                   Expanded(
-                    child: Scrollbar(
-                      controller: _verticalController,
-                      thumbVisibility: true,
-                      thickness: 4,
-                      radius: Radius.circular(context.radiusS),
-                      child: SingleChildScrollView(
-                        controller: _verticalController,
-                        physics: const BouncingScrollPhysics(),
-                        child: widget.content,
-                      ),
+                    child: Stack(
+                      children: [
+                        Scrollbar(
+                          controller: _verticalController,
+                          thumbVisibility: true,
+                          thickness: 4,
+                          radius: Radius.circular(context.radiusS),
+                          child: SingleChildScrollView(
+                            controller: _verticalController,
+                            physics: const BouncingScrollPhysics(),
+                            child: widget.content,
+                          ),
+                        ),
+                        if (widget.isLoading)
+                          Positioned.fill(
+                            child: Container(
+                              color: Theme.of(
+                                context,
+                              ).colorScheme.surface.withValues(alpha: 0.75),
+                              child: Center(
+                                child: SizedBox(
+                                  width: 160,
+                                  child: Column(
+                                    mainAxisSize: MainAxisSize.min,
+                                    mainAxisAlignment: MainAxisAlignment.center,
+                                    children: [
+                                      SizedBox(
+                                        width: 24,
+                                        height: 24,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2.5,
+                                          valueColor:
+                                              AlwaysStoppedAnimation<Color>(
+                                                Theme.of(
+                                                  context,
+                                                ).colorScheme.primary,
+                                              ),
+                                        ),
+                                      ),
+                                      const SizedBox(height: 12),
+                                      Text(
+                                        'Veriler yükleniyor...',
+                                        style: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.copyWith(
+                                              color: Theme.of(context)
+                                                  .colorScheme
+                                                  .onSurface
+                                                  .withValues(alpha: 0.6),
+                                              fontWeight: FontWeight.bold,
+                                              fontSize: context.dynamicFontSize(
+                                                12,
+                                              ),
+                                            ),
+                                      ),
+                                    ],
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                      ],
                     ),
                   ),
                 ],

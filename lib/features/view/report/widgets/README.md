@@ -1,31 +1,25 @@
-# Günlük Rapor Widget Bileşenleri 🏗️💎
+# Rapor Bileşenleri (Report Widgets) Değişiklik Günlüğü
 
-Bu dizin, `DailyReportView` ekranında kullanılan tüm atomik (Atoms, Molecules, Organisms) bileşenleri içerir.
+Bu klasör altındaki görsel yönetim bileşenleri, kullanıcının talepleri doğrultusunda Material Design 3 standartlarına ve premium SaaS kullanıcı deneyimine (UX/UI) göre tamamen yeniden yapılandırılmıştır.
 
-## Mimari Kararlar
-- **SRP (Single Responsibility Principle):** Her dosya yalnızca bir ana bileşenden ve ona ait küçük yardımcı sınıflardan sorumludur. 
-- **Dosya Boyutu Kontrolü:** Hiçbir dosya 250 satır sınırını aşamaz.
-- **Merkezi Tema:** Tüm görsel değerler `ThemeData`, `context.colors` ve `AppConstants` üzerinden çekilir.
-- **MVVM İzolasyonu:** Widget'lar iş mantığı taşımaz, yalnızca `ViewModel` tarafından sağlanan verileri ve callback'leri kullanır.
+## Yapılan Değişikliklerin Özeti
+1. **Görsel Yükleme Paneli Diyaloğa Dönüştürüldü**: Eski alt sayfa (`BottomSheet`) yapısı kaldırılarak yerine premium, turuncu uygulama renk temasına (`AppColors.primary`) sahip `ReportImageUploadDialog` entegre edilmiştir.
+2. **Robust İzin Yönetimi (iOS & Android)**: Görsel yükleme işlemi öncesinde, hem Android (API 33+ için `Permission.photos`, eski sürümler için `Permission.storage`) hem de iOS için sistem izinlerinin verilip verilmediği `permission_handler` ile denetlenmektedir. İzin verilmemişse dinamik sistem izin penceresi açılır, kalıcı olarak reddedilmişse kullanıcıya SnackBar ile yönlendirme sunulur.
+3. **Kategori Bazlı Görsel Tablosu**: Görsel tablosu (`ReportImageTable`), görselleri kategorilerine göre gruplayan ve her kategoriyi şık açılır-kapanır paneller (`CategoryGroupWidget`) halinde sunan yeni bir yapıya kavuşturulmuştur.
+4. **Kategoriye Özel Ekleme Uçları**: Her kategori satırının yanına hızlı resim eklemeyi sağlayan bir `+` butonu yerleştirilerek doğrudan o kategori adına odaklı görsel ekleme akışı kurulmuştur.
+5. **Çoklu Silme Yetenekleri**:
+   - **Tekil Resim Silme**: Her resim kartının sağ üst köşesine hızlı silme/kapatma butonu yerleştirilmiştir.
+   - **Kategori Bazlı Silme**: Kategori satırının en sağındaki çöp kutusuna tıklandığında, o kategorideki tüm resimleri sırayla sunucudan kaldıran asenkron silme akışı yerleştirilmiştir.
 
-## Dosya Yapısı
-- `report_shared_widgets.dart`: Tablo başlıkları, boş durum mesajları ve ortak diyaloglar.
-- `weather_section.dart`: Manuel hava durumu girişi ve listeleme.
-- `api_weather_table.dart`: (10.04.2026) Merkezi sistemden gelen hava durumu verilerini izleme tablosu.
-- `report_section_card.dart`: Diğer widget'ları sarmalayan, dairesel (+) butonlu ana kart yapısı.
-- `personnel_table.dart`: Personel listesi tablosu.
-- `subcontractor_table.dart`: Taşeron listesi tablosu.
-- `equipment_table.dart`: Ekipman listesi tablosu.
-- `works_table.dart`: Yapılan işler tablosu.
-- `personnel_selection_view.dart`: Sisteme yeni personel ekleme ve arama destekli gelişmiş seçim diyaloğu.
+## Eklenen / Güncellenen Dosyalar Listesi
+* **Yeni Dosya**: `lib/features/view/report/widgets/report_image_upload_dialog.dart`
+  - Özel kesikli çizgili (`DashedBorderPainter`) görsel seçim alanı, kategori girdisi ve robust sistem galeri izin kontrollerini barındıran premium diyalog penceresi.
+* **Güncellenen Dosya**: `lib/features/view/report/widgets/report_image_table.dart`
+  - Kategorilere göre gruplamalı görsel listesi ve yatayda kaydırılabilir şık görsel önizleme kartları tasarımı.
+* **Kaldırılan Dosya**: `lib/features/view/report/widgets/report_image_bottom_sheet.dart` (Artık kullanılmadığı için importları temizlendi.)
 
-## Değişiklik Günlüğü (16.04.2026)
-- **Yeni:** Tüm tablolara "İşlem" kolonu ve modern silme butonu eklendi (İşlev şimdilik yorum satırında).
-- **Güncelleme:** `ReportSectionCard` tablet ve web modunda ekranı tam kaplayacak şekilde responsive hale getirildi.
-- **Standardizasyon:** Tüm tablolar `flex` yapısı üzerinden "İşlem" kolonuyla (Flex 1) uyumlu hale getirildi.
-
-## Değişiklik Günlüğü (27.04.2026)
-- **Güncelleme:** `weather_section.dart` içerisindeki hava durumu satırlarının tıklanma özelliği (`InkWell`) kaldırıldı. Satırlar artık sadece salt okunur (read-only) şekilde görüntülenecek.
-- **Yeni:** `PersonnelSelectionView` bileşeni eklendi. Ekran görüntüsündeki tasarıma uygun olarak; sisteme yeni personel ekleme (Ad Soyad + Görev), genel listede arama ve çoklu seçim özellikleri entegre edildi.
-- **Entegrasyon:** `ReportPersonnelSection` içerisindeki eski seçim yapısı, yeni `PersonnelSelectionView` ile değiştirildi.
-
+## Mimari ve Tasarım Kararlarının Teknik Gerekçesi
+* **MVVM İzolasyonu**: Diyalog ve tablo üzerinden tetiklenen tüm veri değişimleri, API istekleri ve state güncellemeleri doğrudan `DailyReportViewModel` katmanına delege edilmiştir. UI katmanında hiçbir iş mantığı (business logic) barındırılmamıştır.
+* **İzin Önceliği (UX/UI)**: Cihazlarda galeriye erişim sağlanmadan önce izin istenmesi işletim sistemi kararlılığı (crash önleme) ve App Store/Google Play Store politika uyumluluğu için zorunludur. Çift katmanlı (fallback) izin yapısıyla maksimum cihaz uyumluluğu hedeflenmiştir.
+* **Custom Dashed Painter**: Harici bir kütüphane bağımlılığına ihtiyaç duymadan, Flutter'ın `CustomPainter` API'si kullanılarak yüksek performanslı ve çözünürlükten bağımsız kesikli sınır çizgisi çizilmiştir.
+* **Asenkron Güvenlik**: Sayfa veya tablo unmount olduğunda (`context.mounted` kontrolü), asenkron API yükleme ve silme süreçlerinin yarıda kalmaması ve arayüzde donma oluşmaması adına local dialog context'leri (`loadingCtx`) üzerinden yükleme barları yönetilmiştir.

@@ -27,7 +27,8 @@ class SubcontractorModel {
 
   factory SubcontractorModel.fromJson(Map<String, dynamic> json) {
     return SubcontractorModel(
-      taseronPersonelCariBaglantiId: json['taseronPersonelCariBaglantiId'] as int?,
+      taseronPersonelCariBaglantiId:
+          (json['taseronPersonelCariBaglantiId'] ?? json['id']) as int?,
       taseronPersonelId: json['taseronPersonelId'] as int?,
       cariId: json['cariId'] as int?,
       aktif: json['aktif'] as int?,

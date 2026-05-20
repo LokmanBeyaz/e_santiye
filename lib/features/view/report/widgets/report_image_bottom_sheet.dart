@@ -43,7 +43,7 @@ class _ReportImageBottomSheetState extends State<ReportImageBottomSheet> {
   @override
   void initState() {
     super.initState();
-    _selectedCategory = widget.initialModel?.kategori ?? 'A';
+    _selectedCategory = widget.initialModel?.kategori ?? 'Genel';
     _selectedImages = List.from(widget.initialModel?.gorselUrlleri ?? []);
     _descriptionController = TextEditingController(
       text: widget.initialModel?.aciklama,
@@ -180,9 +180,11 @@ class _ReportImageBottomSheetState extends State<ReportImageBottomSheet> {
   void _handleSave() {
     widget.onSave(
       ReportImageModel(
-        kategori: _selectedCategory,
-        gorselUrlleri: _selectedImages,
-        aciklama: _descriptionController.text,
+        fileKategori: _selectedCategory,
+        localPaths: _selectedImages,
+        fileName: _descriptionController.text.isNotEmpty
+            ? _descriptionController.text
+            : 'Görsel',
       ),
     );
     Navigator.pop(context);

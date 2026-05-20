@@ -33,8 +33,8 @@ class WorkRowItem extends StatelessWidget {
       child: Container(
         padding: EdgeInsets.only(
           left: context.lowValue,
-          top: context.lowValue * 1.5,
-          bottom: context.lowValue * 1.5,
+          top: context.lowValue * 1.0,
+          bottom: context.lowValue * 1.0,
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,

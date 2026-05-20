@@ -27,6 +27,7 @@ class WeatherSection extends StatelessWidget {
     final allItems = [...apiItems, ...manualItems];
 
     return ListView.separated(
+      padding: EdgeInsets.zero,
       shrinkWrap: true,
       physics: const NeverScrollableScrollPhysics(),
       itemCount: allItems.length,
@@ -59,8 +60,8 @@ class _WeatherItemTile extends StatelessWidget {
     return Container(
       padding: EdgeInsets.only(
         left: context.lowValue,
-        top: context.lowValue * 1.5,
-        bottom: context.lowValue * 1.5,
+        top: context.lowValue * 1.0,
+        bottom: context.lowValue * 1.0,
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.center,

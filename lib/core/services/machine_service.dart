@@ -74,11 +74,13 @@ class MachineService {
   Future<bool> deleteMachine(int id) async {
     try {
       final token = await _storageService.getToken();
-      final url = Uri.parse(AppConstants.machineDeleteEndpoint).replace(
-        queryParameters: {'id': id.toString()},
-      );
+      final url = Uri.parse(
+        AppConstants.machineDeleteEndpoint,
+      ).replace(queryParameters: {'id': id.toString()});
 
-      final response = await http.get(
+      debugPrint('MACHINE_DELETE REQ: $url');
+
+      final response = await http.delete(
         url,
         headers: {
           'Content-Type': 'application/json',
@@ -87,7 +89,8 @@ class MachineService {
       );
 
       debugPrint('MACHINE_DELETE STATUS: ${response.statusCode}');
-      return response.statusCode == 200;
+      debugPrint('MACHINE_DELETE RESPONSE: ${response.body}');
+      return response.statusCode == 200 || response.statusCode == 201;
     } catch (e) {
       debugPrint('MACHINE_DELETE ERROR: $e');
       return false;
@@ -104,11 +107,14 @@ class MachineService {
     } else if (decodedBody is Map) {
       if (decodedBody.containsKey('data') && decodedBody['data'] is List) {
         dataList = decodedBody['data'] as List<dynamic>;
-      } else if (decodedBody.containsKey('value') && decodedBody['value'] is List) {
+      } else if (decodedBody.containsKey('value') &&
+          decodedBody['value'] is List) {
         dataList = decodedBody['value'] as List<dynamic>;
       }
     }
 
-    return dataList.map((e) => EquipmentModel.fromJson(e as Map<String, dynamic>)).toList();
+    return dataList
+        .map((e) => EquipmentModel.fromJson(e as Map<String, dynamic>))
+        .toList();
   }
 }
