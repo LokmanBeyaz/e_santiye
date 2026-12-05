@@ -25,13 +25,24 @@ class AppConstants {
   static const double opacityLow = 0.3;
   static const double opacityHint = 0.40;
 
-  // API Constants
-  static const String apiBaseUrl = 'https://api.example.com/api';
+  // API Configuration (override via `--dart-define=API_BASE_URL=...`)
+  static const String apiBaseUrl = String.fromEnvironment(
+    'API_BASE_URL',
+    defaultValue: 'https://api.example.com/api',
+  );
+  static const String docBaseUrl = String.fromEnvironment(
+    'DOC_BASE_URL',
+    defaultValue: 'https://docs.example.com/',
+  );
+
+  // Authentication & Company/Project Endpoints
   static const String loginEndpoint = '$apiBaseUrl/Authentication/login';
   static const String generateNewTokenEndpoint =
       '$apiBaseUrl/Authentication/GenereteNewToken';
   static const String getProjectsByAnaFirmaIdEndpoint =
       '$apiBaseUrl/Proje/GetAllByAnaFirmaId';
+
+  // Daily Report Module Endpoints
   static const String weatherSelectEndpoint = '$apiBaseUrl/HavaDurumTbl/Select';
   static const String personnelSelectEndpoint =
       '$apiBaseUrl/PersonelBaglantiTbl/Select';
@@ -46,7 +57,7 @@ class AppConstants {
   static const String metrajRaporEndpoint =
       '$apiBaseUrl/MetrajGirisBaslikTbl/Rapor';
 
-  // New Personnel & Role Endpoints
+  // Personnel & Role Management Endpoints
   static const String rolesGetAllEndpoint = '$apiBaseUrl/GorevTbl/GetAll';
   static const String personnelListProcedureEndpoint =
       '$apiBaseUrl/PersonelTbl/GetListProcedure';
@@ -56,6 +67,8 @@ class AppConstants {
       '$apiBaseUrl/PersonelBaglantiTbl/InsertOrUpdate';
   static const String personnelBaglantiDeleteEndpoint =
       '$apiBaseUrl/PersonelBaglantiTbl/SoftDelete';
+
+  // Subcontractor Management Endpoints
   static const String subcontractorCariListEndpoint =
       '$apiBaseUrl/CariKartTbl/GetAll?potansiyel=0';
   static const String subcontractorTasksEndpoint =
@@ -70,6 +83,14 @@ class AppConstants {
       '$apiBaseUrl/TaseronPersonelCariBaglantiTbl/InsertOrUpdate';
   static const String subcontractorAssignmentDeleteEndpoint =
       '$apiBaseUrl/TaseronPersonelCariBaglantiTbl/SoftDelete';
+
+  // Report Files Endpoints
+  static const String reportFilesSelectEndpoint =
+      '$apiBaseUrl/ProjeSantiyeGunlukFiles/GetFilesByKategori';
+  static const String reportFilesDeleteEndpoint =
+      '$apiBaseUrl/ProjeSantiyeGunlukFiles/hard-delete';
+  static const String reportFilesUploadEndpoint =
+      '$apiBaseUrl/ProjeSantiyeGunlukFiles/UploadFile';
 }
 
 class AppColors {

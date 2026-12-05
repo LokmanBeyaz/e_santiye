@@ -1,3 +1,5 @@
+import 'package:e_santiye/core/constants/app_constants.dart';
+
 class ReportImageModel {
   final int? fileId;
   final String? fileName;
@@ -11,10 +13,9 @@ class ReportImageModel {
   final String? duzenlemeTarihi;
   final List<String>? localPaths;
 
-  // Geriye dönük uyumluluk için getter'lar:
+  // Backward-compatible getters
   String? get kategori => fileKategori;
-  String? get aciklama =>
-      fileName; // Açıklama yerine dosya adını gösterebiliriz
+  String? get aciklama => fileName;
   List<String> get gorselUrlleri => localPaths ?? [fileUrlGoster ?? ''];
 
   ReportImageModel({
@@ -34,13 +35,12 @@ class ReportImageModel {
   factory ReportImageModel.fromJson(Map<String, dynamic> json) {
     String? gosterUrl = json['fileUrlGoster']?.toString();
     if (gosterUrl != null) {
-      const duplicatePrefix =
-          'https://docs.example.com/https://docs.example.com/';
+      final normalizedBase = AppConstants.docBaseUrl.endsWith('/')
+          ? AppConstants.docBaseUrl
+          : '${AppConstants.docBaseUrl}/';
+      final duplicatePrefix = '$normalizedBase$normalizedBase';
       if (gosterUrl.startsWith(duplicatePrefix)) {
-        gosterUrl = gosterUrl.replaceFirst(
-          duplicatePrefix,
-          'https://docs.example.com/',
-        );
+        gosterUrl = gosterUrl.replaceFirst(duplicatePrefix, normalizedBase);
       }
     }
 

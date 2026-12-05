@@ -23,9 +23,7 @@ class ReportImageService {
       final String endStr = DateFormat('yyyy-MM-dd').format(endDate);
 
       final url =
-          Uri.parse(
-            '${AppConstants.apiBaseUrl}/ProjeSantiyeGunlukFiles/GetFilesByKategori',
-          ).replace(
+          Uri.parse(AppConstants.reportFilesSelectEndpoint).replace(
             queryParameters: {
               'tarihBaslangic': startStr,
               'tarihBitis': endStr,
@@ -60,7 +58,7 @@ class ReportImageService {
     try {
       final token = await _storageService.getToken();
       final url = Uri.parse(
-        '${AppConstants.apiBaseUrl}/ProjeSantiyeGunlukFiles/hard-delete/$fileId',
+        '${AppConstants.reportFilesDeleteEndpoint}/$fileId',
       );
 
       debugPrint('REPORT_IMAGE_SERVICE DELETE REQUEST: $url');
@@ -102,9 +100,7 @@ class ReportImageService {
 
       // Model binding uyumluluğu için parametreleri query parameter olarak ekliyoruz
       final url =
-          Uri.parse(
-            '${AppConstants.apiBaseUrl}/ProjeSantiyeGunlukFiles/UploadFile',
-          ).replace(
+          Uri.parse(AppConstants.reportFilesUploadEndpoint).replace(
             queryParameters: {
               'fileKategori': kategori,
               'projeId': projeId.toString(),
@@ -142,7 +138,6 @@ class ReportImageService {
       final response = await http.Response.fromStream(streamedResponse);
 
       debugPrint('REPORT_IMAGE_SERVICE UPLOAD STATUS: ${response.statusCode}');
-      debugPrint('REPORT_IMAGE_SERVICE UPLOAD BODY: ${response.body}');
 
       return response.statusCode == 200 || response.statusCode == 201;
     } catch (e) {
