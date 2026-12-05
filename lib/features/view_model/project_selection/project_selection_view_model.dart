@@ -63,7 +63,7 @@ class ProjectSelectionViewModel extends ChangeNotifier {
       _projects = await _projectService.getProjects(selectedCompanyId);
 
       debugPrint(
-        'PROJECT_VM: ${_projects.length} adet proje başarıyla yüklendi (Mock dahil).',
+        'PROJECT_VM: ${_projects.length} adet proje başarıyla yüklendi.',
       );
     } catch (e) {
       _projectErrorMessage = 'Projeler yüklenirken bir hata oluştu: $e';
@@ -108,8 +108,9 @@ class ProjectSelectionViewModel extends ChangeNotifier {
           final projectStart = DateTime.tryParse(project.basTarih ?? "");
           final projectEnd = DateTime.tryParse(project.bitTarih ?? "");
 
-          if (projectStart == null || projectEnd == null)
+          if (projectStart == null || projectEnd == null) {
             return true; // Tarih yoksa göster
+          }
 
           return projectStart.isBefore(
                 _endDate!.add(const Duration(days: 1)),

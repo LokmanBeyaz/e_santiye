@@ -13,10 +13,12 @@ class MasterToast {
     showDialog(
       context: context,
       barrierDismissible: false,
-      barrierColor: Colors.black.withOpacity(0.05),
-      builder: (context) {
+      barrierColor: Colors.black.withValues(alpha: 0.05),
+      builder: (dialogContext) {
         Future.delayed(const Duration(seconds: 2), () {
-          if (Navigator.canPop(context)) Navigator.pop(context);
+          if (dialogContext.mounted && Navigator.canPop(dialogContext)) {
+            Navigator.pop(dialogContext);
+          }
         });
         return _MasterToastWidget(message: message, isSuccess: isSuccess);
       },
@@ -59,17 +61,17 @@ class _MasterToastWidget extends StatelessWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 16),
                 decoration: BoxDecoration(
                   color: isSuccess
-                      ? context.colors.primary.withOpacity(0.9)
-                      : context.colors.error.withOpacity(0.9),
+                      ? context.colors.primary.withValues(alpha: 0.9)
+                      : context.colors.error.withValues(alpha: 0.9),
                   borderRadius: BorderRadius.circular(24),
                   border: Border.all(
-                    color: Colors.white.withOpacity(0.2),
+                    color: Colors.white.withValues(alpha: 0.2),
                     width: 1.5,
                   ),
                   boxShadow: [
                     BoxShadow(
                       color: (isSuccess ? context.colors.primary : context.colors.error)
-                          .withOpacity(0.3),
+                          .withValues(alpha: 0.3),
                       blurRadius: 20,
                       offset: const Offset(0, 10),
                     ),

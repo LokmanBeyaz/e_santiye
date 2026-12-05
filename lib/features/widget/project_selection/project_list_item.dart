@@ -135,7 +135,7 @@ class ProjectListItem extends StatelessWidget {
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
           style: context.textTheme.labelSmall?.copyWith(
-            color: context.colors.onSurface.withOpacity(0.5),
+            color: context.colors.onSurface.withValues(alpha: 0.5),
             fontWeight: FontWeight.w500,
             fontSize: context.dynamicFontSize(12),
           ),

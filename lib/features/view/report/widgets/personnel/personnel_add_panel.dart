@@ -203,7 +203,7 @@ class _PersonnelAddPanelState extends State<PersonnelAddPanel> {
 
   Widget _buildRoleDropdown() {
     return DropdownButtonFormField<RoleModel>(
-      value: _selectedRole,
+      initialValue: _selectedRole,
       isExpanded: true,
       decoration: InputDecoration(
         labelText: 'Görev Seçin',

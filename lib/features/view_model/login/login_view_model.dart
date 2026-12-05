@@ -26,7 +26,7 @@ class LoginViewModel extends ChangeNotifier {
 
   /// Kullanıcı Giriş İşlemi (JSON üzerinden dinamik kontrol)
   Future<bool> login(LoginRequestModel request) async {
-    print('LOGIN VIEWMODEL: Giriş süreci tetiklendi.');
+    debugPrint('LOGIN_VM: login flow started');
     _setLoading(true);
     _setErrorMessage(null);
 

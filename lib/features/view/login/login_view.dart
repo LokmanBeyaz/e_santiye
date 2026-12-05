@@ -71,7 +71,7 @@ class _LoginViewState extends State<LoginView> {
                       viewModel: _viewModel,
                       usernameController: _usernameController,
                       passwordController: _passwordController,
-                      onLoginPressed: () => _handleLogin(context),
+                      onLoginPressed: _handleLogin,
                     ),
                   ),
                 ),
@@ -84,30 +84,31 @@ class _LoginViewState extends State<LoginView> {
   }
 
   /// Giriş işlemini tetikler.
-  Future<void> _handleLogin(BuildContext context) async {
-    print('LOGIN VIEW: Butona basıldı, ViewModel çağrılıyor...');
+  Future<void> _handleLogin() async {
+    debugPrint('LOGIN_VIEW: login submitted');
     final success = await _viewModel.login(
       LoginRequestModel(
         username: _usernameController.text.trim(),
         password: _passwordController.text.trim(),
       ),
     );
-    if (success && mounted) {
+    if (!mounted) return;
+    if (success) {
       final user = _viewModel.user!;
 
       // Her zaman firma seçimine git ve login ekranını yığından çıkar
-      _navigateToCompanySelection(context, user);
+      _navigateToCompanySelection(user);
 
       _usernameController.clear();
       _passwordController.clear();
-    } else if (mounted) {
+    } else {
       _usernameController.clear();
       _passwordController.clear();
     }
   }
 
   /// Firma seçim sayfasına yönlendirir.
-  void _navigateToCompanySelection(BuildContext context, UserModel user) {
+  void _navigateToCompanySelection(UserModel user) {
     Navigator.pushReplacement(
       context,
       FadeRoute(

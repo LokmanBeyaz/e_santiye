@@ -94,6 +94,7 @@ class _PersonnelTransferDialogState extends State<PersonnelTransferDialog> {
   }
 
   Future<void> _handleTransfer() async {
+    if (_isTransferring) return;
     setState(() => _isTransferring = true);
     bool anySuccess = false;
     final DateFormat formatter = DateFormat('yyyy-MM-dd');

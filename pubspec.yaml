@@ -1,5 +1,5 @@
 name: e_santiye
-description: "A new Flutter project."
+description: "Cross-platform Flutter application for construction site daily reporting (weather, personnel, machinery, subcontractors, BOQ progress, and site media)."
 publish_to: 'none'
 
 version: 1.0.0+1

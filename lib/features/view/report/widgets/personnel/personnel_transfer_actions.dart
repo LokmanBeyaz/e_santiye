@@ -52,7 +52,7 @@ class PersonnelTransferActions extends StatelessWidget {
                 children: [
                   Icon(Icons.done_all_rounded, size: 20),
                   SizedBox(width: 10),
-                  const Text(
+                  Text(
                     'Aktarımı Başlat',
                     style: TextStyle(fontWeight: FontWeight.bold),
                   ),
