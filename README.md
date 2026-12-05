@@ -1,5 +1,8 @@
 # e-Şantiye — Construction Site Daily Reporting App (Flutter)
 
+[![CI](https://github.com/LokmanBeyaz/e_santiye/actions/workflows/ci.yml/badge.svg)](https://github.com/LokmanBeyaz/e_santiye/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
+
 A cross-platform **Flutter** enterprise mobile/tablet application built with **MVVM + Provider + Mixin** architecture for managing daily construction site reports across multiple companies and projects.
 
 ---
