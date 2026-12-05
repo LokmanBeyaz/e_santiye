@@ -156,7 +156,7 @@ class _ReportImageUploadDialogState extends State<ReportImageUploadDialog> {
                   TextFormField(
                     controller: _categoryController,
                     decoration: InputDecoration(
-                      hintText: 'Örn: Deneme, İnce İşçilik...',
+                      hintText: 'Örn: Kaba İnşaat, İnce İşçilik...',
                       hintStyle: context.textTheme.bodyMedium?.copyWith(
                         color: context.colors.onSurface.withValues(alpha: 0.4),
                       ),
